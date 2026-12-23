@@ -62,7 +62,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: "MD", taken as MD PS (owner of Punjab Stars). Which franchise is not known yet
 - Still needed: everything else (franchises and owners, dates, format, results)
 
-## 7. World Cup edition (skipped for now)
+## 7. World Cup edition, Season 5 (skipped for now)
+- It was T20 Season 5 (confirmed 2026-12-24)
 - Played after IPL Season 4, with national sides instead of the usual teams. A special tournament, like the IPL one
 - The organizer will fill this in later
 - Still needed: everything (name, format, sides and who played them, champion, dates, results)
@@ -79,7 +80,6 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 9. The League, Season 6
 - T20, played after Test Championship 3
-- The numbering suggests IPL was Season 4 and the World Cup edition was Season 5. To be confirmed
 - Still needed: teams, how it was played, results, dates, owners of new teams
 
 ## Wanted later: statistics
