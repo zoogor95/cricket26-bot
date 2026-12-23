@@ -3,7 +3,7 @@ import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, f
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Side, type Structure } from "../core/model.ts";
 import { formatInnings } from "../core/score.ts";
-import { validate } from "../core/settings.ts";
+import { validate, type Settings } from "../core/settings.ts";
 import { toEmbeds } from "../cards/embed.ts";
 import { cryptoRng } from "../rng.ts";
 import { cabinet, ranking } from "../services/cabinet.ts";
@@ -23,7 +23,7 @@ import { announce, guildOf, noteProblem } from "./announce.ts";
 import { call, download, postMessage, wire, type Message } from "./api.ts";
 import { Opts, actorOf, ask, field, form, formFields, isManager, menu, say, button, row, type Call, type Deps, type File, type Interaction, type Reply } from "./interaction.ts";
 import { choices, running } from "./pickers.ts";
-import { panel, pointsForm, readChoice, readPoints } from "./settings.ts";
+import { FORMS, panel, readChoice, readPoints, readSeason } from "./settings.ts";
 
 type Handler = { who: "all" | "organizer" | "manager"; run: (c: Call) => Promise<Reply | string> } | { who: "all" | "organizer"; form: (c: Call) => Promise<object> };
 const PRIVATE = 64, ON_ITS_WAY = "On its way.";
@@ -111,7 +111,8 @@ export const HANDLERS: Record<string, Handler> = {
     ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "Old tournaments: `/tournament past` adds one with its real dates", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
 
   "tournament create": { who: "organizer", run: async c => {
-    const file = await image(c.opts.file("image")), id = await createTournament(c.db, { name: c.opts.need("name"), format: c.opts.need("format") as Format, structure: c.opts.need("structure") as Structure, ...(c.opts.whole("teams") ? { teamCount: c.opts.whole("teams") } : {}) }, c.actor);
+    const file = await image(c.opts.file("image")), id = await createTournament(c.db, { name: c.opts.need("name"), format: c.opts.need("format") as Format, structure: c.opts.need("structure") as Structure,
+      settings: { trophy: (c.opts.text("trophy") ?? "format") as Settings["trophy"], season: c.opts.whole("season") ?? null }, ...(c.opts.whole("teams") ? { teamCount: c.opts.whole("teams") } : {}) }, c.actor);
     if (file) await setImage(c.db, { tournament: id }, file, c.actor);
     return "Created. Change the rules with `/tournament settings`, add teams with `/team add`, then run `/fixtures generate`.";
   } },
@@ -131,7 +132,7 @@ export const HANDLERS: Record<string, Handler> = {
     if (!b) throw new RuleError("I couldn't read that file. Attach a text file under 100 KB.");
     const text = new TextDecoder().decode(b), p = await checkPast(c.db, text, c.actor), save = c.opts.yes("save"), odd = [...p.warnings, ...p.notes].map(n => `- ${say(n)}`);
     if (save) await addPast(c.db, text, c.actor);
-    const content = clip([save ? `${say(p.name)} is in, with its trophy and ratings.` : `**${say(p.name)}**: ${p.teams} teams, ${p.results} results, ${p.dates}`, `Champions: ${say(p.champion)}. ${say(p.how)}.${p.runnerUp ? ` Runner-up: ${say(p.runnerUp)}.` : ""}`,
+    const content = clip([save ? `${say(p.name)} is in, with its trophy and ratings.` : `**${say(p.name)}**: ${p.teams} teams, ${p.results} results, ${p.dates}. Trophy: ${p.trophy}`, `Champions: ${say(p.champion)}. ${say(p.how)}.${p.runnerUp ? ` Runner-up: ${say(p.runnerUp)}.` : ""}`,
       ...(save ? [] : ["Nothing is saved yet. If this is right, run it again with `save` set to True."]), ...odd]);
     return { content, ...(p.table && !save ? { embeds: toEmbeds(p.table) } : {}) };
   } },
@@ -293,7 +294,7 @@ export async function handle(i: Interaction, env: Env, ctx: Pick<ExecutionContex
   const [what, a = "", b = "", d = ""] = id.split(":"), n = Number(a);
   if (i.type === 5) {
     if (what === "res") return later(() => scoreSent(c, i, n, b, d === "o"));
-    if (what === "points") return later(async () => { mustRun(c); await updateSettings(db, n, readPoints(formFields(i).text), c.actor); return panel(await load(db, guild.id, n)); });
+    if (what === "points" || what === "season") return later(async () => { mustRun(c); const { text } = formFields(i); await updateSettings(db, n, what === "points" ? readPoints(text) : readSeason(text("season")), c.actor); return panel(await load(db, guild.id, n)); });
     return quiet("That form is out of date. Open it again.");
   }
 
@@ -304,7 +305,7 @@ export async function handle(i: Interaction, env: Env, ctx: Pick<ExecutionContex
   if (what === "set") try {
     mustRun(c);
     const s = await load(db, guild.id, n), values = i.data.values ?? [];
-    if (!b) return Response.json(values[0] === "points" ? pointsForm(s) : { type: 7, data: wire(panel(s, values[0])) });
+    if (!b) return Response.json(FORMS[values[0]!] ? FORMS[values[0]!]!(s) : { type: 7, data: wire(panel(s, values[0])) });
     const patch = readChoice(s, b, values);
     if (needsRemake(s, patch)) return Response.json({ type: 7, data: wire({ ...panel(s, b), content: "This remakes the fixtures with new venues and empties the draw. Go ahead?", components: [row(button("Remake the fixtures", `remake:${n}:${b}:${values[0]}`, 4), button("Keep them", `set:${n}:keep`))] }) });
     await updateSettings(db, n, patch, c.actor);

@@ -1,4 +1,4 @@
-import { FORMAT_NAMES, STRUCTURE_NAMES, bracketView, day, signed, tableView, winnerView, type BracketView, type TableView } from "../cards/views.ts";
+import { FORMAT_NAMES, STRUCTURE_NAMES, bracketView, day, edition, signed, tableView, winnerView, type BracketView, type TableView } from "../cards/views.ts";
 import { finalPairs, firstRound, winsNeeded, type Pairing } from "../core/bracket.ts";
 import { RuleError, other, type Format, type Outcome, type Result, type Score, type Side, type Structure } from "../core/model.ts";
 import { knockoutWinner, parseInnings } from "../core/score.ts";
@@ -12,7 +12,7 @@ import { knownTeams, nameTaken, saveWhole, type KnownTeam, type PoolRow } from "
 
 /** What adding a past tournament would save. notes are kept with it. warnings are only for whoever is adding it. */
 export type Check = {
-  name: string; format: string; structure: string; dates: string; teams: number; results: number; champion: string; runnerUp: string | null; how: string;
+  name: string; format: string; structure: string; dates: string; teams: number; results: number; /** What the champions win, like "T20, Season 6". */ trophy: string; champion: string; runnerUp: string | null; how: string;
   table: TableView | null; bracket: BracketView | null; notes: string[]; warnings: string[];
 };
 type Part = "first" | "playin" | "second" | "knockout";
@@ -372,7 +372,7 @@ export async function checkPast(db: D1Database, text: string, actor: Actor): Pro
   mustOrganize(actor);
   const { s, teams } = build(text, actor.guild), { warnings } = await meet(db, s, teams), w = winnerView(s)!, { runnerUp } = standing(s);
   return { name: s.name, format: FORMAT_NAMES[s.format], structure: STRUCTURE_NAMES[s.structure], dates: pastDates(s.past!), teams: teams.length, results: s.matches.filter(m => m.result && counts(s, m) && !m.result.uncounted).length,
-    champion: w.champion.name, runnerUp: runnerUp === null ? null : entryOf(s, runnerUp)!.name, how: w.how, table: s.structure === "KO" ? null : tableView(s), bracket: bracketView(s), notes: s.past!.notes, warnings };
+    trophy: [FORMAT_NAMES[s.format], edition(s)].filter(Boolean).join(", "), champion: w.champion.name, runnerUp: runnerUp === null ? null : entryOf(s, runnerUp)!.name, how: w.how, table: s.structure === "KO" ? null : tableView(s), bracket: bracketView(s), notes: s.past!.notes, warnings };
 }
 
 /** Adds a past tournament with its real dates. Saves everything or nothing, and posts nothing. Returns its id. */

@@ -28,6 +28,8 @@ export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | 
 
 export const season2 = `Tournament: The League, Season 2
 Format: T20
+Season: 2
+Trophy: T20
 Structure: Round robin, then playoffs
 Teams meet: Twice
 Playoff style: Qualifiers and Eliminator (IPL)
@@ -43,6 +45,8 @@ ${season2Playoffs}`;
 
 export const season3 = `Tournament: The League, Season 3
 Format: T20
+Season: 3
+Trophy: T20
 Structure: Round robin, then playoffs
 Playoff style: Step by step
 Started: 2023-12-05
@@ -56,6 +60,8 @@ ${season3Playoffs}`;
 
 export const test2 = `Tournament: Test 2
 Format: Test
+Season: 2
+Trophy: Test
 Structure: Groups, then knockouts
 Qualifiers per group: 1
 Started: 2023-12-31
@@ -87,10 +93,12 @@ ${playoffs}`;
 
 /** T10 Smash as it was played. Bay Area gave away the points in the four matches it didn't play. */
 export const t10Real = t10Smash(`${t10Second}46 | BAB | CC | WALKOVER CC\n47 | BAB | CT | WALKOVER CT\n48 | BAB | SKR | WALKOVER SKR`, t10Playoffs,
-  "Note: Punjab Stars were left out after round one, and everyone below moved up.\nNote: Bay Area Battalions gave away the points in their four abandoned matches.", "win 2, tie 1, no result 1", "Started: 2024-01-29\nFinished: 2024-02-18", "WALKOVER PS");
+  "Season: 1\nTrophy: T10\nNote: Punjab Stars were left out after round one, and everyone below moved up.\nNote: Bay Area Battalions gave away the points in their four abandoned matches.", "win 2, tie 1, no result 1", "Started: 2024-01-29\nFinished: 2024-02-18", "WALKOVER PS");
 
 export const super40 = `Tournament: Super 40, Season 1
 Format: 40 Over
+Season: 1
+Trophy: 40 Over
 Structure: Round robin, then playoffs
 Points: win 2, tie 1, no result 1
 Started: 2024-03-04
@@ -106,6 +114,8 @@ ${super40Playoffs}`;
 /** Its points went by the size of the win, on a scale nobody remembers, so the table here uses the usual ones. */
 export const test3 = `Tournament: Test Championship 3
 Format: Test
+Season: 3
+Trophy: Test
 Structure: Round robin, then playoffs
 Playoff teams: 2
 Started: 2024-07-13
@@ -118,6 +128,8 @@ ${test3Results.replaceAll("| L |", "|").replace("16 | Final |", "Playoffs\n16 |"
 
 export const season6 = `Tournament: The League, Season 6
 Format: T20
+Season: 6
+Trophy: T20
 Structure: Round robin, then playoffs
 Playoff style: Five teams (Qualifiers and Eliminators)
 Points: win 2, tie 1, no result 0
@@ -136,6 +148,8 @@ ${season6Playoffs}`;
 
 export const t10Season2 = `Tournament: T10, Season 2
 Format: T10
+Season: 2
+Trophy: T10
 Structure: Round robin, then playoffs
 Teams meet: Twice
 Playoff style: Qualifiers and Eliminator (IPL)
@@ -157,6 +171,8 @@ ${t10Season2Playoffs}`;
 
 export const leagueCup2 = `Tournament: The League Cup, Season 2
 Format: 40 Over
+Season: 2
+Trophy: 40 Over
 Structure: Round robin, then playoffs
 Matches per team: 6
 Points: win 2, tie 1, no result 1
@@ -183,6 +199,8 @@ ${leagueCupPlayoffs}`;
 /** The organizer's file keeps Surrey's matches as comments. They come after the others here, from 45. */
 export const season7 = `Tournament: The League, Season 7
 Format: T20
+Season: 7
+Trophy: T20
 Structure: Round robin, then playoffs
 Teams meet: Twice
 Playoff style: Qualifiers and Eliminator (IPL)

@@ -1,5 +1,6 @@
 import { $, Refused, ask, button, check, conditionsText, copy, crest, dialog, field, h, pickFile, put, select, shrink, sure, toast, when } from "./ui.js";
 import { picture } from "./export.js";
+import { trophy } from "./trophy.js";
 
 /** me: who is signed in. server: the chosen one. over: its overview. t: the open tournament. */
 const S = { me: null, server: null, over: null, t: null };
@@ -76,8 +77,10 @@ function home() {
     now.length ? list("Now", now) : h("p", { class: "dim" }, "No tournament is running. Start a new one, or import yours from the tournament page."), list("Finished", past), old.length > 0 && h("details", {}, h("summary", {}, `Archived (${old.length})`), h("div", { class: "cards" }, old.map(card))));
 }
 const choicesOf = o => Object.entries(o).map(([value, label]) => ({ value, label }));
+const seasonBox = value => h("input", { name: "season", inputmode: "numeric", maxlength: 2, value });
 const create = () => dialog("New tournament", [field("Name", h("input", { name: "name", required: true, maxlength: 60 })),
-  h("div", { class: "g2" }, field("Match format", select({ name: "format" }, choicesOf(S.over.formats), "T20")), field("How it's played", select({ name: "structure" }, choicesOf(S.over.structures), "RR")))],
+  h("div", { class: "g2" }, field("Match format", select({ name: "format" }, choicesOf(S.over.formats), "T20")), field("How it's played", select({ name: "structure" }, choicesOf(S.over.structures), "RR")),
+    field("Trophy", select({ name: "trophy" }, choicesOf(S.over.trophies), "format")), field("Season", seasonBox(""), "The number on the trophy. Leave it empty for none.")),],
 { label: "Create", save: async v => { const { id } = await send("tournament.create", v); location.hash = `#/t/${id}/teams`; } });
 
 function bringIn() {
@@ -120,7 +123,7 @@ function addPast() {
   } });
   const go = form.querySelector("button.go"), set = () => { go.textContent = checked === null ? "Check it" : "Add it"; error.textContent = ""; };
 }
-const preview = c => [h("h3", {}, c.name), h("p", {}, `${c.format}, ${c.structure.toLowerCase()} · ${c.teams} teams, ${c.results} results · ${c.dates}`), h("p", { class: "gold" }, `Champions: ${c.champion}`), h("p", { class: "dim" }, [c.how, c.runnerUp && `Runner-up: ${c.runnerUp}`].filter(Boolean).join(". ")),
+const preview = c => [h("h3", {}, c.name), h("p", {}, `${c.format}, ${c.structure.toLowerCase()} · ${c.teams} teams, ${c.results} results · ${c.dates}`), h("p", {}, `Trophy: ${c.trophy}`), h("p", { class: "gold" }, `Champions: ${c.champion}`), h("p", { class: "dim" }, [c.how, c.runnerUp && `Runner-up: ${c.runnerUp}`].filter(Boolean).join(". ")),
   c.warnings.length > 0 && h("div", { class: "wait" }, c.warnings.map(w => h("p", { class: "small" }, w))), c.notes.length > 0 && h("div", {}, h("p", { class: "dim small" }, "Kept with the tournament:"), c.notes.map(n => h("p", { class: "small" }, n))),
   c.table && standings(c.table), h("p", { class: "dim small" }, "Nothing is saved yet. If this is right, press Add it.")];
 /** A search box for people in the server. Calls back with whoever is picked, or null. */
@@ -146,7 +149,7 @@ function tournament(t) {
   document.title = `${t.name}, Night Watchman`;
   const body = { matches, table, knockouts, stats: ownStats, teams: entries, settings, history }[tab] ?? matches;
   return [h("div", { class: "hero" }, t.image ? h("img", { class: "art", src: `/i/${t.image}`, alt: "" }) : art(), h("div", { class: "band stack" }, h("h1", {}, t.name),
-    h("p", {}, [t.formatName, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result && !m.result.uncounted).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
+    h("p", {}, [t.formatName, t.edition, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result && !m.result.uncounted).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
     h("div", { class: "row" }, button("Export as an image", async b => { b.textContent = "Drawing the image…"; try { await exportImage(t); } finally { b.textContent = "Export as an image"; } })))),
   h("div", { class: "band" }, h("div", { class: "stack" }, next(t)), t.past?.notes.length > 0 && h("details", { class: "panel notes" }, h("summary", {}, `Notes on this tournament (${t.past.notes.length})`), t.past.notes.map(n => h("p", {}, n))), h("nav", { class: "tabs", "aria-label": "Tournament" }, tabs.map(([k, name]) => h("a", { href: `#/t/${t.id}/${k}`, "aria-current": k === tab ? "page" : null }, name))), body(t))];
 }
@@ -284,6 +287,7 @@ function settings(t) {
   const on = { tournament: t.id }, save = (key, values) => act("settings", { ...on, key, values });
   const one = s => {
     if (s.key === "points") return h("div", { class: "setting" }, h("div", {}, h("p", {}, s.label), h("p", { class: "dim small" }, s.current)), button("Change points", () => dialog("Points", h("div", { class: "g2" }, [["win", "Win"], ["tie", "Tie"], ["draw", "Draw (Tests)"], ["noResult", "No result"], ["loss", "Loss"]].map(([k, n]) => field(n, h("input", { name: k, inputmode: "numeric", maxlength: 3, required: true, value: String(t.points[k]) })))), { save: v => act("settings", { ...on, key: "points", ...v }) })));
+    if (s.key === "season") return h("div", { class: "setting" }, h("div", {}, h("p", {}, s.label), h("p", { class: "dim small" }, s.current)), button("Change season", () => dialog("Season", field("Season", seasonBox(s.current === "Not set" ? "" : s.current), "The number on the trophy. Leave it empty for none."), { save: v => act("settings", { ...on, key: "season", season: v.season }) })));
     if (s.many) return h("div", { class: "setting" }, h("div", {}, h("p", {}, s.label), h("p", { class: "dim small" }, s.current)), button("Choose regions", () => dialog(s.label, [h("p", { class: "dim" }, "With none ticked, every region is used."), h("div", { class: "chips" }, s.choices.filter(c => c.value !== "*").map(c => check(c.label, { name: "r", value: c.value, checked: s.values.includes(c.value) })))], { save: (_, form) => { const all = new FormData(form).getAll("r"); return save(s.key, all.length ? all : ["*"]); } })));
     const known = s.choices.some(c => c.value === s.values[0]);
     return h("label", { class: "setting" }, h("span", {}, s.label), select({ onchange: async e => {
@@ -341,6 +345,15 @@ function ownStats(t) {
   api(`/stats?tournament=${t.id}`).then(v => put(box, numbers(v))).catch(e => put(box, h("p", { class: "err" }, e.message)));
   return box;
 }
+/** Builds a trophy from its drawing, which is text the page's own code made. */
+const drawing = t => document.importNode(new DOMParser().parseFromString(trophy(t), "image/svg+xml").documentElement, true);
+/** A team's trophies for one place, three to a shelf. */
+function shelves(list, place) {
+  const rows = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+  return rows.length > 0 && h("section", { class: "stack" }, h("h4", { class: place === 1 ? "gold" : "dim" }, place === 1 ? "Champions" : "Runner-up"), rows.map(r => h("div", { class: `shelf n${r.length}` },
+    r.map(x => h("div", { class: "stand" }, drawing({ kind: x.kind, season: x.season, place, width: place === 1 ? 104 : 72 }))),
+    r.map(x => h("div", { class: "cap" }, h("p", {}, x.tournament), h("p", { class: "dim small" }, new Date(x.at).toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })), x.player && h("p", { class: "dim small" }, x.player))))));
+}
 let shownRanking = 0;
 function rankings({ cabinets, rankings: lists }) {
   const board = h("div", { class: "stack" });
@@ -351,9 +364,8 @@ function rankings({ cabinets, rankings: lists }) {
       v.rows.length ? h("div", { class: "panel scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["#", "Team", "Played", "Latest", "Rating"].map(x => h("th", {}, x)))), h("tbody", {}, v.rows.map(r => h("tr", { class: r.place === null ? "out" : r.place === 1 ? "q" : "" }, h("td", {}, r.place ?? "–"), h("td", {}, h("div", { class: "row" }, crest(r.team), h("span", {}, r.team.name))), h("td", {}, r.played), h("td", {}, r.latest), h("td", { class: "hot" }, r.rating)))))) : h("p", { class: "dim" }, "The ranking starts when the first tournament finishes."), v.note && h("p", { class: "dim small" }, v.note));
   };
   draw();
-  const won = (list, name) => list.map(x => h("p", { class: name === "Champions" ? "gold" : "dim" }, `${name}: ${x.tournament} (${S.over.formats[x.format]})${x.player ? `, ${x.player}` : ""}`));
-  return h("div", { class: "band stack wide" }, h("h1", {}, "Rankings and trophies"), board, h("h2", {}, "Trophy cabinets"), cabinets.length ? h("div", { class: "cards" }, cabinets.map(c => h("article", { class: "panel stack" }, h("div", { class: "row" }, crest(c, "s64"), h("div", { class: "grow" }, h("h3", {}, c.name), h("p", { class: "dim small" }, `Played ${c.tournaments}, won ${c.won}, lost ${c.lost}${c.tied ? `, tied ${c.tied}` : ""}${c.drawn ? `, drawn ${c.drawn}` : ""}`))),
-    won(c.trophies, "Champions"), won(c.runnerUps, "Runner-up"), !c.trophies.length && !c.runnerUps.length && h("p", { class: "dim small" }, "No trophies yet")))) : h("p", { class: "dim" }, "A cabinet opens for each team once it is drawn into a tournament."));
+  return h("div", { class: "band stack wide" }, h("h1", {}, "Rankings and trophies"), board, h("h2", {}, "Trophy cabinets"), cabinets.length ? h("div", { class: "cards cabinets" }, cabinets.map(c => h("article", { class: "panel stack" }, h("div", { class: "row" }, crest(c, "s64"), h("div", { class: "grow" }, h("h3", {}, c.name), h("p", { class: "dim small" }, `Played ${c.tournaments}, won ${c.won}, lost ${c.lost}${c.tied ? `, tied ${c.tied}` : ""}${c.drawn ? `, drawn ${c.drawn}` : ""}`))),
+    shelves(c.trophies, 1), shelves(c.runnerUps, 2), !c.trophies.length && !c.runnerUps.length && h("p", { class: "dim small" }, "No trophies yet")))) : h("p", { class: "dim" }, "A cabinet opens for each team once it is drawn into a tournament."));
 }
 function grounds() {
   const o = S.over.options, countries = [...new Set(o.venues.map(v => v.c))].sort(), list = h("div", { class: "stack" });

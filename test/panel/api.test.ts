@@ -45,6 +45,19 @@ test("a tournament from nothing to its trophy", async () => {
   expect(c.rankings.map((r: any) => r.title)).toEqual(["Overall ranking"]);
 });
 
+test("the trophy and season are chosen when creating, and changed later", async () => {
+  const x = await open(), made = await x.web.act("tournament.create", { name: "Cup", format: "T10", structure: "RR", trophy: "WORLD", season: "5" }), on = { tournament: made.body.id };
+  const now = async () => { const v = (await x.web.get(`/t/${made.body.id}`)).body; return [v.edition, ...["trophy", "season"].map(k => v.settings.find((s: any) => s.key === k).current)]; };
+  expect((await x.web.get("")).body.trophies).toEqual({ format: "The format's own", IPL: "IPL edition", WORLD: "World Cup edition" });
+  expect(await now()).toEqual(["World Cup edition, Season 5", "World Cup edition", "5"]);
+  expect((await x.web.act("settings", { ...on, key: "trophy", values: ["format"] })).status).toBe(200);
+  expect((await x.web.act("settings", { ...on, key: "season", season: "" })).status).toBe(200);
+  expect(await now()).toEqual([null, "T10", "Not set"]);
+  expect((await x.web.act("settings", { ...on, key: "season", season: "0" })).body.error).toMatch(/1 to 99/);
+  expect((await x.web.act("tournament.create", { name: "Plain", format: "T10", structure: "RR", trophy: "", season: "" })).status).toBe(200);
+  expect((await x.web.act("tournament.create", { name: "Odd", format: "T10", structure: "RR", trophy: "GOLD" })).status).toBe(400);
+});
+
 describe("one tournament's page", () => {
   test("holds what every screen needs", async () => {
     const x = await open({ teams: 6, structure: "GROUPS_KO" }), v = (await x.web.get(`/t/${x.tid}`)).body;

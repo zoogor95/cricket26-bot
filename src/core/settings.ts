@@ -12,12 +12,16 @@ export type Settings = {
   secondTeams: number; secondDouble: boolean; secondQualifier: boolean; carry: "none" | "all" | "between";
   /** Level scores in the league go to a Super Over instead of counting as a tie. */
   leagueSuperOver: boolean;
+  /** What the champions win: the match format's own trophy, or a special edition. */
+  trophy: "format" | "IPL" | "WORLD";
+  /** The number on the trophy's plate. null leaves it off, because it is never guessed. */
+  season: number | null;
 };
 
 export const defaultSettings = (f: Format): Settings => ({
   double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
   opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
-  playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false,
+  playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false, trophy: "format", season: null,
 });
 
 /** The chosen number of matches per team, or null where everyone meets. */
@@ -75,6 +79,8 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
   const p = s.points;
   need(Object.values(p).every(n => between(n, 0, 100)), "Points must be whole numbers from 0 to 100.");
   need([p.tie, p.draw, p.noResult, p.loss].every(n => n < p.win), "A win must be worth the most points.");
+  need(["format", "IPL", "WORLD"].includes(s.trophy), "Choose a trophy from the list.");
+  need(s.season === null || between(s.season, 1, 99), "The season is a whole number from 1 to 99. Leave it empty for none.");
   need(between(s.unconfirmedHours, 1, 72), "Choose 1 to 72 hours for unconfirmed results.");
 }
 

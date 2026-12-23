@@ -53,7 +53,7 @@ function rebuild(data: any, members: Members, guild: string, rng: Rng): { s: Sta
   const ids = entries.flatMap(e => e.playerId ?? []);
   if (new Set(ids).size !== ids.length) bad("The same Discord member was chosen for two players.");
 
-  const settings = { ...defaultSettings(format), double: !!data.double, groupCount: 2, regions: (Array.isArray(data.regions) ? data.regions : []).map((r: unknown) => text(r, 40)), noSmall: !!data.noSmall, conditionsLocked: !!data.locked };
+  const settings = { ...defaultSettings(format), double: !!data.double, groupCount: 2, regions: (Array.isArray(data.regions) ? data.regions : []).map((r: unknown) => text(r, 40)), noSmall: !!data.noSmall, conditionsLocked: !!data.locked, ...(data.trophy == null ? {} : { trophy: data.trophy }), ...(data.season == null ? {} : { season: data.season }) };
   validate(settings, "GROUPS_KO", format, 6);
   const byId = new Map(matches.map(m => [m?.id, m])), planned: Record<string, Conditions> = {};
   for (const [id, key] of [["s1", "1:g0"], ["s2", "1:g1"], ["f", "2:0"]] as const) { const c = readConditions(byId.get(id)?.conditions); if (c) planned[key] = c; }

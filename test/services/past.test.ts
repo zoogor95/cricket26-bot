@@ -387,6 +387,21 @@ describe("T20 Season 7", () => {
   });
 });
 
+test("a season and a trophy are kept, and only what is written", async () => {
+  const org = organizer(newGuild()), settings = async (text: string) => (await load(db, org.guild, await addPast(db, text, org))).settings;
+  const plain = test2.replace(/^(Season|Trophy): .*\n/gm, ""), more = (lines: string, name: string) => plain.replace("Tournament: Test 2", `Tournament: ${name}\n${lines}`);
+  expect(await settings(plain)).toMatchObject({ season: null, trophy: "format" });
+  expect(await settings(more("Season: 4\nTrophy: World Cup edition", "A"))).toMatchObject({ season: 4, trophy: "WORLD" });
+  expect(await settings(more("Trophy: Test", "B"))).toMatchObject({ season: null, trophy: "format" });
+  await expect(settings(more("Season: four", "C"))).rejects.toThrow(/1 to 99/);
+  await expect(settings(more("Trophy: T20", "D"))).rejects.toThrow('"Trophy" can be: Test; IPL edition; World Cup edition.');
+});
+test("the organizer's tournaments have their format's trophy and their season", async () => {
+  const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2 };
+  const got = await Promise.all(Object.values(all).map(t => checkPast(db, t, org)));
+  expect(got.map(c => c.trophy)).toEqual(["T20, Season 2", "T20, Season 3", "T20, Season 6", "T20, Season 7", "Test, Season 2", "Test, Season 3", "T10, Season 1", "T10, Season 2", "40 Over, Season 1", "40 Over, Season 2"]);
+});
+
 test("NOT PLAYED takes no scores and is only for the league", async () => {
   const org = organizer(newGuild());
   await expect(checkPast(db, t10Season2.replace("57 | CC | RR |", "57 | CC 91/7 (10) | RR |"), org)).rejects.toThrow(/Match 57: a match that was never played has no scores/);

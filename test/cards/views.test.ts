@@ -54,7 +54,9 @@ describe("every card holds the same facts as a picture and as a built-in card", 
   });
   test("cabinet and conditions", async () => {
     const x = await played({ teams: 2, structure: "KO", name: "Big Cup" }), w = winnerView(x.s)!;
-    both(cabinetView(await cabinet(db, x.guild, w.champion.id!)), w.champion.name, "Big Cup", w.champion.player!, "T20");
+    const v = cabinetView(await cabinet(db, x.guild, w.champion.id!));
+    both(v, w.champion.name, "Big Cup", "T20");
+    expect(embedText(v)).toContain(w.champion.player!);
     const c = generate(starterOptions, seeded(3), { regions: [], noSmall: false });
     both(conditionsView(c, "One-off game"), "One-off game", c.venue, c.pitch, c.age, c.hardness);
   });

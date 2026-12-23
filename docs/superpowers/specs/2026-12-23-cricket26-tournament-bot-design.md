@@ -188,6 +188,8 @@ In any knockout, a match with no result is replayed or decided by the organizer.
 
 - A team gets a cabinet once fixtures are generated for its first tournament. It stays forever, even if it is empty or the team never plays again.
 - Each trophy shows the tournament name and image, match format, date won, and the participant who held the team at the time. It belongs to the team, so it stays if someone else takes the team later. **(call)**
+- There are six trophies: one for each match format, and the IPL and World Cup editions, which the organizer picks. The plate shows the format or edition and the season. A runner-up gets the same one, smaller and all silver. `public/trophy.js` draws them for both the cards and the panel, from the approved drawings in `brand/trophies.cjs`.
+- The edition and season are kept in the tournament's settings, so a change goes in the history. A missing season is left off the plate, never guessed. A copied tournament keeps the edition but not the season.
 - Runner-up finishes are listed below the trophies. The cabinet also shows tournaments played and overall won, lost, tied and drawn. **(call)**
 - The champion is the final's winner, or the top of the table in a round robin without playoffs. The trophy is awarded automatically when the last match is settled.
 - If a corrected result changes the champion, the trophy moves and the change is recorded in the history.

@@ -59,7 +59,7 @@ export const row = (...components: object[]) => ({ type: 1, components });
 export const menu = (custom_id: string, options: { label: string; value: string; default?: boolean }[], more: object = {}) => ({ type: 3, custom_id, options: options.slice(0, 25).map(o => ({ ...o, label: o.label.slice(0, 100) })), ...more });
 const label = (text: string, component: object, description?: string) => ({ type: 18, label: text.slice(0, 45), component, ...(description ? { description: description.slice(0, 100) } : {}) });
 export const field = { menu: (t: string, c: ReturnType<typeof menu>, d?: string) => label(t, c, d), upload: (t: string, custom_id: string, d?: string) => label(t, { type: 19, custom_id, required: false, min_values: 0, max_values: 1, file_types: ["image"] }, d),
-  text: (t: string, custom_id: string, d?: string, value?: string, max_length = 60) => label(t, { type: 4, custom_id, style: 1, required: true, max_length, ...(value ? { value } : {}) }, d) };
+  text: (t: string, custom_id: string, d?: string, value?: string, max_length = 60, required = true) => label(t, { type: 4, custom_id, style: 1, required, max_length, ...(value ? { value } : {}) }, d) };
 export const form = (custom_id: string, title: string, components: object[]) => ({ type: 9, data: { custom_id, title: title.length > 45 ? `${title.slice(0, 44)}…` : title, components } });
 /** Asks before doing something. action is what do:... runs on yes. */
 export const ask = (content: string, yes: string, action: string, danger = true): Reply => ({ content, components: [row(button(yes, `do:${action}`, danger ? 4 : 3), button("Cancel", "x"))] });
