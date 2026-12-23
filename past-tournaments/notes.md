@@ -34,6 +34,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Seattle Strikers. Runner-up: Surrey Knight Riders. All 13 results are in test-2.txt
 - Played from 2023-12-31 to 2024-01-21
 - Complete: ready to add to the bot
+- Player of the tournament: Wanindu Hasaranga. Most runs: Cheteshwar Pujara, 228 (Rajasthan, shown as "Rajasthan Loyals"). Most wickets: Shivil Kaushik, 38 (Surrey). 303 sixes and 1008 fours. From MD PS's post on 2024-01-23, which confirms the champion and runner-up
 
 ## 4. T10 Smash, Season 1
 - T10. 8 teams, one list (not two groups): Beast Bashers, Coventry Crusaders, Surrey Knight Riders, Calgary Titans, Punjab Stars, Karachi Karazies, Bay Area Battalions, Rajasthan Raptors
