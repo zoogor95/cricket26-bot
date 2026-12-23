@@ -190,7 +190,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - "The IPL XPSL is T20" (organizer, 2026-12-24), so it takes the next T20 number after Season 9, as Season 4 did: Season 10. Told the organizer; change it if they object
 - "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24). The trophy and the edition name should say IPLxPSL
 - "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
-- Gets the IPL trophy
+- Played from 2026-11-26 to 2026-12-11 (organizer)
+- Gets the IPLxPSL trophy
 - From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above
 - Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
 - Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (Siuuuu-ball of Houston), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
@@ -205,7 +206,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Results are in ipl-2.txt, from a progress poster (6 of 7 done, "Final Remaining"). It confirms the four who went through. Karthik dropped out, so MD had a walkover
 - Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft. Zoogor won by 75 runs (122 v 47). Player of the match: Adam Zampa
 - Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
-- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, rough dates (the title goes in the player's usual cabinet, as the organizer's tally counts it)
+- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2. All optional (the title goes in the player's usual cabinet, as the organizer's tally counts it)
 
 ## Special editions
 - "For the IPL/PSL or World Cup editions, they are all T20 season. They just are also special edition, so we play with different teams rather than our same teams, like franchise teams or international teams for World Cup" (organizer, 2026-12-24)
