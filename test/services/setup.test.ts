@@ -56,6 +56,24 @@ describe("a team's owner", () => {
     await expect(setOwner(db, t!.id, ali, player(org.guild, 1))).rejects.toThrow(RuleError);
     await expect(setOwner(db, t!.id, ali, organizer(newGuild()))).rejects.toThrow(/find/);
   });
+  test("setting it through one tournament checks the others still going", async () => {
+    const org = organizer(newGuild()), a = await create(org), b = await create(org, "Second");
+    const [one] = await addTeams(db, a, "One, Three", org), [, two] = await addTeams(db, b, "One, Two", org);
+    await assign(db, b, one!.id, ali, org); await assign(db, b, two!.id, zed, org);
+    await expect(assign(db, a, one!.id, zed, org)).rejects.toThrow(/Zed already has Two in Second/);
+    expect(await at(org, b)).toEqual(["p1", "p2"]);
+  });
+  test("after a merge, every tournament still going has the same owner", async () => {
+    const org = organizer(newGuild()), a = await create(org), b = await create(org, "Second"), [x] = await addTeams(db, a, "India", org), [y] = await addTeams(db, b, "Bharat", org);
+    await setOwner(db, x!.id, ali, org); await setOwner(db, y!.id, zed, org); await mergeTeams(db, x!.id, y!.id, org);
+    expect([await at(org, a), await at(org, b)]).toEqual([["p2"], ["p2"]]);
+  });
+  test("a merge that would give someone two teams in a tournament is refused", async () => {
+    const org = organizer(newGuild()), a = await create(org), b = await create(org, "Second"), [x, k] = await addTeams(db, a, "India, Kenya", org), [y] = await addTeams(db, b, "Bharat", org);
+    await setOwner(db, x!.id, ali, org); await setOwner(db, k!.id, zed, org); await setOwner(db, y!.id, zed, org);
+    await expect(mergeTeams(db, x!.id, y!.id, org)).rejects.toThrow(/Zed already has Kenya/);
+    expect(await at(org, a)).toEqual(["p1", "p2"]);
+  });
   test("a merge keeps it", async () => {
     const org = organizer(newGuild()), a = await create(org), b = await create(org, "Second"), [x] = await addTeams(db, a, "India", org), [y] = await addTeams(db, b, "Bharat", org);
     await setOwner(db, x!.id, ali, org); await mergeTeams(db, x!.id, y!.id, org);
@@ -125,6 +143,14 @@ test("settings are checked, locked and recorded", async () => {
   expect((await load(db, org.guild, tid)).settings).toMatchObject({ opponentConfirms: false, regions: ["England"], double: false });
   await expect(updateSettings(db, tid, { regions: ["Atlantis"] }, org)).rejects.toThrow(/grounds/);
   expect((await rows("SELECT what FROM history WHERE tournament_id = ?", tid)).map(r => r.what)).toContain("settings changed");
+});
+
+test("settings can change before the teams are in", async () => {
+  const org = organizer(newGuild()), id = await createTournament(db, { name: "Early", format: "T20", structure: "GROUPS_KO" }, org);
+  await addTeams(db, id, "a, b, c", org);
+  expect(await updateSettings(db, id, { opponentConfirms: false, groupCount: 4 }, org)).toMatchObject({ opponentConfirms: false, groupCount: 4 });
+  await expect(updateSettings(db, id, { groupCount: 9 }, org)).rejects.toThrow(/groups/);
+  await expect(updateSettings(db, id, { unconfirmedHours: 99 }, org)).rejects.toThrow(/72/);
 });
 
 test("copying brings the settings, not the teams or fixtures", async () => {

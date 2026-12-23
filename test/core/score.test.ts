@@ -53,6 +53,10 @@ describe("limited overs", () => {
     expect(() => limitedResult(t20(a, b), "T20", false)).toThrow(/shortened match/));
   test("a side that is all out cannot have chased the total", () =>
     expect(() => limitedResult(t20("150/8 (20)", "151 (19)"), "T20", false)).toThrow(RuleError));
+  test("a chase ends within one hit of the target", () => {
+    expect(limitedResult(t20("100/9 (20)", "107/3 (15)"), "T20", false).outcome).toBe("away");
+    expect(() => limitedResult(t20("100/9 (20)", "250/3 (20)"), "T20", false)).toThrow(/batted first/);
+  });
   test("a group tie stands", () => {
     const r = limitedResult(t20("150/8 (20)", "150/9 (20)"), "T20", false);
     expect([r.outcome, margin(r), knockoutWinner(r)]).toEqual(["tie", "tied", null]);
@@ -82,6 +86,14 @@ describe("Tests", () => {
   test("win by an innings", () => expect(margin(testResult(tests(["500/6d"], ["200", "250"]), "home"))).toBe("by an innings and 50 runs"));
   test("following on and still winning", () =>
     expect(margin(testResult(tests(["400", "100"], ["150", "360"], { followOn: true }), "away"))).toBe("by 10 runs"));
+  test("a follow-on is worked out from the scores", () => {
+    const chased = testResult(tests(["500", "101/3"], ["200", "400"]), "home"), defended = testResult(tests(["500", "90"], ["200", "400"]), "away");
+    expect([margin(chased), margin(defended)]).toEqual(["by 7 wickets", "by 10 runs"]);
+    expect(testResult(tests(["500", "50/2"], ["200", "400"]), "draw").outcome).toBe("draw");
+  });
+  test("a wrong result after a follow-on is named as that", () => expect(() => testResult(tests(["500", "101/3"], ["200", "400"]), "away")).toThrow(/different winner/));
+  test("a small first-innings lead can't be a follow-on", () => expect(() => testResult(tests(["300", "101/3"], ["280", "120"]), "home")).toThrow(/declaration/));
+  test("a chase can't run far past the target", () => expect(() => testResult(tests(["300", "200"], ["250", "300/6"]), "away")).toThrow(/batted first/));
   test("tie", () => expect(testResult(tests(["300", "200"], ["250", "250"]), "tie").outcome).toBe("tie"));
   test("draw", () => expect(testResult(tests(["400/8d", "200/3d"], ["350", "150/6"]), "draw").outcome).toBe("draw"));
   test.each<[string, Score, "home" | "away" | "tie" | "draw"]>([

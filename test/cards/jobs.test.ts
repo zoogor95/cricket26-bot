@@ -134,3 +134,26 @@ test("logos are served by a number that can't be guessed", async () => {
   expect((await get("/i/99")).status).toBe(404);
   expect((await get("/i/x")).status).toBe(404);
 });
+
+test("a card that crashes every run is dropped, and the next one is posted", async () => {
+  await post("Broken"); await post("Two");
+  await db.prepare("UPDATE card_jobs SET view = '{}' WHERE id = (SELECT min(id) FROM card_jobs)").run();
+  for (let i = 0; i < 6; i++) { await runCardJobs(world(), clock).catch(() => {}); now += 121_000; }
+  expect(posts).toHaveLength(1);
+  expect(await waiting()).toEqual([]);
+});
+test("a picture that keeps killing the run is posted as a built-in card", async () => {
+  await post("One");
+  const e = world();
+  (e as any).BROWSER = { quickAction: () => new Promise(() => {}) };
+  for (let i = 0; i < 3; i++) { await Promise.race([runCardJobs(e, clock), new Promise(r => setTimeout(r, 150))]); now += 121_000; }
+  expect(posts).toHaveLength(1);
+  expect(posts[0]!.file).toBeNull();
+});
+test("waiting for a turn doesn't use up a card's chances", async () => {
+  await post("One");
+  for (let i = 0; i < 8; i++) { await db.prepare("UPDATE browser SET last_at = ?").bind(now).run(); await runCardJobs(world(), clock, 0); }
+  now += 11_000;
+  await runCardJobs(world(), clock);
+  expect(posts[0]!.file).not.toBeNull();
+});

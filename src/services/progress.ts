@@ -25,9 +25,10 @@ export function tables(s: State): GroupTable[] {
   const groups = s.structure === "GROUPS_KO" ? [...new Set(s.seeds.map(x => x.group!))].sort((a, b) => a - b) : [null];
   return groups.map(group => {
     const seeds = s.seeds.filter(x => x.group === group && x.withdrawn !== "void").map(x => x.seed);
-    const matches = s.matches.filter(m => !isKnockout(m) && m.group === group && counts(s, m));
+    // When all but one team has withdrawn, no matches count and the group is over.
+    const made = s.matches.filter(m => !isKnockout(m) && m.group === group), matches = made.filter(m => counts(s, m));
     const played = matches.filter(m => m.result).map(m => ({ home: m.home, away: m.away!, result: m.result! }));
-    return { group, rows: table(seeds, played, s.format, s.settings.points, s.orders.flat()), complete: matches.length > 0 && played.length === matches.length };
+    return { group, rows: table(seeds, played, s.format, s.settings.points, s.orders.flat()), complete: made.length > 0 && played.length === matches.length };
   });
 }
 
@@ -164,7 +165,8 @@ export function eventsBetween(old: State, s: State): Event[] {
   const events: Event[] = [], was = new Map(old.matches.map(m => [m.id, m]));
   const results = s.matches.filter(m => m.id > 0 && JSON.stringify(m.result) !== JSON.stringify(was.get(m.id)?.result ?? null));
   for (const m of results) if (m.result) events.push({ type: "result", matchId: m.id });
-  if (results.some(m => !isKnockout(m)) || JSON.stringify(old.orders) !== JSON.stringify(s.orders)) events.push({ type: "table" });
+  const scrapped = old.matches.some(m => m.result && counts(old, m) && s.matches.some(x => x.id === m.id && !counts(s, x)));
+  if (scrapped || results.some(m => !isKnockout(m)) || JSON.stringify(old.orders) !== JSON.stringify(s.orders)) events.push({ type: "table" });
   for (const m of results) if (isKnockout(m) && m.result && winnerOf(m) === null) events.push({ type: "needsOrganizer", reason: "knockout", matchId: m.id });
   const seen = new Set<string>();
   for (const m of s.matches.filter(isKnockout)) {

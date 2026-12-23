@@ -11,7 +11,7 @@ import { addOption, removeOption } from "../services/options.ts";
 import { isKnockout, matchLabel, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, dispute, rejectSubmission, resultText, settleOrder, voidResult, withdrawTeam, type Event, type Input } from "../services/results.ts";
-import { MAX_IMAGE_BYTES, addTeams, archiveTournament, assign, cancelTournament, copyTournament, createTournament, keyOf, mergeTeams, removeTeam, renameTeam, setImage, tidy, updateSettings, type Image } from "../services/setup.ts";
+import { MAX_IMAGE_BYTES, addTeams, archiveTournament, assign, cancelTournament, copyTournament, createTournament, keyOf, mergeTeams, needsRemake, removeTeam, renameTeam, setImage, tidy, updateSettings, type Image } from "../services/setup.ts";
 import { conditionsText, entryOf, load, type State } from "../services/store.ts";
 import { importTournament } from "../services/transfer.ts";
 import { addStarterTeams } from "../starter/teams.ts";
@@ -100,7 +100,7 @@ export const HANDLERS: Record<string, Handler> = {
     const added = fresh ? await addStarterTeams(c.db, { ...c.actor, organizer: true }) : 0;
     const r = await postMessage(c.env, channel, { content: "Tournament cards will be posted here." });
     if (!r.ok) return `Saved, but ${cannotPost(channel)}`;
-    return `Ready. Cards go to <#${channel}>, and <@&${role}> can run tournaments.${added ? ` ${added} teams are ready with their logos.` : ""} Next: \`/tournament create\`.`;
+    return `Ready. Cards go to <#${channel}>, and <@&${role}> can run tournaments.${added ? ` ${added} teams are ready with their logos.` : ""} Next: \`/tournament create\`.\nSo I can call the organizers when something needs them, open Server Settings, Roles, <@&${role}>, and turn on **Allow anyone to @mention this role**.`;
   } },
   help: { who: "all", run: async c => [
     "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
@@ -219,7 +219,7 @@ async function oneOff(c: Call, region: string, noSmall: boolean, venue?: string)
 // Things that are confirmed with a button first
 
 const DO: Record<string, (c: Call, id: number, extra: number) => Promise<string>> = {
-  generate: makeFixtures,
+  generate: (c, id) => makeFixtures(c, id),
   cancel: async (c, id) => { await cancelTournament(c.db, id, c.actor); return "Cancelled."; },
   withdraw: (c, id, team) => after(c, id, withdrawTeam(c.db, id, team, c.actor, c.rng), "Withdrawn."),
   reset: async (c, id) => { await resetDraw(c.db, id, c.actor); return "Every seed is empty again."; },
@@ -280,11 +280,15 @@ export async function handle(i: Interaction, env: Env, ctx: Pick<ExecutionContex
 
   if (what === "x") return Response.json({ type: 7, data: wire({ content: "Nothing was changed.", components: [], embeds: [] }) });
   if (what === "do" && DO[a]) return later(async () => { mustRun(c); return DO[a]!(c, Number(b), Number(d)); }, 6);
+  if (what === "remake") return later(async () => { mustRun(c); const s = await load(db, guild.id, n); return makeFixtures(c, n, readChoice(s, b, [d])); }, 6);
+  if (what === "set" && b === "keep") return later(async () => { mustRun(c); return panel(await load(db, guild.id, n)); }, 6);
   if (what === "set") try {
     mustRun(c);
     const s = await load(db, guild.id, n), values = i.data.values ?? [];
     if (!b) return Response.json(values[0] === "points" ? pointsForm(s) : { type: 7, data: wire(panel(s, values[0])) });
-    await updateSettings(db, n, readChoice(s, b, values), c.actor);
+    const patch = readChoice(s, b, values);
+    if (needsRemake(s, patch)) return Response.json({ type: 7, data: wire({ ...panel(s, b), content: "This remakes the fixtures with new venues and empties the draw. Go ahead?", components: [row(button("Remake the fixtures", `remake:${n}:${b}:${values[0]}`, 4), button("Keep them", `set:${n}:keep`))] }) });
+    await updateSettings(db, n, patch, c.actor);
     return Response.json({ type: 7, data: wire(panel(await load(db, guild.id, n), b, ["regions", "noSmall"].includes(b) && s.matches.some(m => !m.result && m.away !== null))) });
   } catch (e) { return quiet(explain(e)); }
   if (what === "roll") { ctx.waitUntil((async () => { try { await oneOff(c, id.split(":").slice(2).join(":"), a === "1"); } catch (e) { await whisper(explain(e)); } await flush(); })()); return Response.json({ type: 6 }); }

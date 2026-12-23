@@ -3,6 +3,7 @@ import { announcement, conditionsView, drawView, fixturesView, type View } from 
 import { generate, type Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Side } from "../core/model.ts";
 import { parseInnings } from "../core/score.ts";
+import type { Settings } from "../core/settings.ts";
 import { generateFixtures } from "../services/draw.ts";
 import { optionsOf } from "../services/options.ts";
 import { matchLabel, sideName } from "../services/progress.ts";
@@ -47,8 +48,9 @@ export async function record(c: Act, matchId: number, tid: number, input: Input,
 }
 export async function after(c: Act, tid: number, done: Promise<{ events: Event[] }>, text: string): Promise<string> { await announce(c.env, c.guild, tid, (await done).events); return text; }
 
-export async function makeFixtures(c: Act, tid: number): Promise<string> {
-  await generateFixtures(c.db, tid, c.actor, c.rng);
+/** Makes or remakes the fixtures, with a change of settings if there is one. */
+export async function makeFixtures(c: Act, tid: number, patch: Partial<Settings> = {}): Promise<string> {
+  await generateFixtures(c.db, tid, c.actor, c.rng, patch);
   const s = await load(c.db, c.guild.id, tid);
   await post(c, announcement(s)); await post(c, fixturesView(s));
   return "Fixtures made. Now draw the seeds one at a time.";

@@ -63,6 +63,13 @@ describe("one tournament's page", () => {
     await x.web.act("result.accept", { submission: p.id });
     expect((await x.state()).matches[0]!.result!.outcome).toBe("home");
   });
+  test("a setting that shapes the fixtures remakes them once confirmed", async () => {
+    const x = await open(), before = (await x.state()).matches.length, on = { tournament: x.tid, key: "double", values: ["true"] };
+    expect((await x.web.get(`/t/${x.tid}`)).body.settings.find((s: any) => s.key === "double").shapes).toBe(true);
+    expect((await x.web.act("settings", on)).status).toBe(400);
+    expect((await x.web.act("settings", { ...on, remake: true })).status).toBe(200);
+    expect((await x.state()).matches).toHaveLength(before * 2);
+  });
   test("level teams are offered for ordering", async () => {
     const x = await open({ teams: 3 });
     for (const m of openMatches(await x.state())) await x.web.act("result", { match: m.id, kind: "none" });

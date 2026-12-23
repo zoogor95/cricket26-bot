@@ -7,10 +7,10 @@ import { pages, type View } from "./views.ts";
 export type Clock = { now(): number; sleep(ms: number): Promise<void> };
 export type Card = { guild: string; channel: string; view: View; style: Style; message?: Pick<Message, "content" | "components" | "users"> };
 export type Refused = { guild: string; channel: string; status: number };
-type Job = { id: number; guild: string; channel: string; view: string; style: Style; message: string; errors: number; waits: number; posts: number };
+type Job = { id: number; guild: string; channel: string; view: string; style: Style; message: string; errors: number; waits: number; posts: number; tries: number };
 
 const realClock: Clock = { now: () => Date.now(), sleep: ms => new Promise(done => setTimeout(done, ms)) };
-const GAP = 10_500, ABANDONED = 120_000, MAX_ERRORS = 2, MAX_WAITS = 5, MAX_POSTS = 5;
+const GAP = 10_500, ABANDONED = 120_000, MAX_ERRORS = 2, MAX_WAITS = 5, MAX_POSTS = 5, MAX_CRASHES = 2;
 
 /** Puts a card in line to be drawn and posted. Text goes above the first picture and buttons go under the last. */
 export async function queueCard(db: D1Database, c: Card): Promise<void> {
@@ -20,8 +20,8 @@ export async function queueCard(db: D1Database, c: Card): Promise<void> {
     .bind(c.guild, c.channel, c.style, JSON.stringify(rows)).run();
 }
 
-/** Takes the oldest card, unless another run is busy with one. Cards are posted one at a time, in order. */
-const take = (db: D1Database, now: number) => db.prepare(`UPDATE card_jobs SET status = 'working', claimed_at = ?1
+/** Takes the oldest card and counts the try, which only a run that ends properly takes back, unless another run is busy with one. Cards are posted one at a time, in order. */
+const take = (db: D1Database, now: number) => db.prepare(`UPDATE card_jobs SET status = 'working', claimed_at = ?1, tries = tries + 1
   WHERE id = (SELECT min(id) FROM card_jobs) AND NOT EXISTS (SELECT 1 FROM card_jobs WHERE status = 'working' AND claimed_at > ?2) RETURNING *`).bind(now, now - ABANDONED).first<Job>();
 
 /** Asks for a turn with the hosted browser: 0 if it's ours, milliseconds to wait if not, or null if today's allowance is used up. */
@@ -38,11 +38,14 @@ const midnightAfter = (now: number) => (Math.floor(now / 86_400_000) + 1) * 86_4
  */
 export async function runCardJobs(env: Env, clock: Clock = realClock, budget = 20_000, most = Infinity): Promise<Refused[]> {
   const db = env.DB, until = clock.now() + budget, refused: Refused[] = [];
+  const remove = (id: number) => db.prepare("DELETE FROM card_jobs WHERE id = ?").bind(id).run();
   for (let job, done = 0; done < most && (job = await take(db, clock.now()));) {
-    const j = job, view: View = JSON.parse(j.view), message: Message = JSON.parse(j.message), card = toHtml(view, j.style, env.SITE_URL);
-    const save = (status: "waiting" | "working") => db.prepare("UPDATE card_jobs SET status = ?, errors = ?, waits = ?, posts = ?, claimed_at = ? WHERE id = ?").bind(status, j.errors, j.waits, j.posts, clock.now(), j.id).run();
+    // The picture gets the blame for the first crashes, then the card itself. It must not hold up the others for good.
+    if (job.tries > MAX_CRASHES * 2) { console.error(`Card ${job.id} was dropped after crashing every run`); await remove(job.id); continue; }
+    const j = job, plain = j.tries > MAX_CRASHES, view: View = JSON.parse(j.view), message: Message = JSON.parse(j.message), card = plain ? null : toHtml(view, j.style, env.SITE_URL);
+    const save = (status: "waiting" | "working") => db.prepare("UPDATE card_jobs SET status = ?, tries = ?, errors = ?, waits = ?, posts = ?, claimed_at = ? WHERE id = ?").bind(status, status === "waiting" ? 0 : j.tries, j.errors, j.waits, j.posts, clock.now(), j.id).run();
     let png: ArrayBuffer | null = null;
-    while (!png && j.errors < MAX_ERRORS && j.waits < MAX_WAITS) {
+    while (card && !png && j.errors < MAX_ERRORS && j.waits < MAX_WAITS) {
       const wait = await turn(db, clock.now());
       if (wait === null) break;
       if (wait) {
@@ -58,12 +61,12 @@ export async function runCardJobs(env: Env, clock: Clock = realClock, budget = 2
       else await db.prepare("UPDATE browser SET out_until = ?").bind(midnightAfter(clock.now())).run();
     }
     // The nonce makes Discord ignore a second post of the same card.
-    const nonce = `card-${j.id}`, sent = png
+    const nonce = `card-${j.id}`, sent = png && card
       ? await postMessage(env, j.channel, message, { nonce, file: { name: "card.png", type: "image/png", bytes: png, description: card.alt } })
       : await postMessage(env, j.channel, { ...message, embeds: toEmbeds(view, env.SITE_URL) }, { nonce });
     if (!sent.ok && (sent.status === 0 || sent.status === 429 || sent.status >= 500) && ++j.posts < MAX_POSTS) { await save("waiting"); return refused; }
     if (!sent.ok) refused.push({ guild: j.guild, channel: j.channel, status: sent.status });
-    await db.prepare("DELETE FROM card_jobs WHERE id = ?").bind(j.id).run();
+    await remove(j.id);
     done++;
     if (clock.now() >= until) break;
   }

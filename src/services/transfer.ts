@@ -122,9 +122,18 @@ export async function importTournament(db: D1Database, exported: string, members
     bad(`There is already a tournament called ${s.name} here.`);
 
   const pool = s.entries.map(e => ({ key: keyOf(e.name), name: e.name, id: e.playerId, player: e.playerName, seed: seedByTeam.get(e.team) ?? null }));
-  const known = (await db.prepare("SELECT key, id FROM teams WHERE guild = ?1 AND key IN (SELECT value->>'key' FROM json_each(?2)) UNION SELECT key, team_id FROM team_aliases WHERE guild = ?1 AND key IN (SELECT value->>'key' FROM json_each(?2))")
-    .bind(actor.guild, JSON.stringify(pool)).all<{ key: string; id: number }>()).results;
+  const known = (await db.prepare(`SELECT k.key, t.id, t.name, t.owner_id, t.owner_name FROM (SELECT key, id FROM teams WHERE guild = ?1 UNION SELECT key, team_id FROM team_aliases WHERE guild = ?1) k JOIN teams t ON t.id = k.id
+    WHERE k.key IN (SELECT value->>'key' FROM json_each(?2))`)
+    .bind(actor.guild, JSON.stringify(pool)).all<{ key: string; id: number; name: string; owner_id: string | null; owner_name: string | null }>()).results;
   if (new Set(known.map(k => k.id)).size !== known.length) bad("Two of its teams are the same team here.");
+  // A team keeps the owner it has here. A finished tournament keeps who played in it.
+  if (!finished(s)) for (const k of known) {
+    const p = pool.find(q => q.key === k.key)!;
+    if (!k.owner_id || !p.id || p.id === k.owner_id) continue;
+    p.id = k.owner_id; p.player = k.owner_name;
+    const twice = pool.find(q => q !== p && q.id === k.owner_id && known.find(x => x.key === q.key)?.owner_id !== q.id);
+    if (twice) bad(`${k.owner_name} owns ${k.name} here, but it gives them ${twice.name}. Change the owner of ${k.name} first.`);
+  }
   const found = new Set(known.map(k => k.key)), fresh = pool.filter(p => !found.has(p.key));
   const next = await db.prepare("SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'tournaments'), 0) + 1 AS id").first<{ id: number }>(), id = next!.id;
 

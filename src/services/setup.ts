@@ -15,7 +15,8 @@ export function named(text: string, what: string, max = 40): string {
   if (name.length > max) throw new RuleError(`Keep the ${what} name to ${max} characters or fewer.`);
   return name;
 }
-const size = (s: State) => s.teamCount ?? s.entries.length;
+/** How many teams the tournament is for, or null while that is still open. */
+const size = (s: State) => s.teamCount ?? (s.seeds.length || null);
 
 function checkGrounds(s: Pick<State, "options">, settings: Settings): void {
   if (settings.conditions && !grounds(s.options, settings).length)
@@ -53,12 +54,14 @@ export async function archiveTournament(db: D1Database, id: number, actor: Actor
   await db.batch([db.prepare("UPDATE tournaments SET archived = 1 WHERE id = ?").bind(id), history(db, actor, "tournament archived", { tournament: id })]);
 }
 
+/** Whether a change needs new fixtures, and can still have them. */
+export const needsRemake = (s: State, patch: Partial<Settings>) => s.matches.length > 0 && !started(s) && changedLocks(s.settings, { ...s.settings, ...patch }).has("fixtures");
 /** Checks a change of settings against what is locked, and returns the new settings. */
 export function applySettings(s: State, patch: Partial<Settings>): Settings {
   const next = { ...s.settings, ...patch }, locks = changedLocks(s.settings, next);
-  if (locks.has("fixtures") && s.matches.length) throw new RuleError("That setting is locked because fixtures exist. Regenerate the fixtures to change it.");
+  if (locks.has("fixtures") && s.matches.length) throw new RuleError(started(s) ? "That setting is locked because a score has been entered." : "That setting is locked because fixtures exist. Remake the fixtures to change it.");
   if (locks.has("points") && started(s)) throw new RuleError("Points are locked because a score has been entered.");
-  if (size(s) >= 2) validate(next, s.structure, s.format, size(s));
+  validate(next, s.structure, s.format, size(s));
   checkGrounds(s, next);
   return next;
 }
@@ -122,22 +125,28 @@ const ownerStatements = (db: D1Database, team: number, who: Person | null) => [
   db.prepare("UPDATE teams SET owner_id = ?, owner_name = ? WHERE id = ?").bind(who?.id ?? null, who?.name ?? null, team),
   db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND tournament_id IN (SELECT id FROM tournaments WHERE status IN ('setup', 'active'))").bind(who?.id ?? null, who?.name ?? null, team)];
 
+/** Refuses if someone already has another team in a tournament still going that one of these teams is in. */
+async function mustBeFree(db: D1Database, teams: number[], who: Person): Promise<void> {
+  const held = await db.prepare(`SELECT t.name, c.name AS cup FROM pool mine JOIN pool p ON p.tournament_id = mine.tournament_id AND p.team_id != mine.team_id JOIN teams t ON t.id = p.team_id
+    JOIN tournaments c ON c.id = p.tournament_id WHERE mine.team_id IN (SELECT value FROM json_each(?)) AND p.player_id = ? AND c.status IN ('setup', 'active') LIMIT 1`).bind(JSON.stringify(teams), who.id).first<{ name: string; cup: string }>();
+  if (held) throw new RuleError(`${who.name} already has ${held.name} in ${held.cup}.`);
+}
+
 /** Sets who a team belongs to. They have it in every tournament from now on. */
 export async function setOwner(db: D1Database, team: number, who: Person | null, actor: Actor): Promise<void> {
   mustOrganize(actor);
   const t = await ownTeam(db, team, actor);
-  const held = who && (await db.prepare(`SELECT t.name, c.name AS cup FROM pool mine JOIN pool p ON p.tournament_id = mine.tournament_id AND p.team_id != mine.team_id JOIN teams t ON t.id = p.team_id
-    JOIN tournaments c ON c.id = p.tournament_id WHERE mine.team_id = ? AND p.player_id = ? AND c.status IN ('setup', 'active') LIMIT 1`).bind(team, who.id).first<{ name: string; cup: string }>());
-  if (held) throw new RuleError(`${who!.name} already has ${held.name} in ${held.cup}.`);
+  if (who) await mustBeFree(db, [team], who);
   const before = await db.prepare("SELECT owner_name FROM teams WHERE id = ?").bind(team).first<string>("owner_name");
   await db.batch([...ownerStatements(db, team, who), history(db, actor, "owner changed", { label: t.name, before, after: who?.name ?? null })]);
 }
 export async function assign(db: D1Database, id: number, team: number, who: Person | null, actor: Actor): Promise<void> {
   mustOrganize(actor);
-  await change(db, id, actor, s => {
+  await change(db, id, actor, async s => {
     const e = s.entries.find(x => x.team === team), held = who && s.entries.find(x => x.playerId === who.id && x.team !== team);
     if (!e) throw new RuleError("That team isn't in this tournament.");
     if (held) throw new RuleError(`${who!.name} already has ${held.name} in this tournament.`);
+    if (who) await mustBeFree(db, [team], who);
     return { value: undefined, statements: [
       db.prepare("UPDATE pool SET player_id = ?, player_name = ? WHERE tournament_id = ? AND team_id = ?").bind(who?.id ?? null, who?.name ?? null, id, team),
       ...ownerStatements(db, team, who),
@@ -170,12 +179,14 @@ export async function mergeTeams(db: D1Database, from: number, into: number, act
   const a = await ownTeam(db, from, actor), b = await ownTeam(db, into, actor);
   const refuse = () => new RuleError(`${a.name} and ${b.name} are in the same tournament, so they can't be merged.`);
   if (await db.prepare("SELECT 1 FROM pool x JOIN pool y ON y.tournament_id = x.tournament_id WHERE x.team_id = ? AND y.team_id = ?").bind(from, into).first()) throw refuse();
+  const owner = await db.prepare("SELECT owner_id AS id, owner_name AS name FROM teams WHERE id IN (?1, ?2) AND owner_id IS NOT NULL ORDER BY id = ?1 DESC LIMIT 1").bind(into, from).first<Person>();
+  if (owner) await mustBeFree(db, [from, into], owner);
   try {
     await db.batch([
       ...["pool", "seeds", "trophies", "team_aliases"].map(t => db.prepare(`UPDATE ${t} SET team_id = ? WHERE team_id = ?`).bind(into, from)),
       db.prepare("UPDATE trophies SET runner_up_id = ? WHERE runner_up_id = ?").bind(into, from),
       db.prepare("UPDATE teams SET image = coalesce(image, (SELECT image FROM teams WHERE id = ?)) WHERE id = ?").bind(from, into),
-      db.prepare("UPDATE teams SET (owner_id, owner_name) = (SELECT owner_id, owner_name FROM teams WHERE id = ?) WHERE id = ? AND owner_id IS NULL").bind(from, into),
+      ...(owner ? ownerStatements(db, into, owner) : []),
       db.prepare("DELETE FROM teams WHERE id = ?").bind(from),
       db.prepare("INSERT OR REPLACE INTO team_aliases (guild, key, team_id) VALUES (?, ?, ?)").bind(actor.guild, a.key, into),
       history(db, actor, "teams merged", { before: a.name, after: b.name })]);

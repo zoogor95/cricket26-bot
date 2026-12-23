@@ -1,6 +1,6 @@
 import { FORMAT_NAMES, STRUCTURE_NAMES } from "../cards/views.ts";
 import { RuleError } from "../core/model.ts";
-import type { Settings } from "../core/settings.ts";
+import { FIXTURE_KEYS, type Settings } from "../core/settings.ts";
 import type { Points } from "../core/standings.ts";
 import type { State } from "../services/store.ts";
 import { button, field, form, menu, row, say, type Reply } from "./interaction.ts";
@@ -39,7 +39,7 @@ function current(s: State, x: Setting): string {
 }
 
 /** Every setting that applies to a tournament, ready to show in the control panel. */
-export const describeSettings = (s: State) => shown(s).map(x => ({ key: x.key, label: x.label, current: x.key === "regions" ? s.settings.regions.join(", ") || "All" : current(s, x), many: !!x.many,
+export const describeSettings = (s: State) => shown(s).map(x => ({ key: x.key, label: x.label, current: x.key === "regions" ? s.settings.regions.join(", ") || "All" : current(s, x), many: !!x.many, shapes: FIXTURE_KEYS.includes(x.key),
   values: x.key === "regions" ? s.settings.regions : [String(s.settings[x.key])], choices: x.choices(s) }));
 
 /** The settings panel. choosing is the setting whose values are on offer; after shows what else to do. */

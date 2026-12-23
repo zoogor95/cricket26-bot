@@ -219,16 +219,17 @@ export async function withdrawTeam(db: D1Database, id: number, team: number, act
       if (!last || (side && (side === "home" ? last.home : last.away) !== seed.seed)) throw new RuleError(`${name} is already out of the knockouts.`);
     }
     const games = mine.filter(m => !isKnockout(m)), played = games.filter(m => m.result).length;
-    seed.withdrawn = knockouts ? "knockout" : played * 2 < games.length ? "void" : "walkovers";
+    const how = knockouts ? "knockout" : played * 2 < games.length ? "void" : "walkovers";
     const { statements, events } = apply(db, s, actor, rng, () => {
+      seed.withdrawn = how;
       s.submissions = s.submissions.filter(x => !mine.some(m => m.id === x.matchId));
-      if (seed.withdrawn === "walkovers") for (const m of games) if (!m.result && counts(s, m)) m.result = { outcome: m.home === seed.seed ? "away" : "home", walkover: true };
+      if (how === "walkovers") for (const m of games) if (!m.result && counts(s, m)) m.result = { outcome: m.home === seed.seed ? "away" : "home", walkover: true };
     });
-    const how = { void: "its results no longer count", walkovers: "its remaining games are walkovers", knockout: "its opponent goes through" }[seed.withdrawn];
+    const meaning = { void: "its results no longer count", walkovers: "its remaining games are walkovers", knockout: "its opponent goes through" }[how];
     return { value: { events }, statements: [
-      db.prepare("UPDATE seeds SET withdrawn = ? WHERE tournament_id = ? AND seed = ?").bind(seed.withdrawn, id, seed.seed),
+      db.prepare("UPDATE seeds SET withdrawn = ? WHERE tournament_id = ? AND seed = ?").bind(how, id, seed.seed),
       db.prepare("UPDATE submissions SET status = 'replaced' WHERE status IN ('pending', 'disputed') AND match_id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(mine.map(m => m.id))),
-      ...statements, history(db, actor, "team withdrawn", { tournament: id, after: `${name}: ${how}` })] };
+      ...statements, history(db, actor, "team withdrawn", { tournament: id, after: `${name}: ${meaning}` })] };
   });
 }
 

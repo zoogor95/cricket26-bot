@@ -37,7 +37,7 @@ export function finalPlaces(s: State): Map<number, number> {
   if (champion !== null) add([champion]);
   if (runnerUp !== null) add([runnerUp]);
   const third = s.matches.find(m => m.stage === "third");
-  if (third?.result) { add([winnerOf(third)!]); add([loserOf(third)]); }
+  if (third?.result) { if (winnerOf(third) === null) add([third.home, third.away!]); else { add([winnerOf(third)!]); add([loserOf(third)]); } }
   const knockouts = s.matches.filter(m => m.stage === "knockout" && m.away !== null);
   for (let round = Math.max(0, ...knockouts.map(m => m.round)); round > 0; round--) add(knockouts.filter(m => m.round === round).map(loserOf));
 

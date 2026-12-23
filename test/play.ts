@@ -21,7 +21,7 @@ export function randomInput(rng: Rng, f: Format, knockout: boolean): Input {
   }
   const full = oversOf(f)! * 6, first = between(rng, 60, 220), wickets = between(rng, 2, 10);
   const a: Innings = { runs: first, wickets, balls: wickets === 10 ? between(rng, 30, full) : full };
-  const second = rng() < 0.05 ? first : between(rng, 50, 230);
+  const second = rng() < 0.05 ? first : Math.min(between(rng, 50, 230), first + between(rng, 1, 7));
   const b: Innings = second > first ? { runs: second, wickets: between(rng, 0, 9), balls: between(rng, 30, full) } : { runs: second, wickets: between(rng, 3, 9), balls: full };
   return { kind: "played", score: make([a], [b]), superOver: battedFirst };
 }

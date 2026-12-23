@@ -36,6 +36,12 @@ function single(score: Score): [Innings, Innings] {
   return [a[0]!, b[0]!];
 }
 
+/** Level scores, a no-ball and a six is the furthest a side can finish ahead when it wins batting last. */
+const FURTHEST = 7;
+function mustBeChase(lead: number): void {
+  if (lead > FURTHEST) throw new RuleError(`A chase stops once the target is passed, so it can't finish ${lead} runs ahead. Check who batted first.`);
+}
+
 export function limitedResult(score: Score, f: Format, knockout: boolean, superOver?: Side): Result {
   const [a, b] = single(score), first = score.battedFirst, second = other(first), full = oversOf(f)! * 6;
   const over = (i: Innings) => i.wickets === 10 || i.balls === full;
@@ -43,6 +49,7 @@ export function limitedResult(score: Score, f: Format, knockout: boolean, superO
   if (!over(a)) throw new RuleError(`The side batting first wasn't all out and didn't bat its full overs. ${hint}`);
   if (b.runs > a.runs) {
     if (b.wickets === 10) throw new RuleError("A side that passes the target can't also be all out. Check the wickets, and who batted first.");
+    mustBeChase(b.runs - a.runs);
     return { outcome: second, score };
   }
   if (!over(b)) throw new RuleError(`The chase stopped before it was finished. ${hint}`);
@@ -85,6 +92,7 @@ function decided(s: Score, played: { side: Side; innings: Innings }[]): Side | "
   if (mine > theirs) {
     if (s[opp].length < 2) return null;
     if (out) throw new RuleError("A side that passes the target can't also be all out. Check the wickets.");
+    mustBeChase(mine - theirs);
     return last.side;
   }
   if (!out) return null;
@@ -92,17 +100,31 @@ function decided(s: Score, played: { side: Side; innings: Innings }[]): Side | "
   return s[opp].length === 2 ? "tie" : null;
 }
 
-export function testResult(score: Score, claimed: Exclude<Outcome, "none">): Result {
+/** What the scores prove if the innings were played in this order. Throws if they can't have been. */
+function proven(score: Score): Side | "tie" | null {
   const played = order(score);
   for (const p of played.slice(0, -1))
     if (p.innings.wickets < 10 && !p.innings.declared)
       throw new RuleError(`${formatInnings(p.innings)} was followed by another innings, so it needs a declaration. Write it like ${p.innings.runs}/${p.innings.wickets}d.`);
-  const actual = decided(score, played);
-  if ((actual ?? "draw") !== claimed) {
-    throw new RuleError(actual === null ? "Nobody had won or tied when those scores ended, so this is a draw. Check the scores or the result."
-      : actual === "tie" ? "Those scores are a tie." : "Those scores show a different winner. Check the scores or the result.");
-  }
-  return { outcome: claimed, score };
+  return decided(score, played);
+}
+
+/** The smallest lead that can enforce a follow-on, which is in a one-day match. */
+const FOLLOW_ON = 75;
+
+export function testResult(score: Score, claimed: Exclude<Outcome, "none">): Result {
+  const first = score[score.battedFirst], second = score[other(score.battedFirst)], fits: { score: Score; actual: Side | "tie" | null }[] = [];
+  // With two innings each, nobody says whether a side followed on. The wickets and declarations show which order is possible.
+  const maybe = !score.followOn && first.length === 2 && second.length === 2 && first[0]!.runs - second[0]!.runs >= FOLLOW_ON;
+  let problem: unknown;
+  for (const s of maybe ? [score, { ...score, followOn: true }] : [score])
+    try { fits.push({ score: s, actual: proven(s) }); } catch (e) { problem ??= e; }
+  if (!fits.length) throw problem;
+  const match = fits.find(f => (f.actual ?? "draw") === claimed);
+  if (match) return { outcome: claimed, score: match.score };
+  const { actual } = fits[0]!;
+  throw new RuleError(actual === null ? "Nobody had won or tied when those scores ended, so this is a draw. Check the scores or the result."
+    : actual === "tie" ? "Those scores are a tie." : "Those scores show a different winner. Check the scores or the result.");
 }
 
 export function knockoutWinner(r: Result): Side | null {

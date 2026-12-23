@@ -42,7 +42,7 @@ CREATE INDEX trophies_team ON trophies (team_id);
 CREATE TABLE ratings (tournament_id INTEGER NOT NULL, seed INTEGER NOT NULL, rating REAL NOT NULL, PRIMARY KEY (tournament_id, seed)) WITHOUT ROWID;
 CREATE TABLE card_jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, channel TEXT NOT NULL, view TEXT NOT NULL, style TEXT NOT NULL, message TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'waiting', errors INTEGER NOT NULL DEFAULT 0, waits INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, claimed_at INTEGER);
+  status TEXT NOT NULL DEFAULT 'waiting', errors INTEGER NOT NULL DEFAULT 0, waits INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, claimed_at INTEGER);
 CREATE INDEX card_jobs_status ON card_jobs (status, id);
 -- One row: when the hosted browser was last used, and until when its daily allowance is used up.
 CREATE TABLE browser (id INTEGER PRIMARY KEY CHECK (id = 1), last_at INTEGER NOT NULL, out_until INTEGER NOT NULL);

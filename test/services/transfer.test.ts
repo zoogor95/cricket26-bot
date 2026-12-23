@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import exportsFile from "../fixtures/page-exports.json";
 import { standing, submit, tables } from "../../src/services/results.ts";
-import { addTeams, createTournament } from "../../src/services/setup.ts";
+import { addTeams, createTournament, setOwner } from "../../src/services/setup.ts";
 import { load, type State } from "../../src/services/store.ts";
 import { importTournament } from "../../src/services/transfer.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
@@ -82,4 +82,13 @@ test("linked players become their teams' owners, and known owners are filled in"
   expect(linked.length).toBeGreaterThan(0);
   const again = await importTournament(db, JSON.stringify({ ...data, name: "Another" }), {}, org, seeded(2)), entries = (await load(db, org.guild, again)).entries;
   for (const e of linked) expect(entries.find(x => x.team === e.team)).toMatchObject({ playerId: e.playerId, playerName: e.playerName });
+});
+
+test("a team that already has an owner here keeps them, whoever the export names", async () => {
+  const org = organizer(newGuild()), data = five.data as any, first = await importTournament(db, JSON.stringify(data), members, org, seeded(1));
+  const e = (await load(db, org.guild, first)).entries.find(x => x.playerId)!;
+  await db.prepare("UPDATE tournaments SET status = 'cancelled' WHERE id = ?").bind(first).run();
+  await setOwner(db, e.team, { id: "new", name: "New" }, org);
+  const again = await importTournament(db, JSON.stringify({ ...data, name: "Another" }), members, org, seeded(2));
+  expect((await load(db, org.guild, again)).entries.find(x => x.team === e.team)).toMatchObject({ playerId: "new", playerName: "New" });
 });

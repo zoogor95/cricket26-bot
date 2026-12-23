@@ -165,3 +165,14 @@ describe("across tournaments", () => {
     for (const text of [toHtml(v, "night").html, JSON.stringify(toEmbeds(v))]) { expect(text).toContain("100.0"); expect(text.indexOf("Alpha")).toBeLessThan(text.indexOf("Bravo")); }
   });
 });
+
+test.each(["third", "final"])("a third-place match with no result shares the places (%s first)", async first => {
+  const x = await ready({ teams: 4, structure: "KO", settings: { thirdPlace: true } }), at = () => load(db, x.guild, x.tid);
+  for (const m of openMatches(await at())) await submit(db, m.id, win("home"), x.org, x.rng);
+  const third = (await at()).matches.find(m => m.stage === "third")!, final = (await at()).matches.find(m => m.stage === "knockout" && m.round === 2)!;
+  const steps = [() => submit(db, third.id, { kind: "none" }, x.org, x.rng), () => submit(db, final.id, win("home"), x.org, x.rng)];
+  for (const go of first === "third" ? steps : steps.reverse()) await go();
+  const s = await at(), places = finalPlaces(s);
+  expect(s.status).toBe("finished");
+  expect([places.get(third.home), places.get(third.away!)]).toEqual([3.5, 3.5]);
+});

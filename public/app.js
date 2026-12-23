@@ -60,7 +60,7 @@ function art() {
 }
 function signIn(note) {
   put($("top"));
-  put(main(), h("div", { class: "hero full" }, art(), h("div", { class: "band stack" }, h("h1", {}, "Cricket 26 control panel"), h("p", {}, "Run your server's tournaments: draws, scores, tables and trophies."), note && h("p", { class: "gold" }, note),
+  put(main(), h("div", { class: "hero full" }, art(), h("div", { class: "band stack" }, h("h1", {}, "Night Watchman"), h("p", {}, "Run your server's tournaments: draws, scores, tables and trophies."), note && h("p", { class: "gold" }, note),
     h("div", { class: "row" }, h("a", { class: "button go", href: "/login" }, "Sign in with Discord")), h("p", { class: "dim small" }, "For tournament organizers. Discord only tells the panel who you are."))));
 }
 
@@ -111,7 +111,7 @@ function finder(picked) {
 const TABS = [["matches", "Matches"], ["table", "Table"], ["knockouts", "Knockouts"], ["teams", "Teams and draw"], ["settings", "Settings"], ["history", "History"]];
 function tournament(t) {
   const { tab } = place(), games = t.matches.filter(m => m.away && m.counts), tabs = TABS.filter(([k]) => (k !== "table" || t.structure !== "KO") && (k !== "knockouts" || t.structure !== "RR"));
-  document.title = `${t.name}, Cricket 26 control panel`;
+  document.title = `${t.name}, Night Watchman`;
   const body = { matches, table, knockouts, teams: entries, settings, history }[tab] ?? matches;
   return [h("div", { class: "hero" }, t.image ? h("img", { class: "art", src: `/i/${t.image}`, alt: "" }) : art(), h("div", { class: "band stack" }, h("h1", {}, t.name),
     h("p", {}, [t.formatName, t.structureName, STATUS[t.status], games.length > 0 && `${games.filter(m => m.result).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
@@ -249,10 +249,16 @@ function settings(t) {
     if (s.key === "points") return h("div", { class: "setting" }, h("div", {}, h("p", {}, s.label), h("p", { class: "dim small" }, s.current)), button("Change points", () => dialog("Points", h("div", { class: "g2" }, [["win", "Win"], ["tie", "Tie"], ["draw", "Draw (Tests)"], ["noResult", "No result"], ["loss", "Loss"]].map(([k, n]) => field(n, h("input", { name: k, inputmode: "numeric", maxlength: 3, required: true, value: String(t.points[k]) })))), { save: v => act("settings", { ...on, key: "points", ...v }) })));
     if (s.many) return h("div", { class: "setting" }, h("div", {}, h("p", {}, s.label), h("p", { class: "dim small" }, s.current)), button("Choose regions", () => dialog(s.label, [h("p", { class: "dim" }, "With none ticked, every region is used."), h("div", { class: "chips" }, s.choices.filter(c => c.value !== "*").map(c => check(c.label, { name: "r", value: c.value, checked: s.values.includes(c.value) })))], { save: (_, form) => { const all = new FormData(form).getAll("r"); return save(s.key, all.length ? all : ["*"]); } })));
     const known = s.choices.some(c => c.value === s.values[0]);
-    return h("label", { class: "setting" }, h("span", {}, s.label), select({ onchange: async e => { e.target.disabled = true; try { await save(s.key, [e.target.value]); } catch (x) { toast(x.message, true); await refresh(); } } }, known ? s.choices : [{ label: s.current, value: s.values[0] }, ...s.choices], s.values[0]));
+    return h("label", { class: "setting" }, h("span", {}, s.label), select({ onchange: async e => {
+      if (s.shapes && t.matches.length && !t.started) {
+        const values = [e.target.value];
+        e.target.value = s.values[0];
+        return sure("Remake the fixtures?", "This setting shapes the fixtures. Changing it makes new ones with new venues, and empties the draw.", "Remake them", () => act("settings", { ...on, key: s.key, values, remake: true }));
+      }
+      e.target.disabled = true; try { await save(s.key, [e.target.value]); } catch (x) { toast(x.message, true); await refresh(); } } }, known ? s.choices : [{ label: s.current, value: s.values[0] }, ...s.choices], s.values[0]));
   };
   const open = t.matches.some(m => m.away && !m.result), over = t.status === "cancelled";
-  return h("div", { class: "two" }, h("section", { class: "stack" }, h("h2", {}, "Rules"), h("div", { class: "panel list" }, t.settings.map(one)), h("p", { class: "dim small" }, "Settings that shape the fixtures lock once they are made. Points lock at the first score.")),
+  return h("div", { class: "two" }, h("section", { class: "stack" }, h("h2", {}, "Rules"), h("div", { class: "panel list" }, t.settings.map(one)), h("p", { class: "dim small" }, "Changing a setting that shapes the fixtures remakes them. Those settings and the points lock at the first score.")),
     h("section", { class: "stack" }, h("h2", {}, "Venues and conditions"), h("div", { class: "panel stack" }, h("p", { class: "dim" }, t.locked ? "Locked. Every match keeps its ground and conditions until you unlock them." : "Draw new grounds and conditions for every match not played yet, or lock them all."),
       h("div", { class: "row" }, button("Redraw every unplayed match", () => sure("Redraw them all?", "Every match not played yet gets a new ground and conditions.", "Redraw", () => act("conditions.redrawAll", on)), { disabled: t.locked || !open || over }), button(t.locked ? "Unlock" : "Lock them all", () => act("lock", { ...on, on: !t.locked }), { disabled: over }))),
     h("h2", {}, "Banner"), h("div", { class: "panel stack" }, h("p", { class: "dim" }, "Shown here, and on the announcement and winner cards. A wide picture works best."), h("div", { class: "row" }, button(t.image ? "Change banner" : "Add banner", () => upload(`tournament=${t.id}`, 1600)), t.image && button("Remove", () => act("image.remove", { of: "tournament", ...on })))),
@@ -327,7 +333,7 @@ async function start() {
   }
   let last = null; try { last = localStorage.getItem("server"); } catch { /* only a convenience */ }
   choose(last);
-  addEventListener("hashchange", async () => { document.title = "Cricket 26 control panel"; if ($("box").open) $("box").close(); await refresh(); scrollTo(0, 0); });
+  addEventListener("hashchange", async () => { document.title = "Night Watchman"; if ($("box").open) $("box").close(); await refresh(); scrollTo(0, 0); });
   await refresh();
 }
 start();

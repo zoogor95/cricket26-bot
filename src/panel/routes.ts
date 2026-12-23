@@ -52,7 +52,9 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "tournament.archive": async (c, i) => { await archiveTournament(c.db, i.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; },
   settings: async (c, i) => {
     const s = await mine(c, i.id("tournament")), key = i.need("key");
-    await updateSettings(c.db, s.id, key === "points" ? readPoints(i.text) : readChoice(s, key, i.list<string>("values", "string")), c.actor);
+    const patch = key === "points" ? readPoints(i.text) : readChoice(s, key, i.list<string>("values", "string"));
+    if (i.yes("remake")) return makeFixtures(c, s.id, patch);
+    await updateSettings(c.db, s.id, patch, c.actor);
     return "Saved.";
   },
   lock: async (c, i) => { const on = i.yes("on"); await updateSettings(c.db, i.id("tournament"), { conditionsLocked: on }, c.actor); return on ? "Venues and conditions are locked." : "Unlocked."; },

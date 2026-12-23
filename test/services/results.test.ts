@@ -216,6 +216,29 @@ describe("withdrawing", () => {
     for (const m of openMatches(s)) await submit(db, m.id, win("home"), x.org, x.rng);
     expect(standing(await at(x)).champion).not.toBe(1);
   });
+  test("when it ends a round robin, the winner gets the trophy", async () => {
+    const x = await ready({ teams: 4 }), s = await at(x);
+    for (const [a, b] of [[1, 2], [1, 3], [2, 3]] as const) await beat(x, a, b);
+    const { events } = await withdrawTeam(db, x.tid, entryOf(s, 4)!.team, x.org, x.rng);
+    expect(events).toContainEqual({ type: "won", champion: 1, runnerUp: 2 });
+    expect((await at(x)).status).toBe("finished");
+    expect(await rows("SELECT team_id FROM trophies WHERE tournament_id = ?", x.tid)).toEqual([{ team_id: entryOf(s, 1)!.team }]);
+    expect(await rows("SELECT seed FROM ratings WHERE tournament_id = ?", x.tid)).toHaveLength(3);
+  });
+  test("voided results change the table, so it is posted", async () => {
+    const x = await ready({ teams: 8 });
+    await beat(x, 1, 2);
+    expect((await withdrawTeam(db, x.tid, entryOf(await at(x), 1)!.team, x.org, x.rng)).events).toContainEqual({ type: "table" });
+  });
+  test("one team left in a group goes through without a game", async () => {
+    const x = await ready({ teams: 6, structure: "GROUPS_KO" }), a = (await at(x)).seeds.filter(q => q.group === 0);
+    for (const q of a.slice(0, 2)) await withdrawTeam(db, x.tid, q.team!, x.org, x.rng);
+    for (const m of openMatches(await at(x)).filter(m => m.group === 1)) await submit(db, m.id, win("home", (m.id % 7) + 9), x.org, x.rng);
+    const s = await at(x), knockout = s.matches.filter(m => m.stage === "knockout" && m.round === 1);
+    expect(knockout.flatMap(m => [m.home, m.away])).toContain(a[2]!.seed);
+    for (let i = 0; i < 4; i++) for (const m of openMatches(await at(x)).filter(m => m.stage === "knockout")) await submit(db, m.id, win("home"), x.org, x.rng);
+    expect((await at(x)).status).toBe("finished");
+  });
   test("in a knockout the opponent goes through", async () => {
     const x = await ready({ teams: 4, structure: "KO" }), m = (await at(x)).matches[0]!;
     await withdrawTeam(db, x.tid, entryOf(await at(x), m.home)!.team, x.org, x.rng);

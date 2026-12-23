@@ -5,7 +5,9 @@ import { HANDLERS } from "../../src/discord/handlers.ts";
 import worker from "../../src/index.ts";
 import { syncCommands } from "../../src/discord/register.ts";
 import { load } from "../../src/services/store.ts";
+import { submit } from "../../src/services/results.ts";
 import { db, newGuild, rows } from "../helpers.ts";
+import { win } from "../play.ts";
 import { boss, buttons, client, discord, manager, sent, server, testEnv } from "./bot.ts";
 
 beforeEach(() => discord());
@@ -179,9 +181,21 @@ describe("settings", () => {
     expect(JSON.stringify(done.response.data.embeds)).toContain("Broadcast");
     expect((await x.state()).settings.broadcastResults).toBe(true);
   });
-  test("a locked setting is refused and explained", async () => {
-    const x = await server();
-    expect((await x.click(boss, `set:${x.tid}:double`, ["true"])).text).toMatch(/locked/);
+  test("a setting that shapes the fixtures offers to remake them", async () => {
+    const x = await server(), before = (await x.state()).matches.length, r = await x.click(boss, `set:${x.tid}:double`, ["true"]);
+    expect((await x.state()).settings.double).toBe(false);
+    expect(r.response.data.content).toMatch(/empties the draw/);
+    const yes = buttons(r.response.data).find(b => b.startsWith("remake:"))!;
+    expect((await x.click({ id: "p1" }, yes)).text).toMatch(/organizer/);
+    await x.click(boss, yes);
+    const s = await x.state();
+    expect([s.settings.double, s.matches.length, s.seeds.every(q => q.team === null)]).toEqual([true, before * 2, true]);
+  });
+  test("once a score is in, it is refused and explained", async () => {
+    const x = await server(), m = (await x.state()).matches[0]!;
+    await submit(db, m.id, win("home"), x.org, x.rng);
+    expect((await x.click(boss, `set:${x.tid}:double`, ["true"])).text).toMatch(/locked because a score/);
+    expect((await x.click(boss, `remake:${x.tid}:double:true`)).text).toMatch(/result has been entered/);
     expect((await x.state()).settings.double).toBe(false);
   });
   test("regions take several values, and a changed filter offers a redraw", async () => {
@@ -231,4 +245,9 @@ test("the page's tournament comes in from a file", async () => {
   expect(r.text).toMatch(/team assign/);
   const id = (await rows("SELECT max(id) AS id FROM tournaments WHERE guild = ?", x.guild))[0].id;
   expect((await load(db, x.guild, id)).matches.filter(m => m.result)).toHaveLength(5);
+});
+
+test("setup says how to let the bot call the organizers", async () => {
+  const x = await server();
+  expect((await x.run(manager, "setup", { channel: "cup", organizer_role: "R" })).text).toMatch(/Allow anyone to @mention this role/);
 });
