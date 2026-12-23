@@ -46,6 +46,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Semi-finals were Beast Bashers v Karachi and Surrey v Coventry. That fits 1st v 4th and 2nd v 3rd only if Coventry finished above Karachi, for example with points for its abandoned match. The organizer was asked how abandoned matches were scored and has not said
 - Complete: ready to add to the bot
 
+## 5. Super 40, Season 1
+- 40 overs. 7 teams in one group, single round robin (21 matches), then semi-finals and final
+- Still needed: the 7 teams, how the semi-finals were paired, results, dates, owners of new teams
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.

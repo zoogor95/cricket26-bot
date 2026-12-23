@@ -1,7 +1,7 @@
 """Checks a season's results and prints its table: python3 check.py season-2.txt"""
 import re, sys
 from collections import Counter, defaultdict
-FULL = 60 if 't10' in sys.argv[1] else 120  # balls in a full innings
+FULL = 60 if 't10' in sys.argv[1] else 240 if 'super-40' in sys.argv[1] else 120  # balls in a full innings
 T = defaultdict(lambda: dict(p=0, w=0, rf=0, bf=0, ra=0, ba=0)); met = Counter()
 for line in open(sys.argv[1]):
     if line.startswith('#') or not line.strip(): continue
