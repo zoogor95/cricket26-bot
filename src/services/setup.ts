@@ -7,9 +7,9 @@ export type Team = { id: number; name: string };
 export type NewTournament = { name: string; format: Format; structure: Structure; settings?: Partial<Settings>; teamCount?: number };
 export type Image = { type: string; bytes: Uint8Array };
 
-const tidy = (name: string) => name.trim().replace(/\s+/g, " ");
-const keyOf = (name: string) => tidy(name).normalize("NFKC").toLocaleLowerCase("en");
-function named(text: string, what: string, max = 40): string {
+export const tidy = (name: string) => name.trim().replace(/\s+/g, " ");
+export const keyOf = (name: string) => tidy(name).normalize("NFKC").toLocaleLowerCase("en");
+export function named(text: string, what: string, max = 40): string {
   const name = tidy(text);
   if (!name) throw new RuleError(`The ${what} needs a name.`);
   if (name.length > max) throw new RuleError(`Keep the ${what} name to ${max} characters or fewer.`);

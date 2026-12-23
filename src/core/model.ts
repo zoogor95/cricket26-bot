@@ -9,7 +9,7 @@ export type Result = { outcome: Outcome; score?: Score; walkover?: boolean; shor
 export type Rng = () => number;
 
 /** A rule the user broke. The message is shown to them as written. */
-export class RuleError extends Error {}
+export class RuleError extends Error { override name = "RuleError"; }
 
 export const other = (s: Side): Side => (s === "home" ? "away" : "home");
 export const oversOf = (f: Format): number | null => ({ T10: 10, T20: 20, FORTY: 40, TEST: null })[f];

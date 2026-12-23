@@ -7,8 +7,10 @@ import { change, history, insertMatches, mustOrganize, started, undrawn, type Ac
 
 export type NewMatch = Omit<Match, "id">;
 
+export const venuesUsed = (s: State): string[] => [...s.matches.flatMap(m => m.conditions?.venue ?? []), ...Object.values(s.planned).map(c => c.venue)];
+
 /** Gives each match a venue and conditions, avoiding grounds the tournament has already used. */
-export function withConditions(s: State, matches: NewMatch[], rng: Rng, used = s.matches.flatMap(m => m.conditions?.venue ?? [])): NewMatch[] {
+export function withConditions(s: State, matches: NewMatch[], rng: Rng, used = venuesUsed(s)): NewMatch[] {
   if (!s.settings.conditions) return matches;
   const taken = [...used];
   return matches.map(m => {
@@ -45,7 +47,7 @@ export async function generateFixtures(db: D1Database, id: number, actor: Actor,
       db.prepare("DELETE FROM seeds WHERE tournament_id = ?").bind(id),
       db.prepare("INSERT INTO seeds (tournament_id, seed, group_no) SELECT ?1, value->>'seed', value->>'group' FROM json_each(?2)").bind(id, JSON.stringify(seeds)),
       insertMatches(db, id, withConditions({ ...s, settings }, matches, rng, [])),
-      db.prepare("UPDATE tournaments SET status = 'active', settings = ?, orders = '[]' WHERE id = ?").bind(JSON.stringify(settings), id),
+      db.prepare("UPDATE tournaments SET status = 'active', settings = ?, orders = '[]', planned = '{}' WHERE id = ?").bind(JSON.stringify(settings), id),
       history(db, actor, s.matches.length ? "fixtures regenerated" : "fixtures generated", { tournament: id, after: `${teams} seeds, ${matches.length} matches` })] };
   });
 }

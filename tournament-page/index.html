@@ -286,7 +286,7 @@ async function exportImg(){if(!cfg||!live.c||!live.m){$('status').textContent='T
   $('copied').textContent=msg;$('copied').scrollIntoView({block:'center'})}
 $('b-img').onclick=$('b-img2').onclick=exportImg;
 function text(k){
-  if(k==='bot')return JSON.stringify({version:1,name:cfg.name,structure:'groups_knockout',overs:cfg.overs,double:cfg.double,players:cfg.players,pool:cfg.pool||[],groups:cfg.groups,order:cfg.order||null,log:cfg.log||[],matches:S.all.map(m=>({id:m.id,stage:m.label||'Group '+m.g,round:m.round,home:m.h,away:m.a,conditions:m.cond,result:m.res,history:m.log}))},null,1);
+  if(k==='bot')return JSON.stringify({version:1,name:cfg.name,structure:'groups_knockout',overs:cfg.overs,double:cfg.double,regions:cfg.regions||[],noSmall:!!cfg.noSmall,locked:!!cfg.condLock,players:cfg.players,pool:cfg.pool||[],groups:cfg.groups,order:cfg.order||null,log:cfg.log||[],matches:S.all.map(m=>({id:m.id,stage:m.label||'Group '+m.g,round:m.round,home:m.h,away:m.a,conditions:m.cond,result:m.res,history:m.log}))},null,1);
   if(k==='fix')return `**${cfg.name}: fixtures** (${fmt()})\n`+S.all.filter(m=>!m.res).map(m=>`\n**${title(m)}**\n${full(m,'h')} v ${full(m,'a')}\n${condText(m.cond)}`).join('\n');
   const T=g=>`Group ${g}\n`+'Team'.padEnd(18)+' P  W  L  T NR Pts    NRR\n'+S[g].rows.map(r=>nm(r.t).slice(0,17).padEnd(18)+[r.p,r.w,r.l,r.d,r.nr].map(x=>String(x).padStart(2)).join(' ')+String(r.pts).padStart(4)+nrr(r.nrr).padStart(8)).join('\n');
   return `**${cfg.name}: results**\n`+(S.all.filter(m=>m.res).map(m=>`${title(m)}: ${say(m,m.res)}`).join('\n')||'No results yet.')+'\n```\n'+T('A')+'\n\n'+T('B')+'\n```'+(S.champ?`\n**${nm(S.champ)} are the champions!**`:'')}

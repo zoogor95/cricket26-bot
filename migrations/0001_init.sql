@@ -5,14 +5,14 @@ CREATE TABLE team_aliases (guild TEXT NOT NULL, key TEXT NOT NULL, team_id INTEG
 CREATE TABLE tournaments (
   id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, name TEXT NOT NULL, format TEXT NOT NULL, structure TEXT NOT NULL,
   settings TEXT NOT NULL, team_count INTEGER, status TEXT NOT NULL DEFAULT 'setup', archived INTEGER NOT NULL DEFAULT 0,
-  image INTEGER, orders TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, finished_at INTEGER);
+  image INTEGER, orders TEXT NOT NULL DEFAULT '[]', planned TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL, finished_at INTEGER);
 CREATE INDEX tournaments_guild ON tournaments (guild, status);
 -- Each change inserts the next version. Two changes made from the same version clash here, and one is retried.
 CREATE TABLE versions (tournament_id INTEGER NOT NULL, version INTEGER NOT NULL, PRIMARY KEY (tournament_id, version)) WITHOUT ROWID;
 CREATE TABLE pool (tournament_id INTEGER NOT NULL, team_id INTEGER NOT NULL, player_id TEXT, player_name TEXT, PRIMARY KEY (tournament_id, team_id)) WITHOUT ROWID;
 CREATE UNIQUE INDEX pool_player ON pool (tournament_id, player_id) WHERE player_id IS NOT NULL;
 CREATE INDEX pool_team ON pool (team_id);
-CREATE TABLE seeds (tournament_id INTEGER NOT NULL, seed INTEGER NOT NULL, team_id INTEGER, group_no INTEGER, withdrawn INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tournament_id, seed)) WITHOUT ROWID;
+CREATE TABLE seeds (tournament_id INTEGER NOT NULL, seed INTEGER NOT NULL, team_id INTEGER, group_no INTEGER, withdrawn TEXT, PRIMARY KEY (tournament_id, seed)) WITHOUT ROWID;
 CREATE UNIQUE INDEX seeds_team ON seeds (tournament_id, team_id) WHERE team_id IS NOT NULL;
 CREATE TABLE matches (
   id INTEGER PRIMARY KEY AUTOINCREMENT, tournament_id INTEGER NOT NULL, stage TEXT NOT NULL, group_no INTEGER, round INTEGER NOT NULL,

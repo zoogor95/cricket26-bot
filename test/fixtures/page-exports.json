@@ -1,0 +1,783 @@
+{
+ "five": {
+  "data": {
+   "version": 1,
+   "name": "Cricket 26 Tournament",
+   "structure": "groups_knockout",
+   "overs": 20,
+   "double": false,
+   "regions": [
+    "England"
+   ],
+   "noSmall": true,
+   "locked": true,
+   "players": [
+    {
+     "id": "p1",
+     "name": "MD",
+     "team": "PS"
+    },
+    {
+     "id": "p2",
+     "name": "Bewda Sammy",
+     "team": "CC"
+    },
+    {
+     "id": "p3",
+     "name": "Madblazer2",
+     "team": "MM"
+    },
+    {
+     "id": "p4",
+     "name": "Zoogoker",
+     "team": "KK"
+    },
+    {
+     "id": "p5",
+     "name": "Siuuuu-ball",
+     "team": "HH"
+    },
+    {
+     "id": "p6",
+     "name": "AK",
+     "team": "BAB"
+    }
+   ],
+   "pool": [],
+   "groups": {
+    "A": [
+     "p1",
+     "p4",
+     "p5"
+    ],
+    "B": [
+     "p2",
+     "p3",
+     "p6"
+    ]
+   },
+   "order": null,
+   "log": [
+    {
+     "at": "2026-12-20T10:00:00.000Z",
+     "by": "Organizer",
+     "what": "seed 1 drawn",
+     "from": "",
+     "to": "MD"
+    }
+   ],
+   "matches": [
+    {
+     "id": "A1",
+     "stage": "Group A",
+     "round": 1,
+     "home": "p1",
+     "away": "p4",
+     "conditions": {
+      "venue": "Lord's",
+      "pitch": "Grassy/Dry",
+      "age": "Day 2",
+      "cracks": "None",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 180,
+       "w": 5,
+       "b": 120
+      },
+      "a": {
+       "r": 150,
+       "w": 10,
+       "b": 111
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A1 result"
+      }
+     ]
+    },
+    {
+     "id": "B1",
+     "stage": "Group B",
+     "round": 1,
+     "home": "p2",
+     "away": "p3",
+     "conditions": {
+      "venue": "Iqbal Stadium",
+      "pitch": "Dry",
+      "age": "Day 2",
+      "cracks": "Light",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "a",
+      "h": {
+       "r": 151,
+       "w": 3,
+       "b": 90
+      },
+      "a": {
+       "r": 150,
+       "w": 8,
+       "b": 120
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "B1 result"
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "stage": "Group A",
+     "round": 2,
+     "home": "p5",
+     "away": "p1",
+     "conditions": {
+      "venue": "Providence Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 140,
+       "w": 7,
+       "b": 120
+      },
+      "a": {
+       "r": 141,
+       "w": 4,
+       "b": 104
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A2 result"
+      }
+     ]
+    },
+    {
+     "id": "B2",
+     "stage": "Group B",
+     "round": 2,
+     "home": "p6",
+     "away": "p2",
+     "conditions": {
+      "venue": "UTAS Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Light",
+      "hard": "Hard"
+     },
+     "result": {
+      "k": "none"
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "B2 result"
+      }
+     ]
+    },
+    {
+     "id": "A3",
+     "stage": "Group A",
+     "round": 3,
+     "home": "p4",
+     "away": "p5",
+     "conditions": {
+      "venue": "The Gabba",
+      "pitch": "Grassy/Dry",
+      "age": "Day 1",
+      "cracks": "None",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "walk",
+      "win": "h"
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A3 result"
+      }
+     ]
+    },
+    {
+     "id": "B3",
+     "stage": "Group B",
+     "round": 3,
+     "home": "p3",
+     "away": "p6",
+     "conditions": {
+      "venue": "Headingley",
+      "pitch": "Grassy/Dusty",
+      "age": "Day 1",
+      "cracks": "None",
+      "hard": "Soft"
+     },
+     "result": null,
+     "history": []
+    },
+    {
+     "id": "s1",
+     "stage": "Semi-final 1",
+     "round": 4,
+     "home": null,
+     "away": null,
+     "conditions": {
+      "venue": "Rajiv Gandhi International Stadium",
+      "pitch": "Dry",
+      "age": "Day 1",
+      "cracks": "Light",
+      "hard": "Medium"
+     },
+     "result": null,
+     "history": []
+    },
+    {
+     "id": "s2",
+     "stage": "Semi-final 2",
+     "round": 4,
+     "home": null,
+     "away": null,
+     "conditions": {
+      "venue": "Daren Sammy Cricket Ground",
+      "pitch": "Grassy",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Soft"
+     },
+     "result": null,
+     "history": []
+    },
+    {
+     "id": "f",
+     "stage": "Final",
+     "round": 5,
+     "home": null,
+     "away": null,
+     "conditions": {
+      "venue": "MA Chidambaram Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Medium"
+     },
+     "result": null,
+     "history": []
+    }
+   ]
+  },
+  "tables": [
+   [
+    {
+     "player": "p1",
+     "played": 2,
+     "won": 2,
+     "points": 4,
+     "nrr": 1.3482142857142856
+    },
+    {
+     "player": "p4",
+     "played": 2,
+     "won": 1,
+     "points": 2,
+     "nrr": -1.5
+    },
+    {
+     "player": "p5",
+     "played": 2,
+     "won": 0,
+     "points": 0,
+     "nrr": -1.1346153846153846
+    }
+   ],
+   [
+    {
+     "player": "p2",
+     "played": 2,
+     "won": 1,
+     "points": 3,
+     "nrr": 2.566666666666667
+    },
+    {
+     "player": "p6",
+     "played": 1,
+     "won": 0,
+     "points": 1,
+     "nrr": 0
+    },
+    {
+     "player": "p3",
+     "played": 1,
+     "won": 0,
+     "points": 0,
+     "nrr": -2.566666666666667
+    }
+   ]
+  ],
+  "champion": null
+ },
+ "done": {
+  "data": {
+   "version": 1,
+   "name": "Cricket 26 Tournament",
+   "structure": "groups_knockout",
+   "overs": 20,
+   "double": false,
+   "regions": [
+    "England"
+   ],
+   "noSmall": true,
+   "locked": true,
+   "players": [
+    {
+     "id": "p1",
+     "name": "MD",
+     "team": "PS"
+    },
+    {
+     "id": "p2",
+     "name": "Bewda Sammy",
+     "team": "CC"
+    },
+    {
+     "id": "p3",
+     "name": "Madblazer2",
+     "team": "MM"
+    },
+    {
+     "id": "p4",
+     "name": "Zoogoker",
+     "team": "KK"
+    },
+    {
+     "id": "p5",
+     "name": "Siuuuu-ball",
+     "team": "HH"
+    },
+    {
+     "id": "p6",
+     "name": "AK",
+     "team": "BAB"
+    }
+   ],
+   "pool": [],
+   "groups": {
+    "A": [
+     "p1",
+     "p4",
+     "p5"
+    ],
+    "B": [
+     "p2",
+     "p3",
+     "p6"
+    ]
+   },
+   "order": null,
+   "log": [
+    {
+     "at": "2026-12-20T10:00:00.000Z",
+     "by": "Organizer",
+     "what": "seed 1 drawn",
+     "from": "",
+     "to": "MD"
+    }
+   ],
+   "matches": [
+    {
+     "id": "A1",
+     "stage": "Group A",
+     "round": 1,
+     "home": "p1",
+     "away": "p4",
+     "conditions": {
+      "venue": "Lord's",
+      "pitch": "Grassy/Dry",
+      "age": "Day 2",
+      "cracks": "None",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 180,
+       "w": 5,
+       "b": 120
+      },
+      "a": {
+       "r": 150,
+       "w": 10,
+       "b": 111
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A1 result"
+      }
+     ]
+    },
+    {
+     "id": "B1",
+     "stage": "Group B",
+     "round": 1,
+     "home": "p2",
+     "away": "p3",
+     "conditions": {
+      "venue": "Iqbal Stadium",
+      "pitch": "Dry",
+      "age": "Day 2",
+      "cracks": "Light",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "a",
+      "h": {
+       "r": 151,
+       "w": 3,
+       "b": 90
+      },
+      "a": {
+       "r": 150,
+       "w": 8,
+       "b": 120
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "B1 result"
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "stage": "Group A",
+     "round": 2,
+     "home": "p5",
+     "away": "p1",
+     "conditions": {
+      "venue": "Providence Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 140,
+       "w": 7,
+       "b": 120
+      },
+      "a": {
+       "r": 141,
+       "w": 4,
+       "b": 104
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A2 result"
+      }
+     ]
+    },
+    {
+     "id": "B2",
+     "stage": "Group B",
+     "round": 2,
+     "home": "p6",
+     "away": "p2",
+     "conditions": {
+      "venue": "UTAS Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Light",
+      "hard": "Hard"
+     },
+     "result": {
+      "k": "none"
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "B2 result"
+      }
+     ]
+    },
+    {
+     "id": "A3",
+     "stage": "Group A",
+     "round": 3,
+     "home": "p4",
+     "away": "p5",
+     "conditions": {
+      "venue": "The Gabba",
+      "pitch": "Grassy/Dry",
+      "age": "Day 1",
+      "cracks": "None",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "walk",
+      "win": "h"
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "A3 result"
+      }
+     ]
+    },
+    {
+     "id": "B3",
+     "stage": "Group B",
+     "round": 3,
+     "home": "p3",
+     "away": "p6",
+     "conditions": {
+      "venue": "Headingley",
+      "pitch": "Grassy/Dusty",
+      "age": "Day 1",
+      "cracks": "None",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 160,
+       "w": 6,
+       "b": 120
+      },
+      "a": {
+       "r": 120,
+       "w": 10,
+       "b": 100
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "B3 result"
+      }
+     ]
+    },
+    {
+     "id": "s1",
+     "stage": "Semi-final 1",
+     "round": 4,
+     "home": "p1",
+     "away": "p3",
+     "conditions": {
+      "venue": "Rajiv Gandhi International Stadium",
+      "pitch": "Dry",
+      "age": "Day 1",
+      "cracks": "Light",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 160,
+       "w": 6,
+       "b": 120
+      },
+      "a": {
+       "r": 161,
+       "w": 4,
+       "b": 118
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "s1 result"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "stage": "Semi-final 2",
+     "round": 4,
+     "home": "p2",
+     "away": "p4",
+     "conditions": {
+      "venue": "Daren Sammy Cricket Ground",
+      "pitch": "Grassy",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Soft"
+     },
+     "result": {
+      "k": "played",
+      "first": "h",
+      "h": {
+       "r": 150,
+       "w": 6,
+       "b": 120
+      },
+      "a": {
+       "r": 150,
+       "w": 7,
+       "b": 120
+      },
+      "so": "a"
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "s2 result"
+      }
+     ]
+    },
+    {
+     "id": "f",
+     "stage": "Final",
+     "round": 5,
+     "home": "p3",
+     "away": "p4",
+     "conditions": {
+      "venue": "MA Chidambaram Stadium",
+      "pitch": "Dusty",
+      "age": "Day 2",
+      "cracks": "Heavy",
+      "hard": "Medium"
+     },
+     "result": {
+      "k": "played",
+      "first": "a",
+      "h": {
+       "r": 120,
+       "w": 9,
+       "b": 120
+      },
+      "a": {
+       "r": 170,
+       "w": 3,
+       "b": 120
+      }
+     },
+     "history": [
+      {
+       "at": "2026-12-21T10:00:00.000Z",
+       "by": "AK",
+       "what": "score entered",
+       "from": "",
+       "to": "f result"
+      }
+     ]
+    }
+   ]
+  },
+  "tables": [
+   [
+    {
+     "player": "p1",
+     "played": 2,
+     "won": 2,
+     "points": 4,
+     "nrr": 1.3482142857142856
+    },
+    {
+     "player": "p4",
+     "played": 2,
+     "won": 1,
+     "points": 2,
+     "nrr": -1.5
+    },
+    {
+     "player": "p5",
+     "played": 2,
+     "won": 0,
+     "points": 0,
+     "nrr": -1.1346153846153846
+    }
+   ],
+   [
+    {
+     "player": "p2",
+     "played": 2,
+     "won": 1,
+     "points": 3,
+     "nrr": 2.566666666666667
+    },
+    {
+     "player": "p3",
+     "played": 2,
+     "won": 1,
+     "points": 2,
+     "nrr": 0.0071428571428571175
+    },
+    {
+     "player": "p6",
+     "played": 2,
+     "won": 0,
+     "points": 1,
+     "nrr": -1.9999999999999996
+    }
+   ]
+  ],
+  "champion": "p4"
+ }
+}

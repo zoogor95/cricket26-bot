@@ -7,7 +7,12 @@ import type { Settings } from "../core/settings.ts";
 export type Actor = { id: string; name: string; organizer: boolean; guild: string };
 export type Stage = "league" | "group" | "knockout" | "third";
 export type Entry = { team: number; name: string; image: number | null; playerId: string | null; playerName: string | null };
-export type Seed = { seed: number; team: number | null; group: number | null; withdrawn: boolean };
+/**
+ * How a team's withdrawal counts. void: its league results count for nobody. walkovers: its results stand and
+ * the rest were given away. knockout: it left after the league, so its league place stands.
+ */
+export type Withdrawn = "void" | "walkovers" | "knockout";
+export type Seed = { seed: number; team: number | null; group: number | null; withdrawn: Withdrawn | null };
 /** home and away are seed numbers. away is null when home has a bye. */
 export type Match = { id: number; stage: Stage; group: number | null; round: number; slot: number; home: number; away: number | null; conditions: Conditions | null; result: Result | null };
 export type Submission = { id: number; matchId: number; result: Result; byId: string; byName: string; side: Side | null; at: number; status: "pending" | "disputed" };
@@ -16,6 +21,8 @@ export type State = {
   status: "setup" | "active" | "finished" | "cancelled"; archived: boolean; image: number | null; finishedAt: number | null;
   /** The organizer's rulings on level teams, as lists of seeds. */
   orders: number[][];
+  /** Conditions already drawn for knockout matches that don't exist yet: "1:g0" is round 1 for group 0's winner, "2:0" round 2, slot 0. */
+  planned: Record<string, Conditions>;
   options: Options; entries: Entry[]; seeds: Seed[]; matches: Match[]; submissions: Submission[]; version: number;
 };
 
@@ -40,10 +47,10 @@ export async function load(db: D1Database, guild: string, id: number): Promise<S
   const json = (s: string | null) => (s ? JSON.parse(s) : null);
   return {
     id, guild, name: row.name, format: row.format, structure: row.structure, settings: json(row.settings), teamCount: row.team_count,
-    status: row.status, archived: !!row.archived, image: row.image, finishedAt: row.finished_at, orders: json(row.orders),
+    status: row.status, archived: !!row.archived, image: row.image, finishedAt: row.finished_at, orders: json(row.orders), planned: json(row.planned),
     options: json(row.options) ?? starterOptions,
     entries: entries!.results.map(e => ({ team: e.team_id, name: e.name, image: e.image, playerId: e.player_id, playerName: e.player_name })),
-    seeds: seeds!.results.map(s => ({ seed: s.seed, team: s.team_id, group: s.group_no, withdrawn: !!s.withdrawn })),
+    seeds: seeds!.results.map(s => ({ seed: s.seed, team: s.team_id, group: s.group_no, withdrawn: s.withdrawn })),
     matches: matches!.results.map(m => ({ id: m.id, stage: m.stage, group: m.group_no, round: m.round, slot: m.slot, home: m.home, away: m.away, conditions: json(m.conditions), result: json(m.result) })),
     submissions: submissions!.results.map(s => ({ id: s.id, matchId: s.match_id, result: json(s.result), byId: s.by_id, byName: s.by_name, side: s.side, at: s.at, status: s.status })),
     version: version!.results[0]?.v ?? 0,
