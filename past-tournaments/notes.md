@@ -11,7 +11,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar (spelling to check), Rajasthan Raptors = Loki
 - Indori Super Kings = Loki 007 (left the channel). A different person from Loki, who owns Rajasthan Raptors: never merge the two
 - Calgary Titans = the OG Maniac
-- Not known yet: DC Chargers
+- DC Chargers = Prish (organizer, 2026-12-24)
+- Not known yet: Deccan Dynamite
 
 ## 1. The League, Season 2 (Season 1 is unrecorded)
 - 8 teams: Bay Area Battalions, Beast Bashers, Coventry Crusaders, Karachi Karazies, Punjab Stars, Rajasthan Raptors, Seattle Strikers, Surrey Knight Riders (current names; some were different then)
@@ -88,7 +89,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2024-08-26 to 2024-09-14
 - The organizer confirmed the format: the top two played a Qualifier for a place in the final, and nobody went straight there
 - Champion: Surrey Knight Riders. Runner-up: Seattle Strikers
-- Still needed: owners of Deccan Dynamite and DC Chargers, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
+- Still needed: owner of Deccan Dynamite, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
