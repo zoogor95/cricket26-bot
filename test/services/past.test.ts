@@ -249,7 +249,7 @@ test("Season 6: the organizer's own table, and five-team playoffs", async () => 
   expect(c.bracket!.rounds.map(r => [r.title, r.matches.length])).toEqual([["First playoffs", 2], ["Eliminator 2", 1], ["Qualifier 2", 1], ["Final", 1]]);
   expect(c.notes).toHaveLength(4);
   expect(c.notes[3]).toMatch(/^Match 43 was shortened/);
-  expect(c.warnings.join()).toContain("No owner is given for Deccan Dynamite.");
+  expect(c.warnings.join()).not.toContain("No owner");
   const s = await load(db, org.guild, await addPast(db, season6, org));
   expect([s.status, s.matches.filter(m => m.stage === "knockout").length]).toEqual(["finished", 5]);
 });
