@@ -104,6 +104,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Wins, losses and points match the organizer's table. So do net run rates, except Deccan (+0.41 there, -0.13 from the scores) and DC Chargers (-3.49 there, -2.83 from the scores). Both figures come out exactly if the app counted DC Chargers' 10 overs as 20 in one of their two matches with Deccan. The scores are right; the places don't change
 - Complete: ready to add to the bot
 
+## 11. The League Cup, Season 2
+- From the organizer's scoring app: "The League Cup S2", The League, Vancouver. Dates shown: 2024-11-30 to 2025-01-10 (check against the first and last match)
+- The poster shows HH, CC, CT, KK, DC, DD and RR; the top of the list was cut off
+- Still needed: format, teams, table, results, champion, and whether League Cup Season 1 is Super 40 Season 1 or another tournament
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
