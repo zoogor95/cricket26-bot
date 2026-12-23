@@ -1,0 +1,26 @@
+# T10, Season 2, league (T10). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# 2024-10-12, Gabba
+1 | CC 91/8 (10) | DC 86/7 (10)
+# 2024-10-12, MCG
+2 | PS 69/8 (10) | HH 64/7 (10)
+# 2024-10-12, Sydney
+3 | DC 74/9 (10) | DD 75/6 (8.5)
+# 2024-10-12, Perth
+4 | RR 117/7 (10) | PS 70/10 (8.2)
+# 2024-10-12
+5 | RR 97/6 (10) | DD 99/7 (9.5)
+# 2024-10-13, Docklands
+6 | PS 65/9 (10) | DD 68/6 (7)
+# 2024-10-13, WACA
+7 | SS 85/7 (10) | DD 83/5 (10)
+# 2024-10-13, Perth
+8 | HH 93/8 (10) | RR 56/10 (7.4)
+# 2024-10-14, WACA
+9 | CC 84/7 (10) | SS 85/6 (9)
+# 2024-10-14
+10 | SS 70/7 (10) | RR 71/7 (8.4)
+# 2024-10-15, Docklands
+11 | HH 73/9 (10) | DD 76/6 (8)
+# 2024-10-15, SCG
+12 | DC 57/10 (9) | SS 61/2 (5)
