@@ -1,0 +1,9 @@
+# T20 Season 8, playoffs (IPL style). From the organizer's screenshots. The first side batted first.
+# Eliminator, 3rd v 4th. 2025-06-15, Guwahati
+34 | CT 156/9 (20) | SKR 157/5 (15.1)
+# Qualifier 1, 1st v 2nd. 2025-06-24, Wankhede Stadium, Mumbai
+35 | RR 167/9 (20) | MM 168/7 (15.4)
+# Qualifier 2. 2025-06-26, "Rahul Modi Stadium" (as shown in the app)
+36 | SKR 167/9 (20) | RR 125/10 (18.5)
+# Final. 2025-07-12, Dharamshala
+37 | MM 199/8 (20) | SKR 109/10 (13.3)

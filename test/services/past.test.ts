@@ -1,6 +1,8 @@
 import t10Season2Table from "../fixtures/past/t10-2-table.txt?raw";
 import leagueCupTable from "../fixtures/past/league-cup-2-table.txt?raw";
 import season7Table from "../fixtures/past/season-7-table.txt?raw";
+import season8Table from "../fixtures/past/season-8-table.txt?raw";
+import t10Season3Table from "../fixtures/past/t10-3-table.txt?raw";
 import season6Table from "../fixtures/past/season-6-table.txt?raw";
 import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
@@ -15,7 +17,7 @@ import { entryOf, load, seedName, type State } from "../../src/services/store.ts
 import { statistics } from "../../src/services/stats.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { TEAMS, leagueCup2, season2, season3, season6, season7, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
+import { TEAMS, leagueCup2, season2, season3, season6, season7, season8, super40, t10Real, t10Season2, t10Season3, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -387,6 +389,40 @@ describe("T20 Season 7", () => {
   });
 });
 
+describe("T20 Season 8 and T10 Super Clash, Season 3", () => {
+  const compare = (s: State, table: string) => {
+    const rows = tableView(s).groups[0]!.rows, theirs = theirTable(table);
+    expect(rows.map(r => [shortNames.get(r.team.name), r.played, r.won, r.lost, r.points].join(" "))).toEqual(theirs.map(t => t.slice(0, 5).join(" ")));
+    expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![5])) > 0.0051).map(r => `${r.team.name} ${r.rate}`)).toEqual([]);
+  };
+  const playoffs = (s: State) => s.matches.filter(m => m.stage === "knockout").map(m => `${matchLabel(s, m)}: ${resultText(s, m, m.result)!.replace(/ \(.*/, "")}`).sort();
+  test("Season 8 matches the organizer's table, and three matches gave nobody points", async () => {
+    const { s } = await add(season8);
+    compare(s, season8Table);
+    expect(ends(s)).toEqual(["Mumbai Mahayoddhas", "Surrey Knight Riders"]);
+    expect([s.past!.from, s.finishedAt, s.settings.season]).toEqual([noon("2025-05-08"), noon("2025-07-12"), 8]);
+    expect(text(s, 31)).toMatch(/^Mumbai Mahayoddhas won by 3 runs/);
+    expect(playoffs(s)).toEqual(["Eliminator: Surrey Knight Riders won by 5 wickets", "Final: Mumbai Mahayoddhas won by 90 runs", "Qualifier 1: Mumbai Mahayoddhas won by 3 wickets", "Qualifier 2: Surrey Knight Riders won by 42 runs"]);
+    expect(s.past!.notes.slice(3)).toEqual(["Never finished, so nobody got points: Karachi Karazies v Punjab Stars.", "Never played, so nobody got points: Punjab Stars v Houston Hitters, Punjab Stars v Bay Area Battalions."]);
+  });
+  test("T10 Season 3 matches the organizer's table, with Karachi's matches cancelled", async () => {
+    const { s, guild, tid } = await add(t10Season3), kk = s.seeds.find(x => seedName(s, x.seed) === "Karachi Karazies")!;
+    compare(s, t10Season3Table);
+    expect(ends(s)).toEqual(["Mumbai Mahayoddhas", "Surrey Knight Riders"]);
+    expect([s.past!.from, s.finishedAt, s.settings.season]).toEqual([noon("2025-07-23"), noon("2025-09-12"), 3]);
+    expect(playoffs(s)).toEqual(["Eliminator: Coventry Crusaders won by 40 runs", "Final: Mumbai Mahayoddhas won by 12 runs", "Qualifier 1: Mumbai Mahayoddhas won by 3 wickets", "Qualifier 2: Surrey Knight Riders won by 15 runs"]);
+    expect(tableView(s).note).toBe("Not in the table: Karachi Karazies. Their matches don't count.");
+    const cancelled = fixturesView(s).sections.find(x => x.title === "Cancelled matches, not counted")!;
+    expect(cancelled.matches.map(m => m.note)).toEqual(["Surrey Knight Riders won by 45 runs", "Never finished, not counted"]);
+    expect([kk.withdrawn, rateTournament(s).has(kk.seed), rateTournament(s).size]).toEqual(["void", false, 6]);
+    expect(await cabinet(db, guild, kk.team!)).toMatchObject({ won: 0, lost: 0 });
+    const stats = await statistics(db, guild, { tournament: tid });
+    expect(stats.averages.map(a => a.team.name)).not.toContain("Karachi Karazies");
+    expect(stats.lowest.map(x => x.runs)).not.toContain(54);
+    expect(s.past!.notes.slice(2)).toEqual(["Never finished, so nobody got points: Mumbai Mahayoddhas v Karachi Karazies.", "Never played, so nobody got points: Mumbai Mahayoddhas v Surrey Knight Riders, Mumbai Mahayoddhas v Bay Area Battalions."]);
+  });
+});
+
 test("a season and a trophy are kept, and only what is written", async () => {
   const org = organizer(newGuild()), settings = async (text: string) => (await load(db, org.guild, await addPast(db, text, org))).settings;
   const plain = test2.replace(/^(Season|Trophy): .*\n/gm, ""), more = (lines: string, name: string) => plain.replace("Tournament: Test 2", `Tournament: ${name}\n${lines}`);
@@ -397,9 +433,9 @@ test("a season and a trophy are kept, and only what is written", async () => {
   await expect(settings(more("Trophy: T20", "D"))).rejects.toThrow('"Trophy" can be: Test; IPL edition; World Cup edition.');
 });
 test("the organizer's tournaments have their format's trophy and their season", async () => {
-  const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2 };
+  const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "The League, Season 8": season8, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "T10 Super Clash, Season 3": t10Season3, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2 };
   const got = await Promise.all(Object.values(all).map(t => checkPast(db, t, org)));
-  expect(got.map(c => c.trophy)).toEqual(["T20, Season 2", "T20, Season 3", "T20, Season 6", "T20, Season 7", "Test, Season 2", "Test, Season 3", "T10, Season 1", "T10, Season 2", "40 Over, Season 1", "40 Over, Season 2"]);
+  expect(got.map(c => c.trophy)).toEqual(["T20, Season 2", "T20, Season 3", "T20, Season 6", "T20, Season 7", "T20, Season 8", "Test, Season 2", "Test, Season 3", "T10, Season 1", "T10, Season 2", "T10, Season 3", "40 Over, Season 1", "40 Over, Season 2"]);
 });
 
 test("NOT PLAYED takes no scores and is only for the league", async () => {

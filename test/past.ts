@@ -14,6 +14,10 @@ import season6Playoffs from "./fixtures/past/season-6-playoffs.txt?raw";
 import season6League from "./fixtures/past/season-6.txt?raw";
 import season7Playoffs from "./fixtures/past/season-7-playoffs.txt?raw";
 import season7League from "./fixtures/past/season-7.txt?raw";
+import season8Playoffs from "./fixtures/past/season-8-playoffs.txt?raw";
+import season8League from "./fixtures/past/season-8.txt?raw";
+import t10Season3Playoffs from "./fixtures/past/t10-3-playoffs.txt?raw";
+import t10Season3League from "./fixtures/past/t10-3.txt?raw";
 import test3Results from "./fixtures/past/test-3.txt?raw";
 import super40Playoffs from "./fixtures/past/super-40-1-playoffs.txt?raw";
 import super40League from "./fixtures/past/super-40-1.txt?raw";
@@ -22,7 +26,7 @@ import test2Results from "./fixtures/past/test-2.txt?raw";
 export const TEAMS: Record<string, string> = {
   SS: "Seattle Strikers | Provoked AJ", BAB: "Bay Area Battalions | AK", PS: "Punjab Stars | MD PS", SKR: "Surrey Knight Riders | Brar", CC: "Coventry Crusaders | Bewda Sammy",
   BB: "Beast Bashers | Lord Beast", RR: "Rajasthan Raptors | Loki", KK: "Karachi Karazies | Zoogoker", CT: "Calgary Titans | the OG Maniac", ISK: "Indori Super Kings | Loki 007",
-  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite | Karthik", DC: "DC Chargers | Prish",
+  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite | Karthik", DC: "DC Chargers | Prish", MM: "Mumbai Mahayoddhas | Madblazer2",
 };
 export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | ${TEAMS[x]}`).join("\n")}\n`;
 
@@ -219,3 +223,45 @@ ${season7League.replace(/^# Surrey: s(\d+) \|/gm, (_, n) => `${44 + Number(n)} |
 59 | BAB | CT | NOT PLAYED
 Playoffs
 ${season7Playoffs.replace(/^43 .*$/m, "$& | REPLACEMENT")}`;
+
+export const season8 = `Tournament: The League, Season 8
+Format: T20
+Season: 8
+Trophy: T20
+Structure: Round robin, then playoffs
+Playoff style: Qualifiers and Eliminator (IPL)
+Started: 2025-05-08
+Finished: 2025-07-12
+Note: Karachi Karazies v Punjab Stars stopped at Karachi 137/6 (14). Nobody got points for it.
+Note: Punjab Stars played 5 of their 8 matches. They probably dropped out.
+Note: Match 31: the app shows Mumbai Mahayoddhas winning by 4. The scores make it 3 runs, and they fit the organizer's net run rates.
+
+${teamsOf("MM", "RR", "SKR", "CT", "CC", "HH", "BAB", "KK", "PS")}
+League
+${season8League}38 | KK | PS | NOT FINISHED
+39 | PS | HH | NOT PLAYED
+40 | PS | BAB | NOT PLAYED
+Playoffs
+${season8Playoffs}`;
+
+/** The organizer's file keeps Karachi's match as a comment. It comes after the others here, as 33. */
+export const t10Season3 = `Tournament: T10 Super Clash, Season 3
+Format: T10
+Season: 3
+Trophy: T10
+Structure: Round robin, then playoffs
+Teams meet: Twice
+Playoff style: Qualifiers and Eliminator (IPL)
+Not counted: KK
+Started: 2025-07-23
+Finished: 2025-09-12
+Note: Karachi Karazies lost to Surrey Knight Riders, and their match with Mumbai Mahayoddhas stopped at Mumbai 31/1 (2.1). Karachi probably dropped out. They aren't in the organizer's table, so none of their matches count.
+Note: The app shows Mumbai Mahayoddhas winning the final by 13. The scores make it 12 runs.
+
+${teamsOf("MM", "SKR", "CC", "CT", "BAB", "HH", "KK")}
+League
+${t10Season3League.replace(/^# Karachi: k1 \|/m, "33 |")}34 | MM | KK | NOT FINISHED
+35 | MM | SKR | NOT PLAYED
+36 | MM | BAB | NOT PLAYED
+Playoffs
+${t10Season3Playoffs}`;
