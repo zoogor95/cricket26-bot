@@ -10,7 +10,7 @@ import { addTeams, copyTournament, createTournament, setOwner } from "../../src/
 import { load, seedName, type State } from "../../src/services/store.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { t10Real, season2, season3, t10Smash, teamsOf, test2 } from "../past.ts";
+import { season2, season3, super40, t10Real, t10Smash, teamsOf, test2 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -210,21 +210,26 @@ describe("checking", () => {
   });
 });
 
-test("T10 Smash as it was played, with a team left out after round one", async () => {
-  const org = organizer(newGuild());
-  for (const nr of [0, 1] as const) {
-    const c = await checkPast(db, t10Real(nr), org), [two, one] = c.table!.groups, line = (g: typeof one) => g!.rows.map(r => `${r.team.name} ${r.won} ${r.rate}`);
-    expect([c.champion, c.runnerUp, c.dates, c.results]).toEqual(["Surrey Knight Riders", "Beast Bashers", "29 Jan 2024 to 18 Feb 2024", 48]);
-    expect(line(one).slice(0, 4)).toEqual(["Beast Bashers 7 +3.732", "Coventry Crusaders 4 +0.536", "Surrey Knight Riders 4 +0.144", "Calgary Titans 4 -1.394"]);
-    expect(line(two).sort()).toEqual(["Bay Area Battalions 1 -1.473", "Beast Bashers 4 +5.985", "Calgary Titans 0 -3.477", "Coventry Crusaders 2 -1.539", "Karachi Karazies 2 -0.856", "Surrey Knight Riders 3 -0.581"]);
-    const notes = c.notes.join("\n");
-    expect(notes).toContain("The qualifier was Rajasthan Raptors v Karachi Karazies.");
-    expect(notes).toMatch(/Punjab Stars didn't play the second stage/);
-    // Beast Bashers v Karachi and Surrey v Coventry don't follow from the table, however abandoned matches were scored.
-    expect(notes).toContain(`would have been Beast Bashers v Coventry Crusaders and Surrey Knight Riders v ${nr ? "Bay Area Battalions" : "Karachi Karazies"}.`);
-  }
-  const s = await load(db, org.guild, await addPast(db, t10Real(1), org));
+const lines = (g: { rows: { team: { name: string }; points: number; rate: string }[] }) => g.rows.map(r => `${r.team.name} ${r.points} ${r.rate}`);
+
+test("T10 Smash as it was played, with a team left out after round one and four forfeits", async () => {
+  const org = organizer(newGuild()), c = await checkPast(db, t10Real, org), [two, one] = c.table!.groups;
+  expect([c.champion, c.runnerUp, c.dates, c.results]).toEqual(["Surrey Knight Riders", "Beast Bashers", "29 Jan 2024 to 18 Feb 2024", 48]);
+  expect(lines(one!)).toEqual(["Beast Bashers 14 +3.732", "Coventry Crusaders 8 +0.536", "Surrey Knight Riders 8 +0.144", "Calgary Titans 8 -1.394", "Punjab Stars 6 +0.828", "Karachi Karazies 4 -0.965", "Bay Area Battalions 4 -1.641", "Rajasthan Raptors 4 -1.653"]);
+  expect(lines(two!)).toEqual(["Beast Bashers 8 +5.985", "Surrey Knight Riders 8 -0.581", "Coventry Crusaders 6 -1.539", "Karachi Karazies 4 -0.856", "Bay Area Battalions 2 -1.473", "Calgary Titans 2 -3.477"]);
+  // The semi-finals follow from the table, so the only differences noted are Punjab's.
+  expect(c.notes).toEqual([expect.stringMatching(/^Punjab Stars were left out/), expect.stringMatching(/^Bay Area Battalions gave away/),
+    "The qualifier was Rajasthan Raptors v Karachi Karazies. By the table it would have been Karachi Karazies v Bay Area Battalions.", "Punjab Stars didn't play the second stage, though the table puts it through."]);
+  const s = await load(db, org.guild, await addPast(db, t10Real, org));
   expect(s.matches.filter(m => m.stage === "knockout" && m.away !== null)).toHaveLength(4);
+});
+
+test("Super 40 as it was played, with a match nobody won", async () => {
+  const org = organizer(newGuild()), c = await checkPast(db, super40, org);
+  expect([c.champion, c.runnerUp, c.dates, c.results]).toEqual(["Bay Area Battalions", "Surrey Knight Riders", "4 Mar 2024 to 17 Mar 2024", 24]);
+  expect(lines(c.table!.groups[0]!)).toEqual(["Seattle Strikers 10 +2.027", "Bay Area Battalions 8 +1.561", "Rajasthan Raptors 6 +0.043", "Surrey Knight Riders 6 -0.076", "Coventry Crusaders 5 -1.936", "Punjab Stars 4 -1.202", "Calgary Titans 3 -0.840"]);
+  expect(c.notes).toEqual([expect.stringMatching(/^Match 13: Coventry Crusaders made 254 all out/)]);
+  expect((await load(db, org.guild, await addPast(db, super40, org))).status).toBe("finished");
 });
 
 test("the README's example works as written", async () => {
