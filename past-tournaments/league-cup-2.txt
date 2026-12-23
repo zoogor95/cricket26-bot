@@ -1,0 +1,9 @@
+# The League Cup, Season 2, league (40 overs). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# 2024-11-30, The Oval: DC 15/1 (3.2) v DD, never finished. The app still shows it as live, and it isn't in the table.
+# 2024-12-01
+1 | DD 138/10 (30.3) | SKR 139/9 (22.5)
+# 2024-12-01, Headingley
+2 | DC 140/10 (24) | CT 141/9 (22.1)
+# 2024-12-01, Trent Bridge
+3 | CC 220/9 (40) | SKR 185/10 (25.3)

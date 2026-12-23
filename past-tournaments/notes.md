@@ -105,12 +105,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot
 
 ## 11. The League Cup, Season 2
+- The second 40-over tournament, after Super 40 Season 1 (confirmed 2026-12-24). There was no separate League Cup Season 1
 - From the organizer's scoring app: "The League Cup S2", The League, Vancouver. Dates shown: 2024-11-30 to 2025-01-10 (check against the first and last match)
 - The poster shows HH, CC, CT, KK, DC, DD and RR; the top of the list was cut off
 - 10 teams in one table: Coventry Crusaders, Seattle Strikers, Surrey Knight Riders, Houston Hitters, Calgary Titans, Rajasthan Raptors, Punjab Stars, Bay Area Battalions, Deccan Dynamite, DC Chargers. Karachi are on the poster but not in the table. The table is in league-cup-2-table.txt
 - 40 overs. The fixtures were drawn at random, limited to 6 matches a team (30), with 28 in the table: 25 won and 3 with no result (1 point each). The two missing would be DC Chargers v Bay Area and DC Chargers v Deccan. The bot has no league of this kind yet
 - Top four went through (marked Q)
-- Still needed: results, playoffs, champion, and whether League Cup Season 1 is Super 40 Season 1 or another tournament
+- Still needed: results, playoffs, champion
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
