@@ -1,0 +1,17 @@
+# T20, second IPL edition (posters headed "T20 S9"): a knockout of 8. From the organizer's progress poster, 2026-12-24. No dates shown.
+# Codes here are the IPL sides, not the usual teams: DC Delhi (AK), MI Mumbai Indians (Siut), RR Rajasthan Royals (Sammy), KK Karachi Kings (Zoogor),
+# PBKS Punjab Kings (MD), KKR Kolkata (Karthik), GT Gujarat (Madblazer), CSK Chennai (Loki). "?" = overs not shown on the poster.
+# First round. Eden Gardens
+1 | DC 99/10 (?) | MI 70/10 (?)
+# Wankhede
+2 | RR 82/10 (?) | KK 85/5 (10.2)
+# Edgbaston. Karthik dropped out
+3 | PBKS beat KKR | WALKOVER
+# Dharamshala
+4 | GT 86/7 (20) | CSK 89/9 (13.2)
+# Semi-finals. Lord's. Scores not shown
+5 | KK beat DC | SCORES NEEDED
+# Arun Jaitley. Scores not shown
+6 | PBKS beat CSK | SCORES NEEDED
+# Final. The Oval. Dry, light cracks, soft. Not played when the poster was made
+7 | KK v PBKS | RESULT NEEDED
