@@ -8,7 +8,7 @@ You need a free Cloudflare account, a Discord account that can manage your serve
 
 ### 1. Create the Discord app
 
-1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and press **New Application**. Name it Night Watchman, and upload `brand/night-watchman.png` as its icon.
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and press **New Application**. Name it Night Watchman, and upload `brand/night-watchman.png` as its icon. The banner on the **Bot** page is `brand/night-watchman-banner.png`.
 2. On **General Information**, copy the **Application ID** and **Public Key** into `DISCORD_APP_ID` and `DISCORD_PUBLIC_KEY` in `wrangler.jsonc`. These two aren't secret.
 3. On the **Installation** page, set **Install Link** to **None** and save. Then on the **Bot** page, turn **Public Bot** off, so only you can add it to a server.
 4. You need two secrets in step 3. Never share them or save them in a file here.
