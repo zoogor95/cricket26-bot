@@ -61,3 +61,9 @@
 # 2025-05-25, Mohali: KK 137/6 (14) v PS, never finished. The app still shows it as live, and it isn't in the table.
 # 2025-05-25, Dharamshala
 30 | SKR 124/10 (19.2) | BAB 125/7 (19)
+# 2025-05-30. The app words the result as "won by 4" (cut off), but these scores make it 3 runs, and only these scores fit the net run rates in the table
+31 | MM 180/10 (19.2) | SKR 177/7 (20)
+# 2025-06-14, Hyderabad
+32 | BAB 181/8 (20) | HH 137/10 (11.5)
+# 2025-06-15
+33 | PS 168/10 (19) | MM 171/6 (15.3)

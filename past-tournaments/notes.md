@@ -131,12 +131,15 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete
 
 ## 13. T20 Season 8
-- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05 (take the dates from the first match and the final)
+- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05. The first match was on 2025-05-08 and the final on 2025-07-12: use those
 - Champion: Mumbai Mahayoddhas (their first title). Runner-up: Surrey Knight Riders
 - Player of the tournament: none set
 - 9 teams, final table in season-8-table.txt; top four went through
 - The table fits a single round robin (36 matches) with 33 played. The 3 missing must be Punjab v Houston, Punjab v Bay Area and Punjab v Karachi, with no points given: Punjab probably dropped out
-- Still needed: results, playoffs
+- Karachi v Punjab was started (Karachi 137/6 after 14 overs, 2025-05-25) but never finished
+- All 33 results are in season-8.txt. Order, wins, losses, points and net run rates match the table for all 9 teams
+- Playoffs were IPL style (season-8-playoffs.txt)
+- Complete
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
