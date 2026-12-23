@@ -24,3 +24,19 @@
 11 | PS 22/10 (8) | CT 24/1 (1.3)
 # 2026-01-21, Sophia Gardens
 12 | MM 113/10 (19.3) | CC 116/5 (10.1)
+# 2026-01-22, Old Trafford
+13 | HH 137/10 (15) | SRF 92/10 (11.5)
+# 2026-01-23, Lord's
+14 | BAB 72/10 (15.1) | HH 74/5 (9.5)
+# 2026-01-25, Old Trafford
+15 | SRF 96/10 (14.2) | BAB 100/3 (12.2)
+# 2026-01-26, Lord's
+16 | PS 108/10 (16) | HH 59/10 (8.2)
+# 2026-01-27, Edgbaston
+17 | CC 209/10 (20) | SRF 96/10 (11.5)
+# 2026-01-29, Lord's
+18 | CC 11/10 (5.2) | PS 12/2 (1.2)
+# 2026-02-05, The Oval
+19 | CT 148/10 (19) | MM 121/10 (17.2)
+# 2026-02-08. The app shows Punjab as 89/9 (11), but its table counts them as all out: only that gives both teams' net run rates. So it is written as 89/10
+20 | PS 89/10 (11) | BAB 93/5 (11.1)
