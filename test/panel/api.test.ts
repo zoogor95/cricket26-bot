@@ -48,7 +48,7 @@ test("a tournament from nothing to its trophy", async () => {
 test("the trophy and season are chosen when creating, and changed later", async () => {
   const x = await open(), made = await x.web.act("tournament.create", { name: "Cup", format: "T10", structure: "RR", trophy: "WORLD", season: "5" }), on = { tournament: made.body.id };
   const now = async () => { const v = (await x.web.get(`/t/${made.body.id}`)).body; return [v.edition, ...["trophy", "season"].map(k => v.settings.find((s: any) => s.key === k).current)]; };
-  expect((await x.web.get("")).body.trophies).toEqual({ format: "The format's own", IPL: "IPL edition", WORLD: "World Cup edition" });
+  expect((await x.web.get("")).body.trophies).toEqual({ format: "The format's own", IPL: "IPLxPSL edition", WORLD: "World Cup edition" });
   expect(await now()).toEqual(["World Cup edition, Season 5", "World Cup edition", "5"]);
   expect((await x.web.act("settings", { ...on, key: "trophy", values: ["format"] })).status).toBe(200);
   expect((await x.web.act("settings", { ...on, key: "season", season: "" })).status).toBe(200);

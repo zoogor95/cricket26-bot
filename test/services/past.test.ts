@@ -487,9 +487,12 @@ test("a season and a trophy are kept, and only what is written", async () => {
   const plain = test2.replace(/^(Season|Trophy): .*\n/gm, ""), more = (lines: string, name: string) => plain.replace("Tournament: Test 2", `Tournament: ${name}\n${lines}`);
   expect(await settings(plain)).toMatchObject({ season: null, trophy: "format" });
   expect(await settings(more("Season: 4\nTrophy: World Cup edition", "A"))).toMatchObject({ season: 4, trophy: "WORLD" });
+  // "IPL edition" is what it was called first, so files written then still work.
+  for (const [i, name] of ["IPLxPSL edition", "iplxpsl edition", "IPL edition"].entries()) expect(await settings(more(`Trophy: ${name}`, `Edition ${i}`))).toMatchObject({ trophy: "IPL" });
+  expect((await checkPast(db, more("Season: 2\nTrophy: IPL edition", "E"), org)).trophy).toBe("Test, IPLxPSL edition, Season 2");
   expect(await settings(more("Trophy: Test", "B"))).toMatchObject({ season: null, trophy: "format" });
   await expect(settings(more("Season: four", "C"))).rejects.toThrow(/1 to 99/);
-  await expect(settings(more("Trophy: T20", "D"))).rejects.toThrow('"Trophy" can be: Test; IPL edition; World Cup edition.');
+  await expect(settings(more("Trophy: T20", "D"))).rejects.toThrow('"Trophy" can be: Test; IPLxPSL edition; World Cup edition.');
 });
 test("the organizer's tournaments have their format's trophy and their season", async () => {
   const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "The League, Season 8": season8, "The League, Season 9": season9, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "T10 Super Clash, Season 3": t10Season3, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2, "40 Over, Season 3": fortyOver3 };

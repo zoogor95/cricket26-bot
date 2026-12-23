@@ -11,12 +11,16 @@ const plate = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].
 describe("a trophy", () => {
   test("has its own design for every format and edition, with the season on the plate", () => {
     expect(kinds.sort()).toEqual(["FORTY", "IPL", "T10", "T20", "TEST", "WORLD"]);
-    expect(kinds.map(kind => plate(trophy({ kind, season: 4, place: 1 })))).toEqual([["40 OVER", "SEASON 4"], ["IPL EDITION", "SEASON 4"], ["T10", "SEASON 4"], ["T20", "SEASON 4"], ["TEST", "SEASON 4"], ["WORLD CUP", "SEASON 4"]]);
+    expect(kinds.map(kind => plate(trophy({ kind, season: 4, place: 1 })))).toEqual([["40 OVER", "SEASON 4"], ["IPLxPSL EDITION", "SEASON 4"], ["T10", "SEASON 4"], ["T20", "SEASON 4"], ["TEST", "SEASON 4"], ["WORLD CUP", "SEASON 4"]]);
     expect(new Set(kinds.map(kind => trophy({ kind, season: null, place: 1 }).replace(/<text.*|t\d+-/g, ""))).size).toBe(6);
   });
   test("without a season, names only the format or edition", () => {
     expect(plate(trophy({ kind: "T20", season: null, place: 1 }))).toEqual(["T20"]);
     expect(trophy({ kind: "IPL", season: null, place: 1 })).not.toMatch(/season/i);
+    expect(plate(trophy({ kind: "IPL", season: null, place: 1 }))).toEqual(["IPLxPSL EDITION"]);
+    // At the usual 15 the long name is 102 wide, on a plate of 100.
+    const size = (kind: TrophyKind) => /font-size="(\d+)"/.exec(trophy({ kind, season: null, place: 1 }))![1];
+    expect([size("T20"), size("IPL")]).toEqual(["15", "13"]);
   });
   test("is all silver for a runner-up", () => {
     for (const kind of kinds) {

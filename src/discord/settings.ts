@@ -95,7 +95,8 @@ export function readWords(s: State, label: string, value: string): Partial<Setti
     }
     return { points };
   }
-  const c = x.choices(s).find(c => same(c.label, value));
+  // The IPLxPSL edition was first called the IPL edition, and files written then still work.
+  const c = x.choices(s).find(c => same(c.label, value) || (x.key === "trophy" && c.value === "IPL" && same("IPL edition", value)));
   if (!c) throw new RuleError(`"${x.label}" can be: ${x.choices(s).map(c => c.label).join("; ")}.`);
   return readChoice(s, x.key, [c.value]);
 }

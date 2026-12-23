@@ -144,7 +144,7 @@ export function winnerView(s: State): Winner | null {
 }
 
 export const TROPHY_CHOICES: Record<Settings["trophy"], string> = { format: "The format's own", IPL: TROPHIES.IPL, WORLD: TROPHIES.WORLD };
-/** What a trophy's plate says beyond the match format, like "IPL edition, Season 4". Empty for a plain one. */
+/** What a trophy's plate says beyond the match format, like "IPLxPSL edition, Season 4". Empty for a plain one. */
 const editionText = (kind: TrophyKind, format: Format, season: number | null) => [...(kind === format ? [] : [TROPHIES[kind]]), ...(season === null ? [] : [`Season ${season}`])].join(", ");
 export const edition = (s: Pick<State, "format" | "settings">): string => editionText(s.settings.trophy === "format" ? s.format : s.settings.trophy, s.format, s.settings.season);
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

@@ -6,7 +6,7 @@
 
 /** @typedef {"T20" | "T10" | "FORTY" | "TEST" | "IPL" | "WORLD"} TrophyKind */
 /** Every trophy there is: one for each match format, and the special editions. @type {Record<TrophyKind, string>} */
-export const TROPHIES = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test", IPL: "IPL edition", WORLD: "World Cup edition" };
+export const TROPHIES = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test", IPL: "IPLxPSL edition", WORLD: "World Cup edition" };
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escape = text => String(text).replace(/[&<>"']/g, c => ENTITIES[c]);
@@ -44,8 +44,8 @@ const plinth = metal => `<path d="M58 214h84l8 14H50z" fill="${g(metal)}"/><rect
 /** The season goes under the format or edition. Without one, that has the plate to itself. */
 function plate(kind, season, ink) {
   const line = (y, size, text, more = "") => `<text x="100" y="${y}" text-anchor="middle" font-family="'Barlow Condensed',Barlow,sans-serif" font-weight="600" font-size="${size}" fill="${ink}"${more}>${escape(text)}</text>`;
-  const name = kind === "WORLD" ? "WORLD CUP" : TROPHIES[kind].toUpperCase(), wide = ' letter-spacing="1"';
-  return season == null ? line(254, 15, name, wide) : line(246, 11, name, wide) + line(260, 14, `SEASON ${season}`);
+  const name = kind === "WORLD" ? "WORLD CUP" : kind === "IPL" ? "IPLxPSL EDITION" : TROPHIES[kind].toUpperCase(), wide = ' letter-spacing="1"';
+  return season == null ? line(254, name.length > 12 ? 13 : 15, name, wide) : line(246, 11, name, wide) + line(260, 14, `SEASON ${season}`);
 }
 
 /** The same shade of grey, a little brighter. Done to the colours themselves, because not every browser can filter an SVG. */
