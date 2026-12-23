@@ -36,6 +36,3 @@
 34 | CC 234/10 (19.4) | KK 91/10 (8.5)
 35 | BAB 92/10 (12) | PS 94/6 (12.5)
 36 | SKR 103/10 (15.2) | PS 51/10 (5)
-# A second Surrey v Karachi match was told last, after which came the knockouts. The season was a single round robin, so
-# one of the two may be a replay or something else. Not counted until the organizer says: 
-# KK 89/7 (10.2) | SKR 85/10 (12), Karachi won. First innings unfinished here too, so perhaps shortened.
