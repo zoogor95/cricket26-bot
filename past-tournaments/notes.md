@@ -27,6 +27,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Beast Bashers. Runner-up: Seattle Strikers. All 39 results are in season-3.txt (league) and season-3-playoffs.txt
 - Told that Seattle went straight to the final, but the results put Beast Bashers 1st on net run rate (both 7 wins). The organizer confirms Seattle went straight to the final and does not remember why. Record it as it happened
 
+## 3. Test 2 (Test 1 is unrecorded)
+- Tests. 8 teams in two groups. A: Seattle Strikers, Beast Bashers, Rajasthan Raptors, Calgary Titans. B: Surrey Knight Riders, Bay Area Battalions, Punjab Stars, Coventry Crusaders
+- Results in test-2.txt
+- Still needed: the rest of the results, dates, how the knockouts worked
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.

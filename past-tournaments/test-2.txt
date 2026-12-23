@@ -1,0 +1,7 @@
+# Test 2 (Test 1 is unrecorded). Listed in the order told. The first side batted first. Innings in order; f/o marks a follow-on.
+1 | B | SKR 65/10 & 131/10 | PS 58/10 & 45/10
+2 | A | SS 217/10 & 185/10 | BB 173/10 & 185/10
+3 | B | CC 180/10 & 293/10 | SKR 312/10 & 162/7
+4 | A | CT 234/10 & 168/10 | RR 200/10 & 205/7
+5 | A | BB 352/10 & 185/10 | CT 39/10 & 115/10
+6 | B | CC 97/10 & 157/10 | PS 289/10
