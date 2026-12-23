@@ -16,7 +16,7 @@ import test2Results from "./fixtures/past/test-2.txt?raw";
 export const TEAMS: Record<string, string> = {
   SS: "Seattle Strikers | Provoked AJ", BAB: "Bay Area Battalions | AK", PS: "Punjab Stars | MD PS", SKR: "Surrey Knight Riders | Brar", CC: "Coventry Crusaders | Bewda Sammy",
   BB: "Beast Bashers | Lord Beast", RR: "Rajasthan Raptors | Loki", KK: "Karachi Karazies | Zoogoker", CT: "Calgary Titans | the OG Maniac", ISK: "Indori Super Kings | Loki 007",
-  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite", DC: "DC Chargers",
+  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite", DC: "DC Chargers | Prish",
 };
 export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | ${TEAMS[x]}`).join("\n")}\n`;
 
