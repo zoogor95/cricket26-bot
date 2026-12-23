@@ -134,7 +134,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05 (take the dates from the first match and the final)
 - Champion: Mumbai Mahayoddhas (their first title). Runner-up: Surrey Knight Riders
 - Player of the tournament: none set
-- Still needed: format, table, results, playoffs
+- 9 teams, final table in season-8-table.txt; top four went through
+- The table fits a single round robin (36 matches) with 33 played. The 3 missing must be Punjab v Houston, Punjab v Bay Area and Punjab v Karachi, with no points given: Punjab probably dropped out
+- Still needed: results, playoffs
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
