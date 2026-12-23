@@ -194,8 +194,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
   - Zoogor v AK, Lord's. Standard, heavy cracks, soft
   - MD v Loki, Arun Jaitley. Grassy, heavy cracks, medium
 - Results are in ipl-2.txt, from a progress poster (6 of 7 done, "Final Remaining"). It confirms the four who went through. Karthik dropped out, so MD had a walkover
-- Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft
-- Still needed: whether the final has been played and its result, both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
+- Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft. Zoogor won by 75 runs (122 v 47). Player of the match: Adam Zampa
+- Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
+- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again

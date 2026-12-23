@@ -13,5 +13,5 @@
 5 | KK beat DC | SCORES NEEDED
 # Arun Jaitley. Scores not shown
 6 | PBKS beat CSK | SCORES NEEDED
-# Final. The Oval. Dry, light cracks, soft. Not played when the poster was made
-7 | KK v PBKS | RESULT NEEDED
+# Final. The Oval. Dry, light cracks, soft. From the game's own scorecard: the bowlers shown took all 10 wickets in each innings, so both were all out
+7 | KK 122/10 (13.4) | PBKS 47/10 (8)
