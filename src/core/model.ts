@@ -1,0 +1,15 @@
+export type Format = "T10" | "T20" | "FORTY" | "TEST";
+export type Structure = "RR" | "RR_PLAYOFFS" | "GROUPS_KO" | "KO";
+export type Side = "home" | "away";
+export type Outcome = Side | "tie" | "draw" | "none";
+/** balls is null only for a Test innings entered without overs. Ten wickets means all out. */
+export type Innings = { runs: number; wickets: number; balls: number | null; declared?: boolean };
+export type Score = { home: Innings[]; away: Innings[]; battedFirst: Side; followOn?: boolean };
+export type Result = { outcome: Outcome; score?: Score; walkover?: boolean; shortened?: boolean; superOver?: Side; through?: Side };
+export type Rng = () => number;
+
+/** A rule the user broke. The message is shown to them as written. */
+export class RuleError extends Error {}
+
+export const other = (s: Side): Side => (s === "home" ? "away" : "home");
+export const oversOf = (f: Format): number | null => ({ T10: 10, T20: 20, FORTY: 40, TEST: null })[f];
