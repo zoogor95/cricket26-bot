@@ -81,3 +81,11 @@
 39 | CC 108/10 (19.5) | SS 112/6 (18)
 # 2024-09-05, Mumbai
 40 | CT 87/10 (16) | SS 88/6 (16.3)
+# 2024-09-06, Delhi
+41 | CC 165/8 (20) | RR 167/6 (15)
+# 2024-09-06
+42 | SS 120/8 (20) | DD 57/10 (12.2)
+# 2024-09-06, Lahore. The chase ended at 54/0 after 3 overs with a Rajasthan win by 10 wickets, so it was taken as shortened. The target is not known.
+43 | BAB 140/9 (20) | RR 54/0 (3) | DLS RR by 10 wickets
+# 2024-09-06, Lahore
+44 | CT 117/10 (20) | BAB 118/7 (14.4)

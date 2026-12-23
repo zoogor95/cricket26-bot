@@ -15,14 +15,18 @@ for line in open(sys.argv[1]):
         r.append((t, int(runs), int(w), balls))
     (a, ar, aw, ab), (b, br, bw, bb) = r
     assert told or aw == 10 or ab == FULL, 'first innings unfinished: ' + line
-    if dls:
+    if dls and 'wickets' in dls:
+        # The chasing side won a shortened match and the target isn't known: the scores count as they are.
+        assert dls.split()[1] == b and int(re.search(r'by (\d+) wickets', dls)[1]) == 10 - bw, line
+    elif dls:
         # As the ICC does it: the side batting first gets the par score, over the overs the chase lasted.
         by = int(re.search(r'by (\d+) runs', dls)[1]); assert dls.split()[1] == a; ar, aw, ab, bw = br + by, 0, bb, 0
     else: assert br <= ar + 7 and (br > ar or bw == 10 or bb == FULL) and not (br > ar and bw == 10), 'impossible chase: ' + line
+    won = b if dls and 'wickets' in dls else a if ar > br or so == a else b
     assert (ar == br) == bool(so), 'tie without a Super Over winner: ' + line
     print(n, dls or (f'tied, {so} won the Super Over' if so else f'{a} by {ar-br} runs' if ar > br else f'{b} by {10-bw} wickets')); met[tuple(sorted((a, b)))] += 1
     fa, fb = (FULL if aw == 10 else ab), (FULL if bw == 10 else bb)
-    for t, x, fx, y, fy, win in ((a, ar, fa, br, fb, (ar > br) or so == a), (b, br, fb, ar, fa, (br > ar) or so == b)):
+    for t, x, fx, y, fy, win in ((a, ar, fa, br, fb, won == a), (b, br, fb, ar, fa, won == b)):
         d = T[t]; d['p'] += 1; d['w'] += win; d['rf'] += x; d['bf'] += fx; d['ra'] += y; d['ba'] += fy
 nrr = lambda d: d['rf'] * 6 / d['bf'] - d['ra'] * 6 / d['ba']
 for t, d in sorted(T.items(), key=lambda x: (-x[1]['w'], -nrr(x[1]))): print(f"{t:4} P{d['p']} W{d['w']} L{d['p']-d['w']} NRR {nrr(d):+.3f}")
