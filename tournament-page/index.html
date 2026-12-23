@@ -45,6 +45,7 @@ li{margin:8px 0;overflow-wrap:anywhere}
 <main>
 <section class="band" id="draw" hidden><h2>The draw</h2><p id="drawn" class="big" style="font-size:26px" aria-live="polite"></p><p id="pool" class="dim" style="margin:6px 0 16px"></p><div class="row ed" style="justify-content:flex-start" hidden><button class="go" id="b-draw"></button><button id="b-undraw">Reset draw</button></div><p class="err" id="d-err" role="alert"></p></section>
 <section class="band"><h2>Tables</h2><div class="two" id="tables"></div><p class="dim" style="margin-top:14px;font-size:15px">Top two in each group go through. Level on points: net run rate, then wins, then head-to-head.</p></section>
+<section class="band ed" hidden><h2>Venues and conditions</h2><p class="dim" style="margin-bottom:8px">Draw a new ground and pitch for every match not played yet. Tick the regions you want, or none to use them all.</p><div id="v-regions" class="chips"></div><label class="ck"><input type="checkbox" id="v-nosmall">Leave out smaller grounds</label><p id="v-count" class="dim" style="font-size:14px;margin-bottom:12px" aria-live="polite"></p><button id="b-all" class="go">Generate for the whole tournament</button><p id="v-msg" style="margin-top:10px" role="status"></p></section>
 <section class="band"><h2>Fixtures and results</h2><div class="two" id="fix"></div></section>
 <section class="band"><h2>Knockouts</h2><div class="two" id="ko"></div></section>
 <section class="band"><h2>One-off game</h2><div class="row"><p id="oneoff" class="big" style="font-size:24px;flex:1 1 300px" aria-live="polite">Draw a venue and conditions for a game outside the tournament.</p></div><div class="row" style="justify-content:flex-start;margin-top:14px"><label style="flex:0 1 220px">Region<select id="o-region"><option value="">All regions</option></select></label><label class="ck" style="align-self:end"><input type="checkbox" id="o-nosmall">Leave out smaller grounds</label><button id="b-one" class="go" style="align-self:end">Generate conditions</button></div></section>
@@ -181,6 +182,7 @@ function render(){
   $('pool').textContent=pool.length?'Still to be drawn: '+pool.map(p=>p.name).join(', '):'';$('b-draw').hidden=nx1<0||!pool.length;$('b-draw').textContent='Draw Seed '+(nx1+1);
   $('b-undraw').hidden=hasRes()||!cfg.players.some(p=>p.name);$('b-undraw').textContent='Reset draw';delete $('b-undraw').dataset.sure;
   const rs=regions().join('|');if($('o-region').dataset.k!==rs){const o=$('o-region').value;$('o-region').innerHTML='<option value="">All regions</option>'+regions().map(x=>`<option>${esc(x)}</option>`).join('');$('o-region').value=regions().includes(o)?o:'';$('o-region').dataset.k=rs}
+  vPanel();
   $('tables').innerHTML=tbl('A')+tbl('B');
   $('fix').innerHTML=['A','B'].map(g=>`<div><h3 style="margin-bottom:10px">Group ${g}</h3>${S.g.filter(m=>m.g===g).map(card).join('')}</div>`).join('');
   $('ko').innerHTML=`<div>${S.k.slice(0,2).map(card).join('')}</div><div>${card(S.k[2])}</div>`;
@@ -195,6 +197,13 @@ const regions=()=>[...new Set(cfg.venues.map(v=>v.c).filter(Boolean))];
 const readVenues=()=>$('u-venues').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const small=/\*$/.test(x);x=x.replace(/\s*\*$/,'');const i=x.lastIndexOf(',');return {...(i<0?{n:x,c:''}:{n:x.slice(0,i).trim(),c:x.slice(i+1).trim()}),...(small?{small:true}:{})}});
 const readFilter=()=>({regions:[...document.querySelectorAll('#u-regions input:checked')].map(e=>e.dataset.r),noSmall:$('u-nosmall').checked});
 const count=()=>{const n=grounds({venues:readVenues()},readFilter()).length;$('u-count').textContent=n+(n===1?' ground':' grounds')+' in the draw'};
+const vFilter=()=>({regions:[...document.querySelectorAll('#v-regions input:checked')].map(e=>e.dataset.r),noSmall:$('v-nosmall').checked});
+const vReset=()=>{const b=$('b-all');delete b.dataset.sure;b.textContent='Generate for the whole tournament'};
+const vCount=()=>{vReset();const n=grounds(cfg,vFilter()).length,t=S.all.filter(m=>!m.res).length;$('v-count').textContent=n+(n===1?' ground':' grounds')+' for '+t+(t===1?' match':' matches')+' still to play'+(n&&n<t?', so some grounds will repeat':'')};
+function vPanel(){const k=JSON.stringify([regions(),cfg.regions||[],!!cfg.noSmall]);if($('v-regions').dataset.k!==k){$('v-regions').dataset.k=k;$('v-regions').innerHTML=regions().map((x,i)=>`<label class="ck"><input type="checkbox" id="v-r${i}" data-r="${esc(x)}"${cfg.regions?.includes(x)?' checked':''}>${esc(x)}</label>`).join('');$('v-nosmall').checked=!!cfg.noSmall}
+  if(!busy)vCount();$('b-all').disabled=S.all.every(m=>m.res)}
+/* Gives every listed match new conditions. Matches with a result are skipped, even one entered meanwhile. */
+async function redraw(n,todo,used,err){let done=0;for(const i of todo){if(ms[i]?.res)continue;const c=conditions(n,used),o=copy(ms[i]||{});used.push(c.venue);if(!await put('matches/'+i,{res:null,...o,cond:c,log:o.cond?[...(o.log||[]),{at:now(),by:'Organizer',what:'conditions redrawn',from:condText(o.cond),to:condText(c)}]:o.log||[]},err))return -1-done;done++}return done}
 const M=id=>S.all.find(m=>m.id===id);
 function kinds(){const m=M(cur.id),k=$('s-k').value,num=k==='played'||k==='short';for(const i of ['w-first','w-h','w-a'])$(i).hidden=!num;$('w-win').hidden=!(k==='walk'||k==='short'||(k==='none'&&m.ko));$('s-winl').textContent=k==='none'?'Who goes through':'Winner';$('w-so').hidden=!(k==='played'&&m.ko)}
 function openScore(id){const m=M(id);if(!m||!set(m))return;cur={d:'score',id};const r=m.res||{k:'played',first:'h'},H=nm(m.h),A=nm(m.a);
@@ -236,7 +245,7 @@ $('f-setup').onsubmit=async e=>{e.preventDefault();const er=$('u-err'),v=i=>$(i)
   n.log=[...(n.log||[]),{at:now(),by:'Organizer',what:'settings changed',from:'',to:ch.join('; ')}];
   if(!await put('config/main',n,er))return;
   const ids=[...fixtures(n).map(f=>f.id),...KO],todo=ids.filter(i=>redo?!ms[i]?.res:!ms[i]?.cond),used=ids.filter(i=>!todo.includes(i)&&ms[i]?.cond).map(i=>ms[i].cond.venue);
-  for(const i of todo){const c=conditions(n,used),o=copy(ms[i]||{});used.push(c.venue);if(!await put('matches/'+i,{...o,cond:c,log:o.cond?[...(o.log||[]),{at:now(),by:'Organizer',what:'conditions redrawn',from:condText(o.cond),to:condText(c)}]:o.log||[]},er))return}
+  if(await redraw(n,todo,used,er)<0)return;
   $('d-setup').close()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.score)openScore(D.score);else if(D.cond)openCond(D.cond);else if('close' in D)b.closest('dialog').close();
@@ -282,6 +291,15 @@ $('b-draw').onclick=async()=>{const n=copy(cfg),i=n.players.findIndex(p=>!p.name
   const lim=Math.floor(2**32/n.pool.length)*n.pool.length,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);
   const w=n.pool.splice(a[0]%n.pool.length,1)[0];n.players[i].name=w.name;n.players[i].team=w.team||'';n.last=n.players[i].id;n.log=[...(n.log||[]),{at:now(),by:'Random draw',what:`Seed ${i+1} drawn`,from:'',to:w.name}];await put('config/main',n,$('d-err'))};
 $('b-undraw').onclick=async()=>{const b=$('b-undraw');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to reset';return}if(hasRes())return;const n=copy(cfg);n.pool=[...(n.pool||[]),...n.players.filter(p=>p.name).map(p=>({name:p.name,team:p.team}))];n.players.forEach(p=>{p.name='';p.team=''});n.last=null;n.log=[...(n.log||[]),{at:now(),by:'Organizer',what:'draw reset',from:'',to:''}];await put('config/main',n,$('d-err'))};
+$('v-regions').addEventListener('change',vCount);$('v-nosmall').onchange=vCount;
+$('b-all').onclick=async()=>{const b=$('b-all'),msg=$('v-msg');if(!cfg||busy)return;msg.className='';msg.textContent='';const f=vFilter();
+  if(!grounds(cfg,f).length){msg.className='err';msg.textContent='No grounds match that filter. Tick another region or allow smaller grounds.';return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to replace all venues and conditions';return}
+  b.disabled=true;const n={...copy(cfg),...f};
+  if(JSON.stringify([f.regions,f.noSmall])!==JSON.stringify([cfg.regions||[],!!cfg.noSmall])){n.log=[...(n.log||[]),{at:now(),by:'Organizer',what:'grounds changed',from:'',to:(f.regions.join(', ')||'all regions')+(f.noSmall?', without smaller grounds':'')}];if(!await put('config/main',n,msg)){msg.className='err';b.disabled=false;return}}
+  const todo=S.all.filter(m=>!m.res).map(m=>m.id),used=S.all.filter(m=>m.res&&m.cond).map(m=>m.cond.venue),k=await redraw(n,todo,used,msg);
+  if(k<0){msg.className='err';msg.textContent+=` ${-1-k} of ${todo.length} matches were updated.`}else msg.textContent=`Done. ${k} ${k===1?'match has a':'matches have'} new venue${k===1?'':'s'} and conditions. The old ones are in the edit history.`;
+  render()};
 $('b-setup').onclick=openSetup;$('f-setup').addEventListener('input',count);$('b-one').onclick=()=>{if(!cfg)return;const o=$('o-region').value,c=conditions(cfg,[],{regions:o?[o]:[],noSmall:$('o-nosmall').checked});$('oneoff').textContent=c?condText(c):'No grounds match that filter.'};
 const vals=()=>{const d=document.querySelector('dialog[open]');return d&&cur?{cur,v:[...d.querySelectorAll('input,select,textarea')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])}:{}};
 function restore(){if(!back?.cur||!edit||!live.c||!live.m)return;const b=back;back=null;b.cur.d==='score'?openScore(b.cur.id):b.cur.d==='cond'?openCond(b.cur.id):openSetup();b.v.forEach(([i,x])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=x:e.value=x});if(b.cur.d==='score')kinds();if(b.cur.d==='setup')count()}
