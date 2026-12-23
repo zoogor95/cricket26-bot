@@ -1,6 +1,6 @@
 """Checks a Test tournament's results and prints its groups: python3 check-tests.py test-2.txt"""
 import itertools, re, sys
-groups = {'A': ['SS', 'BB', 'RR', 'CT'], 'B': ['SKR', 'BAB', 'PS', 'CC']}
+groups = {'L': ['SKR', 'BAB', 'CC', 'PS', 'CT', 'KK']} if 'test-3' in sys.argv[1] else {'A': ['SS', 'BB', 'RR', 'CT'], 'B': ['SKR', 'BAB', 'PS', 'CC']}
 T = {t: [0, 0, 0, 0] for g in groups.values() for t in g}; met = set()
 for line in open(sys.argv[1]):
     if not line[0].isdigit(): continue

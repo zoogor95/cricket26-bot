@@ -67,6 +67,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - The organizer will fill this in later
 - Still needed: everything (name, format, sides and who played them, champion, dates, results)
 
+## 8. Test Championship 3
+- Tests. 6 teams in one group: Surrey Knight Riders, Bay Area Battalions, Coventry Crusaders, Punjab Stars, Calgary Titans, Karachi Karazies. Round robin, then straight to the final (top two)
+- Still needed: whether teams met once, results, dates, whether draws happened and their points
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
