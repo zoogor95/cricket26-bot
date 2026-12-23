@@ -105,13 +105,19 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot
 
 ## 11. The League Cup, Season 2
-- From the organizer's scoring app: "The League Cup S2", The League, Vancouver. Dates shown: 2024-11-30 to 2025-01-10 (check against the first and last match)
+- The second 40-over tournament, after Super 40 Season 1 (confirmed 2026-12-24). There was no separate League Cup Season 1
+- From the organizer's scoring app: "The League Cup S2", The League, Vancouver. Dates shown: 2024-11-30 to 2025-01-10. The first match was on 2024-11-30 and the final on 2025-01-03: use those
 - The poster shows HH, CC, CT, KK, DC, DD and RR; the top of the list was cut off
-- 10 teams in one table: Coventry Crusaders, Seattle Strikers, Surrey Knight Riders, Houston Hitters, Calgary Titans, Rajasthan Raptors, Punjab Stars, Bay Area Battalions, Deccan Dynamite, DC Chargers. Karachi are on the poster but not in the table. The table is in league-cup-2-table.txt
-- 40 overs. The fixtures were drawn at random, limited to 6 matches a team (30), with 28 in the table: 25 won and 3 with no result (1 point each). The two missing would be DC Chargers v Bay Area and DC Chargers v Deccan. The bot has no league of this kind yet
-- Top four went through (marked Q)
-- Still needed: results, playoffs, champion, and whether League Cup Season 1 is Super 40 Season 1 or another tournament
+- 11 teams: Coventry Crusaders, Seattle Strikers, Surrey Knight Riders, Houston Hitters, Calgary Titans, Rajasthan Raptors, Punjab Stars, Bay Area Battalions, Deccan Dynamite, DC Chargers and Karachi. Karachi aren't in the final table (league-cup-2-table.txt): all 6 of their matches were abandoned, so they are taken to have dropped out (asked, not answered)
+- 40 overs. The fixtures were drawn at random, limited to 6 matches a team (33). The bot has no league of this kind yet
+- It adds up as 25 matches with a winner, Karachi's 6 abandoned with a point to each opponent (Seattle, Houston, Punjab, Bay Area, Deccan, DC Chargers: the N column), and 2 never finished or played with no points: DC Chargers v Deccan (stopped at 15/1) and DC Chargers v Bay Area
+- Top four went to semi-finals (1st v 4th, 2nd v 3rd) and a final. Results are in league-cup-2.txt and league-cup-2-playoffs.txt
+- Champion: Coventry Crusaders. Runner-up: Seattle Strikers
+- Complete: ready to add to the bot once it can run this league
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
+
+- Trophy designs: drafts in brand/trophies-preview.png and brand/cabinet-preview.png, drawn by brand/trophies.cjs (T20, T10, 40 Over, Test, IPL edition, World Cup edition; silver for runners-up; season on the plate). Not in the bot until the organizer approves them
+- Stumps tournament links open only its home page on the web. Its free API needs a key from support and covers a club's latest 20 matches, or one match by its ID; no tournament or table is offered
