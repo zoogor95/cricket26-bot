@@ -59,7 +59,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 ## 6. IPL, Season 4 (skipped for now)
 - T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
 - The organizer will fill this in later, once they remember who owned which franchise
+- Champion: "MD", taken as MD PS (owner of Punjab Stars). Which franchise is not known yet
 - Still needed: everything else (franchises and owners, dates, format, results)
+
+## 7. World Cup edition (skipped for now)
+- Played after IPL Season 4, with national sides instead of the usual teams. A special tournament, like the IPL one
+- The organizer will fill this in later
+- Still needed: everything (name, format, sides and who played them, champion, dates, results)
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
