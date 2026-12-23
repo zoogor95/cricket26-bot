@@ -22,10 +22,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 2. The League, Season 3
 - T20. 9 teams: Calgary Titans, Karachi Karazies, Bay Area Battalions, Punjab Stars, Indori Super Kings (new), Surrey Knight Riders, Coventry Crusaders, Seattle Strikers, Beast Bashers
-- One group, single round robin (36 matches), then step-by-step playoffs: Eliminator (3rd v 4th), semi-final (2nd v its winner), final (1st v its winner)
+- One group, single round robin (36 matches), then step-by-step playoffs: Eliminator (3rd v 4th), semi-final (2nd v its winner), final (Seattle v its winner)
 - Played from 2023-12-05 to 2023-12-28
 - Champion: Beast Bashers. Runner-up: Seattle Strikers. All 39 results are in season-3.txt (league) and season-3-playoffs.txt
-- Told that Seattle went straight to the final, but the results put Beast Bashers 1st on net run rate (both 7 wins). Reason to be confirmed
+- Told that Seattle went straight to the final, but the results put Beast Bashers 1st on net run rate (both 7 wins). The organizer confirms Seattle went straight to the final and does not remember why. Record it as it happened
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
