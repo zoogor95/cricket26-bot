@@ -8,7 +8,7 @@ import { cryptoRng } from "../rng.ts";
 import { cabinet, ranking } from "../services/cabinet.ts";
 import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, removeOption } from "../services/options.ts";
-import { isKnockout, matchLabel, sideName } from "../services/progress.ts";
+import { matchLabel, needsWinner, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, dispute, rejectSubmission, resultText, settleOrder, voidResult, withdrawTeam, type Event, type Input } from "../services/results.ts";
 import { MAX_IMAGE_BYTES, addTeams, archiveTournament, assign, cancelTournament, copyTournament, createTournament, keyOf, mergeTeams, needsRemake, removeTeam, renameTeam, setImage, tidy, updateSettings, type Image } from "../services/setup.ts";
@@ -68,7 +68,7 @@ async function scoreForm(c: Call, how: keyof typeof HOW): Promise<object> {
     field.text("Batted first", "s1", example, was(first)), field.text("Batted second", "s2", example, was(second)),
     ...(how === "shortened" ? [field.menu("Who won?", menu("winner", who))]
       : test ? [field.menu("Result", menu("outcome", [{ label: `${home} won`, value: "home" }, { label: `${away} won`, value: "away" }, { label: "Draw", value: "draw" }, { label: "Tie", value: "tie" }]))]
-      : isKnockout(m) || s.settings.leagueSuperOver ? [field.menu("Super Over winner", menu("super", who, { required: false, min_values: 0 }), "Only if the scores were level")] : []),
+      : needsWinner(m) || s.settings.leagueSuperOver ? [field.menu("Super Over winner", menu("super", who, { required: false, min_values: 0 }), "Only if the scores were level")] : []),
     field.upload("Screenshot", "file", "Optional")]);
 }
 

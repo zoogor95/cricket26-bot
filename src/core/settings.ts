@@ -8,8 +8,8 @@ export type Settings = {
   points: Points; opponentConfirms: boolean; unconfirmedHours: number; autoConfirm: boolean; broadcastResults: boolean;
   conditions: boolean; regions: string[]; noSmall: boolean; conditionsLocked: boolean;
   playoffs: Playoffs; /** 1, or 3 for a best of three. */ finalGames: number;
-  /** For two round robins: how many teams play the second, whether they meet twice in it, and which results from the first count in it. */
-  secondTeams: number; secondDouble: boolean; carry: "none" | "all" | "between";
+  /** For two round robins: how many teams play the second, whether they meet twice in it, and which results from the first count in it. secondQualifier: the last place goes to the winner of a match between the teams either side of the cut-off. */
+  secondTeams: number; secondDouble: boolean; secondQualifier: boolean; carry: "none" | "all" | "between";
   /** Level scores in the league go to a Super Over instead of counting as a tie. */
   leagueSuperOver: boolean;
 };
@@ -17,7 +17,7 @@ export type Settings = {
 export const defaultSettings = (f: Format): Settings => ({
   double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
   opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
-  playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, carry: "none", leagueSuperOver: false,
+  playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false,
 });
 
 const MINIMUM: Record<Structure, number> = { RR: 2, RR_PLAYOFFS: 4, TWO_RR: 5, GROUPS_KO: 6, KO: 2 };
@@ -64,7 +64,7 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
   need(between(s.unconfirmedHours, 1, 72), "Choose 1 to 72 hours for unconfirmed results.");
 }
 
-export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace", "playoffs", "finalGames", "secondTeams", "secondDouble", "carry"];
+export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace", "playoffs", "finalGames", "secondTeams", "secondDouble", "secondQualifier", "carry"];
 
 /** Which locks a change runs into: fixtures lock when generated, points and league Super Overs at the first result. */
 export function changedLocks(a: Settings, b: Settings): Set<"fixtures" | "points"> {

@@ -1,6 +1,6 @@
 import { knockoutWinner } from "../core/score.ts";
 import { rankAcrossGroups, table } from "../core/standings.ts";
-import { counts, finished, isKnockout, levelAt, loserOf, standing, tables, winnerOf } from "./progress.ts";
+import { counts, finished, levelAt, loserOf, needsWinner, standing, tables, winnerOf } from "./progress.ts";
 import type { Format } from "../core/model.ts";
 import type { State } from "./store.ts";
 
@@ -53,7 +53,7 @@ export function finalPlaces(s: State): Map<number, number> {
 export function rateTournament(s: State): Map<number, number> {
   const places = finalPlaces(s), n = places.size, seeds = [...places.keys()], share = (place: number) => (n > 1 ? (n - place) / (n - 1) : 1);
   const played = s.matches.filter(m => m.result && counts(s, m)).map(m => {
-    const through = isKnockout(m) ? knockoutWinner(m.result!) : null;
+    const through = needsWinner(m) ? knockoutWinner(m.result!) : null;
     return { home: m.home, away: m.away!, result: through ? { ...m.result!, outcome: through } : m.result! };
   });
   const rows = table(seeds, played, s.format, s.settings.points), rate = (r: (typeof rows)[number]) => r.rate[0] / r.rate[1];

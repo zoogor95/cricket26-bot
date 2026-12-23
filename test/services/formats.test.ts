@@ -326,3 +326,53 @@ test("an owner known only by name keeps the team in later tournaments and after 
   await mergeTeams(db, x.teams[0]!.id, spare!.id, x.org);
   expect((await rows("SELECT owner_id, owner_name FROM teams WHERE id = ?", spare!.id))[0]).toEqual({ owner_id: null, owner_name: "Lord Beast" });
 });
+
+describe("a qualifier for the last place in the second stage", () => {
+  const setup: Setup = { teams: 8, structure: "TWO_RR", settings: { secondTeams: 6, secondQualifier: true } };
+  const second = (s: State) => s.matches.filter(m => m.stage === "second"), through = async (x: X) => [...new Set(second(await at(x)).flatMap(m => [m.home, m.away!]))].sort();
+  const playIn = async (x: X) => (await at(x)).matches.find(m => m.stage === "playin");
+  test("6th plays 7th, and the winner joins the top five", async () => {
+    const x = await ready(setup);
+    await playStage(x, "league");
+    const s = await at(x), m = (await playIn(x))!;
+    expect([[m.home, m.away!].sort(), matchLabel(s, m), second(s).length]).toEqual([[6, 7], "Second stage qualifier", 0]);
+    const events = await beat(x, 7, 6);
+    expect(await through(x)).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(events).toContainEqual({ type: "second", redrawn: false });
+    for (const stage of ["second", "knockout"] as const) await playStage(x, stage);
+    const p = finalPlaces(await at(x));
+    expect([5, 7, 6, 8].map(n => p.get(n))).toEqual([5, 6, 7, 8]);
+  });
+  test("it needs a winner, counts in no table, and is announced", async () => {
+    const x = await ready(setup);
+    let events: Event[] = [];
+    for (const m of openMatches(await at(x))) events = (await submit(db, m.id, win(m.home < m.away! ? "home" : "away", 50 - Math.min(m.home, m.away!)), x.org, x.rng)).events;
+    expect(events).toContainEqual({ type: "round", stage: "playin", round: 1, redrawn: false });
+    const m = (await playIn(x))!, level = { battedFirst: "home" as const, home: [{ runs: 99, wickets: 10, balls: 116 }], away: [{ runs: 99, wickets: 10, balls: 120 }] };
+    await expect(submit(db, m.id, { kind: "played", score: level }, x.org, x.rng)).rejects.toThrow(/Super Over/);
+    expect((await submit(db, m.id, { kind: "none" }, x.org, x.rng)).events).toContainEqual({ type: "needsOrganizer", reason: "knockout", matchId: m.id });
+    expect(second(await at(x))).toHaveLength(0);
+    await decide(db, m.id, m.home === 6 ? "home" : "away", x.org, x.rng);
+    expect(await through(x)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(tables(await at(x)).map(t => t.rows.find(r => r.team === 6)!.played)).toEqual([7, 0]);
+  });
+  test("it can be corrected until the second stage starts", async () => {
+    const x = await ready(setup);
+    await playStage(x, "league"); await beat(x, 6, 7);
+    const m = (await playIn(x))!, flip = (w: number) => submit(db, m.id, win(m.home === w ? "home" : "away"), x.org, x.rng);
+    await flip(7);
+    expect(await through(x)).toContain(7);
+    await playStage(x, "second");
+    await expect(flip(6)).rejects.toThrow(/second stage/);
+  });
+  test("a team that leaves before or during it gives its opponent the place", async () => {
+    const x = await ready(setup);
+    await playStage(x, "league");
+    await withdrawTeam(db, x.tid, await team(x, 2), x.org, x.rng);
+    await withdrawTeam(db, x.tid, await team(x, 6), x.org, x.rng);
+    const s = await at(x);
+    expect(await through(x)).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(second(s).filter(m => m.result?.walkover)).toHaveLength(5);
+    await expect(withdrawTeam(db, x.tid, await team(x, 8), x.org, x.rng)).rejects.toThrow(/already out/);
+  });
+});

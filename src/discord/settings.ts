@@ -10,6 +10,7 @@ type Setting = { key: keyof Settings; label: string; when?: (s: State) => boolea
 const onOff = (on = "On", off = "Off") => () => [{ label: on, value: "true" }, { label: off, value: "false" }];
 const numbers = (list: number[], unit = "") => () => list.map(n => ({ label: `${n}${unit && ` ${unit}${n === 1 ? "" : "s"}`}`, value: String(n) }));
 const groups = (s: State) => s.structure === "GROUPS_KO", league = (s: State) => s.structure !== "KO", two = (s: State) => s.structure === "TWO_RR", playoffs = (s: State) => s.structure === "RR_PLAYOFFS" || two(s);
+const place = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
 const named = (o: Record<string, string>) => () => Object.entries(o).map(([value, label]) => ({ label, value }));
 
 const SETTINGS: Setting[] = [
@@ -17,6 +18,7 @@ const SETTINGS: Setting[] = [
   { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 8]) },
   { key: "playoffs", label: "Playoff style", when: playoffs, choices: named(PLAYOFF_STYLES) },
   { key: "secondTeams", label: "Second stage teams", when: two, choices: numbers([4, 5, 6, 7, 8]) },
+  { key: "secondQualifier", label: "Last place in the second stage", when: two, choices: s => [{ label: "By the table", value: "false" }, { label: `A match between ${place(s.settings.secondTeams)} and ${place(s.settings.secondTeams + 1)}`, value: "true" }] },
   { key: "secondDouble", label: "In the second stage, teams meet", when: two, choices: onOff("Twice", "Once") },
   { key: "carry", label: "First-stage results in the second table", when: two, choices: named({ none: "Start again from zero", all: "All count", between: "Only those between teams that got through" }) },
   { key: "groupCount", label: "Number of groups", when: groups, choices: () => [{ label: "Choose for me", value: "null" }, ...numbers([2, 3, 4, 5])()] },

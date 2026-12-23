@@ -4,7 +4,7 @@ import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, 
 import { trophyStatements } from "./cabinet.ts";
 import { ratingStatements } from "./ranking.ts";
 import { venuesUsed } from "./draw.ts";
-import { advance, counts, eventsBetween, finished, isKnockout, levelAt, matchLabel, sideName, stillIn, tables, type Event } from "./progress.ts";
+import { advance, counts, eventsBetween, finished, inSecondStage, isKnockout, levelAt, matchLabel, needsWinner, sideName, stillIn, tables, type Event } from "./progress.ts";
 import { change, conditionsText, entryOf, SECOND_STAGE, history, insertMatches, mustOrganize, seedName, type Actor, type Match, type State, type Submission } from "./store.ts";
 
 export { standing, tables, type Event } from "./progress.ts";
@@ -25,7 +25,7 @@ export function judge(s: State, m: Match, input: Input): Result {
       if (s.format === "TEST") throw new RuleError("A Test can't be recorded as shortened. Record it as a draw.");
       return shortenedResult(input.score, input.winner);
     case "played":
-      if (s.format !== "TEST") return limitedResult(input.score, s.format, isKnockout(m) || s.settings.leagueSuperOver, input.superOver);
+      if (s.format !== "TEST") return limitedResult(input.score, s.format, needsWinner(m) || s.settings.leagueSuperOver, input.superOver);
       if (!input.claimed) throw new RuleError("Say whether the Test was won, drawn or tied.");
       return testResult(input.score, input.claimed);
   }
@@ -177,7 +177,7 @@ export async function decide(db: D1Database, matchId: number, side: Side, actor:
   mustOrganize(actor);
   return change(db, await owner(db, "matches", matchId, actor), actor, s => {
     const m = matchIn(s, matchId);
-    if (!isKnockout(m) || !m.result) throw new RuleError("Only a knockout match with a result can be decided this way.");
+    if (!needsWinner(m) || !m.result) throw new RuleError("Only a knockout match with a result can be decided this way.");
     const { through: _, ...plain } = m.result, before = resultText(s, m, m.result);
     if (knockoutWinner(plain)) throw new RuleError("That match already has a winner.");
     const { statements, events } = apply(db, s, actor, rng, () => { m.result = { ...plain, through: side }; });
@@ -215,9 +215,9 @@ export async function withdrawTeam(db: D1Database, id: number, team: number, act
     if (s.status === "finished") throw new RuleError("That tournament has already finished.");
     if (s.seeds.filter(x => !x.withdrawn).length <= 2) throw new RuleError("That would leave one team. Cancel the tournament instead.");
     const mine = s.matches.filter(m => m.home === seed.seed || m.away === seed.seed), knockouts = s.matches.some(isKnockout);
-    const second = s.matches.some(m => m.stage === "second");
+    const second = s.matches.some(m => m.stage === "second" || m.stage === "playin");
     if (knockouts && !stillIn(s, seed.seed)) throw new RuleError(`${name} is already out of the knockouts.`);
-    if (!knockouts && second && !mine.some(m => m.stage === "second")) throw new RuleError(`${name} is already out, because it didn't reach the second stage.`);
+    if (!knockouts && second && !inSecondStage(s, seed.seed)) throw new RuleError(`${name} is already out, because it didn't reach the second stage.`);
     const games = mine.filter(m => !isKnockout(m)), played = games.filter(m => m.result).length;
     const how = knockouts ? "knockout" : second ? "second" : played * 2 < games.length ? "void" : "walkovers";
     const { statements, events } = apply(db, s, actor, rng, () => {

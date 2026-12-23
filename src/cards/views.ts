@@ -4,7 +4,7 @@ import { formatInnings } from "../core/score.ts";
 import type { Cabinet } from "../services/cabinet.ts";
 import { PLAYOFF_NAMES } from "../core/bracket.ts";
 import { SITTING_OUT, type Ranked } from "../services/ranking.ts";
-import { counts, finalRound, finalSeries, isKnockout, matchLabel, playoffStyle, roundName, sectionName, standing, tables, wonBy } from "../services/progress.ts";
+import { counts, finalRound, finalSeries, matchLabel, needsWinner, playoffStyle, roundName, sectionName, standing, tables, wonBy } from "../services/progress.ts";
 import { headline } from "../services/results.ts";
 import { conditionsText, entryOf, seedName, started, type Match, type State } from "../services/store.ts";
 
@@ -67,7 +67,7 @@ export function fixturesView(s: State, pick: (m: Match) => boolean = () => true,
   }
   for (const [name, section] of sections) {
     const m = s.matches.find(x => sectionName(s, x) === name);
-    if (!m || isKnockout(m) || s.past) continue;
+    if (!m || needsWinner(m) || s.past) continue;
     const inStage = s.matches.filter(x => x.stage === m.stage && x.group === m.group), here = new Set(inStage.flatMap(x => [x.home, x.away])), playing = new Set(inStage.filter(x => x.round === m.round).flatMap(x => [x.home, x.away]));
     section.resting = s.seeds.filter(x => (m.stage === "second" ? here.has(x.seed) : x.group === m.group) && x.withdrawn !== "void" && !playing.has(x.seed)).map(x => team(s, x.seed).name);
   }

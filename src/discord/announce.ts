@@ -50,6 +50,10 @@ export async function announce(env: Env, guild: Guild, tid: number, events: Even
         { content: `${e.redrawn ? "The knockouts have changed after a correction. " : ""}${users.map(u => `<@${u}>`).join(" ")} you're up next.`, users });
       if (now.length > 1) await post(bracketView(s));
     }
+    if (e.type === "round" && e.stage === "playin") {
+      const users = s.matches.filter(m => m.stage === "playin" && !m.result).flatMap(m => players(s, m));
+      await post(fixturesView(s, m => m.stage === "playin", "Next match"), "night", { content: `${users.map(u => `<@${u}>`).join(" ")} you meet for the last place in the second stage.`, users });
+    }
     if (e.type === "second") {
       const users = [...new Set(s.matches.filter(m => m.stage === "second" && !m.result).flatMap(m => players(s, m)))];
       await post(fixturesView(s, m => m.stage === "second", "Second stage"), "night", { content: `${e.redrawn ? "The second stage has changed after a correction. " : ""}${users.map(u => `<@${u}>`).join(" ")} you're through to the second stage.`, users });

@@ -5,8 +5,8 @@ import { defaultSettings, type Settings } from "../core/settings.ts";
 
 /** Whoever is acting. guild is the Discord server they are acting in, already checked by the caller. */
 export type Actor = { id: string; name: string; organizer: boolean; guild: string };
-/** second is the second round robin of a TWO_RR tournament. */
-export type Stage = "league" | "second" | "group" | "knockout" | "third";
+/** second is the second round robin of a TWO_RR tournament, and playin the match for the last place in it. */
+export type Stage = "league" | "playin" | "second" | "group" | "knockout" | "third";
 export type Entry = { team: number; name: string; image: number | null; playerId: string | null; playerName: string | null };
 /**
  * How a team's withdrawal counts. void: its league results count for nobody. walkovers: its results stand and

@@ -9,7 +9,7 @@ test("defaults", () => {
   expect(base).toEqual({ double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
     points: { win: 2, tie: 1, draw: 0, noResult: 1, loss: 0 }, opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false,
     broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
-    playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, carry: "none", leagueSuperOver: false });
+    playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false });
   expect(defaultSettings("TEST").points.win).toBe(12);
 });
 
@@ -55,7 +55,7 @@ describe("limits", () => {
 test("which changes are locked by fixtures and by results", () => {
   expect(changedLocks(base, { ...base })).toEqual(new Set());
   for (const c of [{ double: true }, { playoffTeams: 2 }, { groupCount: 2 }, { qualifiers: 1 }, { randomDraw: false }, { thirdPlace: true },
-    { playoffs: "ipl" as const }, { finalGames: 3 }, { secondTeams: 5 }, { secondDouble: true }, { carry: "all" as const }])
+    { playoffs: "ipl" as const }, { finalGames: 3 }, { secondTeams: 5 }, { secondDouble: true }, { secondQualifier: true }, { carry: "all" as const }])
     expect(changedLocks(base, { ...base, ...c })).toEqual(new Set(["fixtures"]));
   expect(changedLocks(base, { ...base, points: { ...base.points, win: 3 } })).toEqual(new Set(["points"]));
   expect(changedLocks(base, { ...base, leagueSuperOver: true })).toEqual(new Set(["points"]));
