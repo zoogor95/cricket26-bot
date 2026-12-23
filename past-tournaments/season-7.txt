@@ -1,0 +1,104 @@
+# T20 Season 7, league (double round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# "# Surrey:" lines are Surrey's matches. The app has them outside Group A and Surrey aren't in the table, so they don't count towards it. They are kept here in full.
+# 2025-01-11, Durban
+1 | RR 112/10 (16.3) | DD 74/10 (15.4)
+# 2025-01-12, Providence Stadium
+# Surrey: s1 | SKR 140/9 (20) | RR 134/9 (20)
+# 2025-01-12
+# Surrey: s2 | SKR 112/10 (17.4) | DD 115/7 (16.5)
+# 2025-01-12, Darren Sammy
+2 | CC 101/10 (17.2) | DD 105/7 (11.3)
+# 2025-01-13, Queen's Park
+# Surrey: s3 | SKR 172/10 (19.5) | PS 63/10 (14.3)
+# 2025-01-14, Darren Sammy
+# Surrey: s4 | BAB 94/10 (18) | SKR 96/2 (6)
+# 2025-01-14
+3 | PS 130/5 (20) | DD 72/10 (13.2)
+# 2025-01-14, South Africa (as shown in the app)
+# Surrey: s5 | CT 155/9 (20) | SKR 142/10 (18.3)
+# 2025-01-14, Kensington Oval
+4 | PS 199/10 (19.5) | CT 85/10 (11.1)
+# 2025-01-14, Cape Town
+5 | CC 140/10 (17.1) | DD 142/9 (15.2)
+# 2025-01-15, Providence Stadium
+6 | CC 170/7 (20) | CT 173/6 (17.5)
+# 2025-01-16, Kensington Oval
+7 | CC 155/8 (20) | RR 158/5 (14.2)
+# 2025-01-16, Brian Lara
+8 | CT 162/10 (19.4) | DD 114/10 (15.3)
+# 2025-01-19, Cape Town
+9 | BAB 145/7 (20) | HH 149/9 (20)
+# 2025-01-19, Queen's Park
+10 | PS 188/6 (20) | BAB 144/10 (17)
+# 2025-01-19, Brian Lara
+# Surrey: s6 | SKR 125/10 (18.2) | HH 126/9 (19.4)
+# 2025-01-19, Providence Stadium
+11 | BAB 157/8 (20) | RR 161/4 (11.5)
+# 2025-01-20, Providence Stadium
+# Surrey: s7 | RR 72/10 (12.1) | SKR 75/4 (10.1)
+# 2025-01-20, Durban
+12 | PS 133/7 (20) | DD 136/9 (19.4)
+# 2025-01-20, Brian Lara
+# Surrey: s8 | CC 126/8 (20) | SKR 132/7 (15.3)
+# 2025-01-20, Durban
+13 | CC 132/7 (20) | HH 54/10 (10.5)
+# 2025-01-20, Darren Sammy
+# Surrey: s9 | SKR 185/6 (20) | HH 41/10 (5.4)
+# 2025-01-20, Queen's Park
+14 | HH 100/10 (19.4) | CT 103/9 (19.3)
+# 2025-01-21, Providence Stadium
+15 | CC 191/5 (20) | PS 143/10 (15.4)
+# 2025-01-21, Providence Stadium
+16 | PS 115/10 (20) | HH 116/9 (19.4)
+# 2025-01-21, Durban
+# Surrey: s10 | SKR 142/10 (17.3) | CT 118/10 (17.3)
+# 2025-01-22, Darren Sammy
+17 | CT 73/10 (10.5) | RR 74/8 (15.1)
+# 2025-01-22, Durban
+18 | HH 122/9 (20) | CT 125/7 (17.4)
+# 2025-01-22, Queen's Park
+19 | RR 105/10 (18.1) | DD 63/10 (10.5)
+# 2025-01-24, Cape Town
+20 | CT 137/8 (20) | DD 141/4 (17.4)
+# 2025-01-24, Darren Sammy
+21 | CT 144/8 (20) | PS 58/10 (12.3)
+# 2025-01-24, Kensington Oval
+22 | RR 192/9 (20) | HH 128/10 (15.4)
+# 2025-01-24
+23 | DD 184/7 (20) | HH 51/10 (7.3)
+# 2025-01-24, Queen's Park
+24 | CT 123/10 (16.5) | CC 79/10 (15)
+# 2025-01-25, Providence Stadium
+# Surrey: s11 | SKR 46/10 (9) | DD 47/0 (2.5)
+# 2025-01-26, Brian Lara
+25 | PS 134/10 (15.1) | RR 129/10 (14.4)
+# 2025-01-28, Kensington Oval
+26 | HH 90/10 (11.2) | DD 92/2 (10.3)
+# 2025-01-28, Brian Lara (shown as "Lara Dutta" in the app)
+27 | CT 162/7 (20) | RR 156/6 (20)
+# 2025-01-29, Kensington Oval
+28 | DD 213/9 (20) | BAB 36/10 (7.2)
+# 2025-01-29, Cape Town
+29 | CC 180/6 (20) | HH 94/10 (11.3)
+# 2025-01-29, Cape Town
+30 | RR 156/9 (20) | PS 157/8 (18.1)
+# 2025-01-31, Darren Sammy
+31 | CC 164/6 (20) | RR 165/9 (18.3)
+# 2025-02-01, Providence Stadium
+32 | RR 196/6 (20) | HH 143/10 (17.1)
+# 2025-02-01, Kensington Oval
+33 | RR 184/8 (20) | BAB 185/9 (20)
+# 2025-02-02, Providence Stadium
+34 | PS 185/8 (20) | BAB 12/10 (4.2)
+# 2025-02-03: Coventry v Surrey, no scores, "Coventry Crusaders won the match" (a walkover). Outside the table, like Surrey's other matches
+# 2025-02-06, Brian Lara
+35 | BAB 144/10 (19.2) | HH 145/9 (19.5)
+# 2025-02-07. The app shows Deccan 9 down after 17.2 overs, but winning by runs
+36 | DD 160/9 (17.2) | BAB 125/10 (19) | AS TOLD
+# 2025-02-07, Queen's Park
+37 | PS 173/4 (20) | HH 69/10 (12.3)
+# 2025-02-11, Kensington Oval
+38 | PS 188/9 (20) | CC 189/3 (15.4)
+# 2025-02-14, Queen's Park
+39 | CT 112/7 (20) | BAB 115/9 (19.2)

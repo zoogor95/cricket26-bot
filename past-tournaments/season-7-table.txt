@@ -1,0 +1,9 @@
+# T20 Season 7: the organizer's final league table, from their scoring app. Used to check the results.
+# team | played | won | lost | points | NRR | Q through, E out
+DD | 12 | 8 | 4 | 16 | 1.55 | Q
+RR | 12 | 8 | 4 | 16 | 1.44 | Q
+PS | 12 | 7 | 5 | 14 | 1.43 | Q
+CT | 11 | 7 | 4 | 14 | 0.25 | Q
+CC | 10 | 4 | 6 | 8 | 0.09 | E
+HH | 12 | 3 | 9 | 6 | -2.56 | E
+BAB | 9 | 2 | 7 | 4 | -2.93 | E

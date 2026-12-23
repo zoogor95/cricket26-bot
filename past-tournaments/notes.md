@@ -115,6 +115,24 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Coventry Crusaders. Runner-up: Seattle Strikers
 - Complete: ready to add to the bot once it can run this league
 
+## 12. T20 Season 7
+- From the organizer's scoring app: The League, Vancouver, tour ID qvdo6534. Dates shown: 2025-01-11 to 2025-02-28, which match the first match and the final
+- Champion: Calgary Titans (their first title). Runner-up: Rajasthan Raptors
+- Player of the tournament: David Willey
+- 7 teams: Deccan Dynamite, Rajasthan Raptors, Punjab Stars, Calgary Titans, Coventry Crusaders, Houston Hitters, Bay Area Battalions. Final table in season-7-table.txt; top four went through
+- The table fits a double round robin (42 matches) with 39 played. The 3 missing would be Bay Area v Coventry twice and Bay Area v Calgary once, with no points given. To be confirmed
+- Surrey Knight Riders started too: 11 matches with scores (won 7, lost 4), then a walkover to Coventry on 2025-02-03, but the app lists them outside Group A and Surrey aren't in the table. Taken as withdrawn, with their results not counting. To be confirmed
+- All 39 results are in season-7.txt. Wins, losses, points and net run rates match the table for all 7 teams
+- Match 36 (Deccan v Bay Area): Deccan stopped at 160/9 after 17.2 overs with no reason shown, and won by 35 runs. The table counts the 17.2 overs actually batted, not 20
+- Playoffs (season-7-playoffs.txt): Qualifier RR beat DD; Eliminator PS beat CT; second Qualifier DD beat PS; then on 2025-02-21 another "Qualifier" in which CT beat PS; final CT beat RR
+- Deccan won the second Qualifier, then dropped out because of a busy schedule (organizer, 2026-12-24). Calgary, beaten in the Eliminator, came back to play Punjab for the place in the final
+- Surrey are taken to have dropped out, and their results don't count in the table. Their scores are left out of the statistics (my choice, told to the organizer)
+- Double round robin taken from the table and results. Bay Area's 3 unplayed matches are taken as a dropout, with no points
+- Complete
+
+## Rule for gaps
+- Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
