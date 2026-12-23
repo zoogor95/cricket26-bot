@@ -48,9 +48,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 5. Super 40, Season 1
 - 40 overs. 7 teams in one group: Seattle Strikers, Bay Area Battalions, Rajasthan Raptors, Surrey Knight Riders, Coventry Crusaders, Punjab Stars, Calgary Titans. Single round robin (21 matches), then semi-finals and final
+- Played from 2024-03-04 to 2024-03-17
 - Results are in super-40-1.txt (group) and super-40-1-playoffs.txt
 - Champion: Bay Area Battalions. Runner-up: Surrey Knight Riders. Semi-finals: Surrey beat Seattle, Bay Area beat Rajasthan
-- Still needed: Calgary's score in match 13 (v Coventry, tied by a "run rate method") and what that means, dates
+- Still needed: Calgary's score in match 13 (v Coventry, tied by a "run rate method") and what that means. Asked; not answered yet
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
