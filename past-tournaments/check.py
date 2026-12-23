@@ -25,6 +25,6 @@ for line in open(sys.argv[1]):
 nrr = lambda d: d['rf'] * 6 / d['bf'] - d['ra'] * 6 / d['ba']
 for t, d in sorted(T.items(), key=lambda x: (-x[1]['w'], -nrr(x[1]))): print(f"{t:4} P{d['p']} W{d['w']} L{d['p']-d['w']} NRR {nrr(d):+.3f}")
 print('met twice:', ', '.join('-'.join(k) for k, v in met.items() if v == 2)); print('met more than twice:', [k for k, v in met.items() if v > 2] or 'none', '| matches', sum(met.values()))
-import itertools
-teams = sorted(T); left = [f'{a}-{b}' for a, b in itertools.combinations(teams, 2) for _ in range(2 - met[(a, b)])]
+import itertools, os
+teams = sorted(T); left = [f'{a}-{b}' for a, b in itertools.combinations(teams, 2) for _ in range((1 if 'season-3' in sys.argv[1] else 2) - met[(a, b)])]
 print('still to come:', ', '.join(left))
