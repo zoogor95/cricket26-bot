@@ -1,0 +1,13 @@
+# The League, Season 6: final league table from the organizer's screenshot (sent 2026-12-24). Use it to check the results.
+# team | played | won | lost | points | net run rate | went through
+SKR | 10 | 8 | 2 | 16 | +2.77 | yes
+SS | 10 | 7 | 3 | 14 | +1.39 | yes
+DD | 10 | 7 | 3 | 14 | +0.38 | yes
+RR | 10 | 6 | 4 | 12 | +1.54 | yes
+PS | 10 | 6 | 4 | 12 | +0.83 | yes
+CT | 10 | 4 | 6 | 8 | -0.20 | no
+HH | 10 | 4 | 6 | 8 | -0.52 | no
+CC | 9 | 4 | 5 | 8 | -0.85 | no
+BAB | 8 | 3 | 5 | 6 | -1.64 | no
+DC | 9 | 2 | 7 | 4 | -1.63 | no
+KK | 10 | 2 | 8 | 4 | -2.68 | no

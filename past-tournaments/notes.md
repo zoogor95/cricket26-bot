@@ -80,7 +80,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 9. The League, Season 6
 - T20, played after Test Championship 3
-- Still needed: teams, how it was played, results, dates, owners of new teams
+- 11 teams in one table: Surrey Knight Riders, Seattle Strikers, Deccan Dynamite (DD, new), Rajasthan Raptors, Punjab Stars, Calgary Titans, Houston Hitters, Coventry Crusaders, Bay Area Battalions, DC Chargers, Karachi (shown as "Karachi Krazy Kualas")
+- The final table is in season-6-table.txt. It fits a single round robin of 55 with 53 played. The two not played must be Bay Area v Coventry and Bay Area v DC Chargers
+- Top five went through (marked Q)
+- Still needed: owners of Deccan Dynamite and DC Chargers, how the playoffs worked with five teams, results, dates
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
