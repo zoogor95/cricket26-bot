@@ -1,0 +1,9 @@
+# T10 Super Clash, Season 3, playoffs (IPL style). From the organizer's screenshots. The first side batted first.
+# Eliminator, 3rd v 4th. 2025-08-30, Brian Lara
+29 | CC 116/8 (10) | CT 76/10 (8.2)
+# Qualifier 1, 1st v 2nd. 2025-09-08, Darren Sammy
+30 | SKR 106/10 (10) | MM 110/7 (10)
+# Qualifier 2. 2025-09-10, Queen's Park
+31 | SKR 92/8 (10) | CC 77/8 (10)
+# Final. 2025-09-12, Sabina Park (the app labels it T20). The app words the result as "won by 13" (cut off), but these scores make it 12 runs
+32 | MM 126/6 (10) | SKR 114/9 (10)

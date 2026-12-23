@@ -142,14 +142,16 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete
 
 ## 14. T10 Super Clash, Season 3
-- From the organizer's scoring app: "T10 Super Clash S3", The League, Vancouver, tour ID qceo8073. No dates shown (take them from the first match and the final)
+- From the organizer's scoring app: "T10 Super Clash S3", The League, Vancouver, tour ID qceo8073. No dates shown there. The first match was on 2025-07-23 and the final on 2025-09-12
 - The third T10 season, after T10 Smash Season 1 and T10 Season 2
 - Champion: Mumbai Mahayoddhas. Runner-up: Surrey Knight Riders
 - Player of the tournament: none set
 - 6 teams, final table in t10-3-table.txt; top four went through
 - The table fits a double round robin (30 matches) with 28 played. The 2 missing must be Mumbai v Surrey (once) and Mumbai v Bay Area (once), with no points given
 - Karachi started too: lost to Surrey by 45 runs, and a match with Mumbai stopped at 31/1. The app has both outside Group A and Karachi aren't in the table: they probably dropped out, and their matches don't count
-- Still needed: results, playoffs
+- All 28 results are in t10-3.txt. Order, wins, losses, points and net run rates match the table for all 6 teams
+- Playoffs were IPL style (t10-3-playoffs.txt). The app says Mumbai won the final by 13; the scores make it 12, and the scores are kept
+- Complete
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
