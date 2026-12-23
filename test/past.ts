@@ -18,6 +18,8 @@ import season8Playoffs from "./fixtures/past/season-8-playoffs.txt?raw";
 import season8League from "./fixtures/past/season-8.txt?raw";
 import t10Season3Playoffs from "./fixtures/past/t10-3-playoffs.txt?raw";
 import t10Season3League from "./fixtures/past/t10-3.txt?raw";
+import fortyOver3Playoffs from "./fixtures/past/40-over-3-playoffs.txt?raw";
+import fortyOver3League from "./fixtures/past/40-over-3.txt?raw";
 import test3Results from "./fixtures/past/test-3.txt?raw";
 import super40Playoffs from "./fixtures/past/super-40-1-playoffs.txt?raw";
 import super40League from "./fixtures/past/super-40-1.txt?raw";
@@ -26,7 +28,7 @@ import test2Results from "./fixtures/past/test-2.txt?raw";
 export const TEAMS: Record<string, string> = {
   SS: "Seattle Strikers | Provoked AJ", BAB: "Bay Area Battalions | AK", PS: "Punjab Stars | MD PS", SKR: "Surrey Knight Riders | Brar", CC: "Coventry Crusaders | Bewda Sammy",
   BB: "Beast Bashers | Lord Beast", RR: "Rajasthan Raptors | Loki", KK: "Karachi Karazies | Zoogoker", CT: "Calgary Titans | the OG Maniac", ISK: "Indori Super Kings | Loki 007",
-  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite | Karthik", DC: "DC Chargers | Prish", MM: "Mumbai Mahayoddhas | Madblazer2",
+  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite | Karthik", DC: "DC Chargers | Prish", MM: "Mumbai Mahayoddhas | Madblazer2", PP: "Punjabi Patanders | Harshaib",
 };
 export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | ${TEAMS[x]}`).join("\n")}\n`;
 
@@ -265,3 +267,22 @@ ${t10Season3League.replace(/^# Karachi: k1 \|/m, "33 |")}34 | MM | KK | NOT FINI
 36 | MM | BAB | NOT PLAYED
 Playoffs
 ${t10Season3Playoffs}`;
+
+export const fortyOver3 = `Tournament: 40 Over, Season 3
+Format: 40 Over
+Season: 3
+Trophy: 40 Over
+Structure: Round robin, then playoffs
+Matches per team: 4
+Started: 2025-08-30
+Finished: 2025-11-05
+Note: Calgary Titans played one match. Their match with Surrey Knight Riders stopped at Calgary 17/4 (3.4). They probably dropped out. Nobody got points for their other three matches.
+Note: Punjab Stars (7th) played the semi-final in place of Punjabi Patanders (3rd), who probably dropped out.
+
+${teamsOf("RR", "MM", "PP", "CC", "CT", "HH", "PS", "SKR")}
+League
+${fortyOver3League}17 | CT | SKR | NOT FINISHED
+18 | CT | RR | NOT PLAYED
+19 | CT | PS | NOT PLAYED
+Playoffs
+${fortyOver3Playoffs}`;
