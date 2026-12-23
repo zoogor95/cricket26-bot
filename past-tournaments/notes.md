@@ -18,6 +18,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2023-09-11 (first match) to 2023-10-02 (final)
 - Complete: ready to add to the bot
 
+## 2. The League, Season 3
+- T20. 9 teams: Calgary Titans, Karachi Karazies, Bay Area Battalions, Punjab Stars, Indori Super Kings (new), Surrey Knight Riders, Coventry Crusaders, Seattle Strikers, Beast Bashers (heard as "Peace Bashers", to confirm)
+- One group, single round robin (36 matches)
+- Still needed: results, how it ended (playoffs?), dates, owners of Calgary Titans and Indori Super Kings
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
