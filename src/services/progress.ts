@@ -57,7 +57,7 @@ export function levelAt(rows: Row[], index: number): number[] | null {
 }
 
 /** Seeds for the first knockout round, best first; or the level teams holding it up; or null while games remain. */
-function qualifiers(s: State): { seeds: number[]; groupOf?: Map<number, number> } | { level: number[] } | null {
+export function qualifiers(s: State): { seeds: number[]; groupOf?: Map<number, number> } | { level: number[] } | null {
   if (s.past?.entrants) return { seeds: s.past.entrants };
   const all = tables(s).filter(t => s.structure !== "TWO_RR" || t.stage === "second");
   if (!all.length || !all.every(t => t.complete)) return null;
@@ -71,7 +71,7 @@ function qualifiers(s: State): { seeds: number[]; groupOf?: Map<number, number> 
 }
 
 /** The teams that play the second stage, with the two still to meet for its last place if there is a qualifier, or the level teams across the cut-off that hold it up, or null while games remain. */
-function secondStage(s: State): { seeds: number[]; playin?: [number, number] } | { level: number[] } | null {
+export function secondStage(s: State): { seeds: number[]; playin?: [number, number] } | { level: number[] } | null {
   const t = tables(s)[0]!, cut = s.settings.secondTeams;
   if (!t.complete) return null;
   const rows = eligible(s, t), seeds = rows.map(r => r.team), playin = s.settings.secondQualifier && rows.length > cut;

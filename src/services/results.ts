@@ -1,6 +1,6 @@
 import { generate, type Conditions } from "../core/conditions.ts";
 import { RuleError, other, type Outcome, type Result, type Rng, type Score, type Side } from "../core/model.ts";
-import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, testResult } from "../core/score.ts";
+import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, testResult, toldResult } from "../core/score.ts";
 import { trophyStatements } from "./cabinet.ts";
 import { ratingStatements } from "./ranking.ts";
 import { venuesUsed } from "./draw.ts";
@@ -12,7 +12,8 @@ export { standing, tables, type Event } from "./progress.ts";
 /** What someone enters for a match. The result is always worked out from this, never taken on trust. */
 export type Input =
   | { kind: "played"; score: Score; claimed?: Exclude<Outcome, "none">; superOver?: Side }
-  | { kind: "shortened"; score: Score; winner: Side }
+  | { kind: "told"; score: Score; superOver?: Side }
+  | { kind: "shortened"; score: Score; winner: Side; by?: string }
   | { kind: "walkover"; winner: Side }
   | { kind: "none"; through?: Side };
 export type Submitted = { status: "recorded" | "pending"; submission?: number; events: Event[] };
@@ -23,7 +24,10 @@ export function judge(s: State, m: Match, input: Input): Result {
     case "none": return { outcome: "none", ...(input.through ? { through: input.through } : {}) };
     case "shortened":
       if (s.format === "TEST") throw new RuleError("A Test can't be recorded as shortened. Record it as a draw.");
-      return shortenedResult(input.score, input.winner);
+      return shortenedResult(input.score, input.winner, input.by);
+    case "told":
+      if (s.format === "TEST") throw new RuleError("A Test can't be recorded as told. Enter its innings and result.");
+      return toldResult(input.score, needsWinner(m) || s.settings.leagueSuperOver, input.superOver);
     case "played":
       if (s.format !== "TEST") return limitedResult(input.score, s.format, needsWinner(m) || s.settings.leagueSuperOver, input.superOver);
       if (!input.claimed) throw new RuleError("Say whether the Test was won, drawn or tied.");
@@ -60,7 +64,7 @@ function apply(db: D1Database, s: State, actor: Actor, rng: Rng, edit: () => voi
   edit();
   advance(s, rng);
   const was = new Map(old.matches.map(m => [m.id, JSON.stringify(m)])), kept = new Set(s.matches.map(m => m.id));
-  const gone = old.matches.filter(m => !kept.has(m.id)).map(m => m.id), fresh = s.matches.filter(m => m.id < 0);
+  const gone = old.matches.filter(m => !kept.has(m.id)).map(m => m.id), fresh = s.matches.filter(m => m.id < 0), now = s.past?.to ?? Date.now();
   const changed = s.matches.filter(m => m.id > 0 && was.get(m.id) !== JSON.stringify(m));
   const rescored = changed.filter(m => JSON.stringify(m.result) !== JSON.stringify(old.matches.find(x => x.id === m.id)!.result)).map(m => m.id);
   const done = finished(s), status = done ? "finished" : "active", statements: D1PreparedStatement[] = [];
@@ -69,8 +73,8 @@ function apply(db: D1Database, s: State, actor: Actor, rng: Rng, edit: () => voi
     FROM json_each(?) j WHERE matches.id = j.value->>'id'`).bind(JSON.stringify(changed)));
   if (rescored.length) statements.push(db.prepare("UPDATE submissions SET status = 'replaced' WHERE status IN ('pending', 'disputed') AND match_id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(rescored)));
   if (fresh.length) statements.push(insertMatches(db, s.id, fresh));
-  if (s.status !== status) statements.push(db.prepare("UPDATE tournaments SET status = ?, finished_at = ? WHERE id = ?").bind(status, done ? Date.now() : null, s.id));
-  statements.push(...trophyStatements(db, old, s, actor, Date.now()));
+  if (s.status !== status) statements.push(db.prepare("UPDATE tournaments SET status = ?, finished_at = ? WHERE id = ?").bind(status, done ? now : null, s.id));
+  statements.push(...trophyStatements(db, old, s, actor, now));
   if (done || finished(old)) statements.push(...ratingStatements(db, s));
   return { statements, events: eventsBetween(old, s) };
 }
@@ -91,7 +95,7 @@ export async function submit(db: D1Database, matchId: number, input: Input, acto
     if (m.away === null) throw new RuleError("That team has a bye, so there is no match to score.");
     if (!entryOf(s, m.home) || !entryOf(s, m.away)) throw new RuleError("Both teams need to be drawn before this match can be scored.");
     if (!counts(s, m)) throw new RuleError("One of these teams withdrew and its results don't count.");
-    if (!actor.organizer && input.kind !== "played") throw new RuleError("Ask an organizer to record a walkover, a shortened match or no result.");
+    if (!actor.organizer && input.kind !== "played") throw new RuleError("Ask an organizer to record a walkover, a shortened match, an unusual score or no result.");
     const result = judge(s, m, input), before = resultText(s, m, m.result), after = resultText(s, m, result);
     const note = { tournament: id, match: matchId, label: label(s, m), before, after };
     const direct = actor.organizer && (!side || !!options.override);

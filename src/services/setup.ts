@@ -36,7 +36,7 @@ export async function createTournament(db: D1Database, t: NewTournament, actor: 
 export async function copyTournament(db: D1Database, id: number, name: string, actor: Actor): Promise<number> {
   mustOrganize(actor);
   const s = await load(db, actor.guild, id);
-  return createTournament(db, { name, format: s.format, structure: s.structure, settings: { ...s.settings, conditionsLocked: false } }, actor);
+  return createTournament(db, { name, format: s.format, structure: s.structure, settings: { ...s.settings, conditionsLocked: false, ...(s.past ? { conditions: true } : {}) } }, actor);
 }
 
 export async function cancelTournament(db: D1Database, id: number, actor: Actor): Promise<void> {
@@ -122,10 +122,11 @@ type Owner = { id: string | null; name: string };
 /** Gives teams that have nobody in a tournament their owners. Someone who already has a team there isn't given a second. */
 export const fillOwners = (db: D1Database, tid: number) => db.prepare(`UPDATE OR IGNORE pool SET (player_id, player_name) = (SELECT owner_id, owner_name FROM teams WHERE id = pool.team_id)
   WHERE tournament_id = ? AND player_id IS NULL AND EXISTS (SELECT 1 FROM teams WHERE id = pool.team_id AND owner_name IS NOT NULL)`).bind(tid);
-/** Remembers a team's owner, here and in every tournament still going. Finished ones keep who played. */
+/** Remembers a team's owner, here and in every tournament still going. Finished ones keep who played, but past ones where the owner was only a name are linked to the member. */
 const ownerStatements = (db: D1Database, team: number, who: Owner | null) => [
   db.prepare("UPDATE teams SET owner_id = ?, owner_name = ? WHERE id = ?").bind(who?.id ?? null, who?.name ?? null, team),
-  db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND tournament_id IN (SELECT id FROM tournaments WHERE status IN ('setup', 'active'))").bind(who?.id ?? null, who?.name ?? null, team)];
+  db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND tournament_id IN (SELECT id FROM tournaments WHERE status IN ('setup', 'active'))").bind(who?.id ?? null, who?.name ?? null, team),
+  ...(who?.id ? [db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND player_id IS NULL AND tournament_id IN (SELECT id FROM tournaments WHERE past IS NOT NULL)").bind(who.id, who.name, team)] : [])];
 
 /** Refuses if someone already has another team in a tournament still going that one of these teams is in. */
 async function mustBeFree(db: D1Database, teams: number[], who: Person): Promise<void> {

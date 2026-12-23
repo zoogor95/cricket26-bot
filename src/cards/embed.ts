@@ -18,8 +18,8 @@ function describe(v: View, say: Say): { heading?: string; lines: string[] }[] {
     case "fixtures": return v.sections.map(x => ({ heading: x.title, lines: [...x.matches.map(m => matchText(m, say)), ...(x.resting.length ? [`Resting: ${x.resting.map(say).join(", ")}`] : [])] }));
     case "draw": return [{ lines: [`Seed ${v.seed} is ${who(v.team, say)}`, ...(v.group ? [v.group] : []), v.left ? `${v.left} still to draw` : "The draw is complete"] }];
     case "result": return [{ lines: [...[v.first, v.second].map(x => `${who(x.team, say)}${x.innings.length ? `: ${x.innings.join(" & ")}` : ""}`), say(v.headline), ...(v.pending ? ["Waiting for the opponent to confirm"] : []), ...(v.where ? [say(v.where)] : [])] }];
-    case "table": return v.groups.map(g => ({ heading: g.title ?? "Standings", lines: g.rows.map((r, i) =>
-      `${i + 1}. ${say(r.team.name)}: ${r.points} pts, played ${r.played}, won ${r.won}, lost ${r.lost}${r.tied ? `, tied ${r.tied}` : ""}${r.drawn ? `, drawn ${r.drawn}` : ""}${r.noResult ? `, no result ${r.noResult}` : ""}, ${v.rateName} ${r.rate}${r.withdrawn ? ", withdrawn" : r.level ? ", level" : ""}`) }));
+    case "table": return [...v.groups.map(g => ({ heading: g.title ?? "Standings", lines: g.rows.map((r, i) =>
+      `${i + 1}. ${say(r.team.name)}: ${r.points} pts, played ${r.played}, won ${r.won}, lost ${r.lost}${r.tied ? `, tied ${r.tied}` : ""}${r.drawn ? `, drawn ${r.drawn}` : ""}${r.noResult ? `, no result ${r.noResult}` : ""}, ${v.rateName} ${r.rate}${r.withdrawn ? ", withdrawn" : r.level ? ", level" : ""}`) })), ...(v.note ? [{ lines: ["", say(v.note)] }] : [])];
     case "bracket": return [...v.rounds.map(r => ({ heading: r.title, lines: r.matches.map(m => (m ? matchText(m, say) : "To be decided")) })), ...(v.third ? [{ heading: "Third-place match", lines: [matchText(v.third, say)] }] : [])];
     case "winner": return [{ lines: [`Champions: ${who(v.champion, say)}`, say(v.how), ...(v.runnerUp ? [`Runner-up: ${who(v.runnerUp, say)}`] : [])] }];
     case "cabinet": return [{ lines: [say(v.team.name), v.record.map(([k, n]) => `${k} ${n}`).join(", ")] },

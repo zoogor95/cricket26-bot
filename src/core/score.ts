@@ -58,9 +58,18 @@ export function limitedResult(score: Score, f: Format, mustDecide: boolean, supe
   return { outcome: "tie", score, ...(mustDecide && superOver ? { superOver } : {}) };
 }
 
-export function shortenedResult(score: Score, winner: Side): Result {
+export function shortenedResult(score: Score, winner: Side, by?: string): Result {
   single(score);
-  return { outcome: winner, score, shortened: true };
+  if (by && !/^[1-9]\d{0,2} (runs?|wickets?)$/.test(by)) throw new RuleError("Write the margin like 23 runs or 4 wickets.");
+  return { outcome: winner, score, shortened: true, ...(by ? { by } : {}) };
+}
+
+/** Scores kept as they were told, without checking that the innings were finished. More runs still wins. */
+export function toldResult(score: Score, mustDecide: boolean, superOver?: Side): Result {
+  const [a, b] = single(score), first = score.battedFirst;
+  if (a.runs !== b.runs) return { outcome: a.runs > b.runs ? first : other(first), score, asTold: true };
+  if (mustDecide && !superOver) throw new RuleError("The scores are level, so this match needs a Super Over winner.");
+  return { outcome: "tie", score, asTold: true, ...(mustDecide && superOver ? { superOver } : {}) };
 }
 
 const total = (i: Innings[]) => i.reduce((n, x) => n + x.runs, 0);
@@ -148,7 +157,7 @@ export function margin(r: Result): string {
   if (r.outcome === "draw") return "drawn";
   if (r.outcome === "none") return "no result";
   if (r.walkover) return "by walkover";
-  if (r.shortened) return "in a shortened match";
+  if (r.shortened) return r.by ? `by ${r.by} (DLS)` : "in a shortened match";
   const s = r.score!, won = s[r.outcome], lost = s[other(r.outcome)];
   const lead = total(won) - total(lost);
   if (won.length < lost.length) return `by an innings and ${count(lead, "run")}`;

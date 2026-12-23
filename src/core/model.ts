@@ -6,7 +6,8 @@ export type Outcome = Side | "tie" | "draw" | "none";
 /** balls is null only for a Test innings entered without overs. Ten wickets means all out. */
 export type Innings = { runs: number; wickets: number; balls: number | null; declared?: boolean };
 export type Score = { home: Innings[]; away: Innings[]; battedFirst: Side; followOn?: boolean };
-export type Result = { outcome: Outcome; score?: Score; walkover?: boolean; shortened?: boolean; superOver?: Side; through?: Side };
+/** by is a shortened match's margin, like "23 runs". asTold means the scores are kept as someone remembers them, though they break the usual rules. */
+export type Result = { outcome: Outcome; score?: Score; walkover?: boolean; shortened?: boolean; by?: string; asTold?: boolean; superOver?: Side; through?: Side };
 export type Rng = () => number;
 
 /** A rule the user broke. The message is shown to them as written. */

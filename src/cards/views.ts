@@ -19,7 +19,7 @@ export type Announcement = { kind: "announcement"; head: Head; banner: number | 
 export type Fixtures = { kind: "fixtures"; head: Head; sections: { title: string; resting: string[]; matches: MatchLine[] }[] };
 export type DrawView = { kind: "draw"; head: Head; seed: number; team: TeamView; group: string | null; left: number };
 export type ResultView = { kind: "result"; head: Head; first: { team: TeamView; innings: string[] }; second: { team: TeamView; innings: string[] }; winner: "first" | "second" | null; headline: string; pending: boolean; where: string | null };
-export type TableView = { kind: "table"; head: Head; rateName: "NRR" | "Ratio"; groups: { title: string | null; through: number; rows: TableRow[] }[] };
+export type TableView = { kind: "table"; head: Head; rateName: "NRR" | "Ratio"; /** Which matches the rate leaves out. */ note: string | null; groups: { title: string | null; through: number; rows: TableRow[] }[] };
 export type BracketView = { kind: "bracket"; head: Head; rounds: { title: string; matches: (MatchLine | null)[] }[]; third: MatchLine | null };
 export type Winner = { kind: "winner"; head: Head; banner: number | null; champion: TeamView; runnerUp: TeamView | null; how: string };
 export type CabinetView = { kind: "cabinet"; head: Head; team: TeamView; record: [string, number][]; items: { place: 1 | 2; tournament: string; format: string; player: string | null; date: string }[] };
@@ -87,12 +87,19 @@ export function resultView(s: State, m: Match, r: Result = m.result!, pending = 
     headline: headline(s, m, r), pending, where: m.conditions && conditionsText(m.conditions) };
 }
 
-const signed = (n: number) => { const t = Math.abs(n).toFixed(3); return t === "0.000" ? t : (n < 0 ? "-" : "+") + t; };
+export const signed = (n: number) => { const t = Math.abs(n).toFixed(3); return t === "0.000" ? t : (n < 0 ? "-" : "+") + t; };
+
+/** Says which shortened matches don't count towards net run rate. */
+function leftOut(s: State): string | null {
+  const all = s.matches.filter(m => m.result?.shortened && !needsWinner(m) && counts(s, m));
+  if (all.length > 3) return `${all.length} matches were shortened, so they are left out of net run rate.`;
+  return all.map(m => `${matchLabel(s, m)}, ${seedName(s, m.home)} v ${seedName(s, m.away!)}, was shortened, so it is left out of net run rate.`).join(" ") || null;
+}
 
 export function tableView(s: State): TableView {
   const through = s.structure === "GROUPS_KO" ? s.settings.qualifiers : s.structure === "RR_PLAYOFFS" || s.structure === "TWO_RR" ? s.settings.playoffTeams : 0, begun = started(s), all = tables(s);
   const title = (t: (typeof all)[number]) => (t.group !== null ? groupName(t.group) : s.structure !== "TWO_RR" ? null : t.stage === "second" ? "Second stage" : "First stage");
-  return { kind: "table", head: head(s, "Table"), rateName: s.format === "TEST" ? "Ratio" : "NRR", groups: (s.structure === "TWO_RR" ? all.reverse() : all).map(t => ({
+  return { kind: "table", head: head(s, "Table"), rateName: s.format === "TEST" ? "Ratio" : "NRR", note: leftOut(s), groups: (s.structure === "TWO_RR" ? all.reverse() : all).map(t => ({
     title: title(t), through: s.structure === "TWO_RR" && t.stage === "league" ? s.settings.secondTeams : through,
     rows: t.rows.map(r => ({ team: team(s, r.team), played: r.played, won: r.won, lost: r.lost, tied: r.tied, drawn: r.drawn, noResult: r.noResult, points: r.points,
       rate: s.format === "TEST" ? r.ratio.toFixed(3) : signed(r.nrr), level: begun && t.complete && r.level, withdrawn: !!s.seeds.find(x => x.seed === r.team)!.withdrawn })) })) };
@@ -124,7 +131,7 @@ export function winnerView(s: State): Winner | null {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const day = (at: number) => { const d = new Date(at); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+export const day = (at: number) => { const d = new Date(at); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
 export function cabinetView(c: Cabinet): CabinetView {
   const item = (place: 1 | 2) => (t: Cabinet["trophies"][number]) => ({ place, tournament: t.tournament, format: FORMAT_NAMES[t.format], player: t.player, date: day(t.at) });

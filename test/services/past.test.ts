@@ -1,0 +1,210 @@
+import { describe, expect, test } from "vitest";
+import { bracketView, tableView, winnerView } from "../../src/cards/views.ts";
+import { cabinet } from "../../src/services/cabinet.ts";
+import { addPast, checkPast } from "../../src/services/past.ts";
+import { finalSeries, matchLabel, standing, tables } from "../../src/services/progress.ts";
+import { runningRanking } from "../../src/services/ranking.ts";
+import { resultText, submit, voidResult } from "../../src/services/results.ts";
+import { addTeams, copyTournament, createTournament, setOwner } from "../../src/services/setup.ts";
+import { load, seedName, type State } from "../../src/services/store.ts";
+import { addStarterTeams } from "../../src/starter/teams.ts";
+import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
+import { season2, season3, t10Smash, teamsOf, test2 } from "../past.ts";
+
+const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
+async function add(text: string, guild = newGuild()) {
+  const org = organizer(guild), tid = await addPast(db, text, org);
+  return { guild, org, tid, s: await load(db, guild, tid), again: () => load(db, guild, tid) };
+}
+const shown = (s: State, stage = 0) => tables(s)[stage]!.rows.map(r => `${seedName(s, r.team)} W${r.won} L${r.lost} ${s.format === "TEST" ? "" : r.nrr.toFixed(3)}`.trim());
+const ends = (s: State) => { const { champion, runnerUp } = standing(s); return [seedName(s, champion!), seedName(s, runnerUp!)]; };
+const count = async (guild: string) => (await rows("SELECT (SELECT count(*) FROM tournaments WHERE guild = ?1) + (SELECT count(*) FROM teams WHERE guild = ?1) + (SELECT count(*) FROM history WHERE guild = ?1) AS n", guild))[0].n;
+const teamId = async (guild: string, name: string) => (await rows("SELECT id FROM teams WHERE guild = ? AND name = ?", guild, name))[0].id;
+const text = (s: State, n: number) => { const m = s.matches.find(m => m.slot === n - 1 && m.stage !== "knockout")!; return resultText(s, m, m.result); };
+
+// The tables here are what past-tournaments/check.py and check-tests.py print for the same files.
+describe("the organizer's own seasons", () => {
+  test("T20 Season 2", async () => {
+    const { s } = await add(season2);
+    expect([s.status, s.finishedAt, s.past!.from, s.matches.length]).toEqual(["finished", noon("2023-10-02"), noon("2023-09-11"), 60]);
+    // The bot leaves the shortened match out of run rate, so Beast Bashers and Karachi differ from check.py. See the next test.
+    expect(shown(s)).toEqual(["Seattle Strikers W12 L2 1.930", "Bay Area Battalions W11 L3 1.390", "Punjab Stars W10 L4 2.073", "Surrey Knight Riders W10 L4 1.633",
+      "Coventry Crusaders W4 L10 -1.283", "Beast Bashers W4 L10 -1.509", "Rajasthan Raptors W3 L11 -2.797", "Karachi Karazies W2 L12 -1.804"]);
+    expect(ends(s)).toEqual(["Seattle Strikers", "Bay Area Battalions"]);
+    expect(bracketView(s)!.rounds.map(r => r.title)).toEqual(["First playoffs", "Qualifier 2", "Final"]);
+    expect(winnerView(s)!.how).toBe("Seattle Strikers won by 3 wickets");
+    expect(text(s, 29)).toBe("Beast Bashers won by 23 runs (DLS) (Beast Bashers 109 all out (16.1), Karachi Karazies 76/9 (8.3))");
+    expect(text(s, 38)).toMatch(/^Tied, Seattle Strikers won the Super Over/);
+    expect(s.matches.every(m => m.conditions === null)).toBe(true);
+  });
+  test("the shortened match is left out of run rate, and the difference is written down", async () => {
+    const { s } = await add(season2), note = s.past!.notes.find(n => n.includes("Match 29"))!;
+    expect(note).toMatch(/left out of net run rate/);
+    for (const x of ["Beast Bashers -1.378 instead of -1.509", "Karachi Karazies -1.854 instead of -1.804", "No team would change place"]) expect(note).toContain(x);
+    expect(tableView(s).note).toMatch(/match 29.*left out of net run rate/i);
+  });
+  test("T20 Season 3, with Seattle straight in the final from second place", async () => {
+    const { s } = await add(season3);
+    expect(shown(s)).toEqual(["Beast Bashers W7 L1 4.314", "Seattle Strikers W7 L1 3.295", "Coventry Crusaders W6 L2 3.676", "Surrey Knight Riders W5 L3 0.655", "Indori Super Kings W4 L4 -0.488",
+      "Punjab Stars W3 L5 -0.721", "Bay Area Battalions W3 L5 -2.935", "Karachi Karazies W1 L7 -3.099", "Calgary Titans W0 L8 -4.473"]);
+    expect(ends(s)).toEqual(["Beast Bashers", "Seattle Strikers"]);
+    expect(s.matches.filter(m => m.stage === "knockout").map(m => `${matchLabel(s, m)}: ${[m.home, m.away!].map(x => seedName(s, x)).sort().join(" v ")}`))
+      .toEqual(["Eliminator: Coventry Crusaders v Surrey Knight Riders", "Semi-final: Beast Bashers v Coventry Crusaders", "Final: Beast Bashers v Seattle Strikers"]);
+    expect(s.past!.notes).toContainEqual(expect.stringMatching(/Seattle Strikers.*1st.*table.*Beast Bashers/));
+    expect(s.past!.notes).toContainEqual(expect.stringMatching(/Match 16.*as told/));
+    expect(text(s, 16)).toMatch(/Surrey Knight Riders won by 20 runs/);
+  });
+  test("Test 2, with a follow-on and a declaration", async () => {
+    const { s } = await add(test2);
+    expect([shown(s, 0), shown(s, 1)]).toEqual([["Seattle Strikers W3 L0", "Beast Bashers W2 L1", "Rajasthan Raptors W1 L2", "Calgary Titans W0 L3"], ["Surrey Knight Riders W3 L0", "Bay Area Battalions W2 L1", "Punjab Stars W1 L2", "Coventry Crusaders W0 L3"]]);
+    expect([ends(s), winnerView(s)!.how, s.past!.notes]).toEqual([["Seattle Strikers", "Surrey Knight Riders"], "Seattle Strikers won by 34 runs", []]);
+    expect(text(s, 10)).toMatch(/Seattle Strikers won by an innings and 125 runs/);
+    expect(text(s, 9)).toContain("121/8d");
+  });
+  test("ranking, trophies and dates follow when they were played, not when they were added", async () => {
+    const guild = newGuild(), org = organizer(guild), added: Record<string, number> = {};
+    for (const [name, t] of [["t", test2], ["s2", season2], ["s3", season3]] as const) added[name] = (await add(t, guild)).tid;
+    expect((await rows("SELECT id FROM tournaments WHERE guild = ? ORDER BY finished_at", guild)).map(r => r.id)).toEqual([added.s2, added.s3, added.t]);
+    const ss = await cabinet(db, guild, await teamId(guild, "Seattle Strikers"));
+    expect([ss.trophies.map(t => [t.tournament, t.at, t.player]), ss.runnerUps.map(t => t.tournament), ss.tournaments]).toEqual([[["Test 2", noon("2024-01-21"), "Provoked AJ"], ["The League, Season 2", noon("2023-10-02"), "Provoked AJ"]], ["The League, Season 3"], 3]);
+    // Indori played only the middle one, so one tournament has passed since.
+    const rank = await runningRanking(db, guild), t20 = await runningRanking(db, guild, "T20");
+    expect(rank.find(r => r.name === "Indori Super Kings")).toMatchObject({ tournaments: 1, of: 2 });
+    const rating = async (id: number) => (await rows("SELECT r.rating FROM ratings r JOIN seeds s ON s.tournament_id = r.tournament_id AND s.seed = r.seed WHERE r.tournament_id = ? AND s.team_id = ?", id, ss.id))[0].rating;
+    expect(rank.find(r => r.id === ss.id)!.latest).toBe(await rating(added.t!));
+    expect(t20.find(r => r.id === ss.id)!.latest).toBe(await rating(added.s3!));
+    expect(await rows("SELECT what FROM history WHERE guild = ? AND what = 'past tournament added'", org.guild)).toHaveLength(3);
+  });
+});
+
+describe("two round robins with a qualifier and a best-of-three final", () => {
+  const six = ["BB", "CC", "SKR", "CT", "PS", "KK"], pairs = six.flatMap((a, i) => six.slice(i + 1).map(b => [a, b] as const));
+  const second = pairs.map(([a, b], i) => `${30 + i} | ${a} ${120 - i}/5 (10) | ${b} ${60 + six.indexOf(a)}/9 (10)`).join("\n");
+  const playoffs = ["45 | BB 90/5 (10) | CT 80/9 (10)", "46 | SKR 90/5 (10) | CC 80/9 (10)", "47 | BB 90/5 (10) | SKR 80/9 (10)", "48 | BB 70/9 (10) | SKR 71/3 (8)", "49 | SKR 60/9 (10) | BB 61/2 (7)"].join("\n");
+  test("comes in as it was played", async () => {
+    const { s } = await add(t10Smash(second, playoffs));
+    expect(shown(s, 0).map(x => x.replace(/ L.*/, ""))).toEqual(["Beast Bashers W7", "Coventry Crusaders W4", "Surrey Knight Riders W4", "Calgary Titans W4", "Punjab Stars W2", "Karachi Karazies W2", "Bay Area Battalions W2", "Rajasthan Raptors W2"].map(x => expect.stringContaining(x.split(" W")[1]!)));
+    expect(tables(s)[1]!.rows.map(r => r.played)).toEqual([5, 5, 5, 5, 5, 5]);
+    expect([finalSeries(s).games.length, ends(s), winnerView(s)!.how]).toEqual([3, ["Beast Bashers", "Surrey Knight Riders"], "Beast Bashers won the final 2-1"]);
+    expect(s.past!.notes).toContainEqual(expect.stringMatching(/qualifier.*Rajasthan Raptors.*Karachi Karazies.*table/i));
+  });
+  test("a final that stops short, or a match that doesn't fit, is explained", async () => {
+    const lines = playoffs.split("\n");
+    await expect(add(t10Smash(second, lines.slice(0, 4).join("\n")))).rejects.toThrow(/final.*isn't finished|no winner/i);
+    await expect(add(t10Smash(second, [...lines.slice(0, 3), "48 | BB 70/9 (10) | CC 71/3 (8)", lines[4]].join("\n")))).rejects.toThrow(/Match 48|Match 49/);
+  });
+});
+
+const small = (more: string, results: string, playoffs = "", structure = "Round robin", teams = teamsOf("SS", "BB", "KK")) => `Tournament: Small Cup\nFormat: T20\nStructure: ${structure}\nFinished: 2024-03-01\n${more}\n${teams}\nLeague\n${results}${playoffs && `\nPlayoffs\n${playoffs}`}`;
+const THREE = ["1 | SS 150/5 (20) | BB 140/9 (20)", "2 | SS 150/5 (20) | KK 120/9 (20)", "3 | BB 150/5 (20) | KK 120/9 (20)"];
+
+describe("brackets", () => {
+  const four = teamsOf("SS", "BB", "KK", "PS"), league = ["SS BB", "SS KK", "SS PS", "BB KK", "BB PS", "KK PS"].map((p, i) => { const [a, b] = p.split(" "); return `${i + 1} | ${a} ${190 - i}/5 (20) | ${b} 120/9 (20)`; }).join("\n");
+  const semi = (a: string, b: string, n: number) => `${n} | ${a} 150/5 (20) | ${b} 120/9 (20)`;
+  test("semi-finals that differ from the table are kept and noted, with a third-place match", async () => {
+    const { s } = await add(small("Third-place match: On", league, [semi("SS", "BB", 7), semi("PS", "KK", 8), semi("BB", "KK", 9), semi("PS", "SS", 10)].join("\n"), "Round robin, then playoffs", four));
+    expect(ends(s)).toEqual(["Punjab Stars", "Seattle Strikers"]);
+    expect(s.matches.filter(m => m.stage === "third")).toHaveLength(1);
+    expect(s.past!.notes).toContainEqual(expect.stringMatching(/table.*Seattle Strikers v Punjab Stars/));
+  });
+  test("a knockout with a bye", async () => {
+    const { s } = await add(small("", "", [semi("BB", "KK", 1), semi("SS", "BB", 2)].join("\n"), "Knockout"));
+    expect([ends(s), s.matches.filter(m => m.away === null).length]).toEqual([["Seattle Strikers", "Beast Bashers"], 1]);
+  });
+  test("a knockout decided off the field", async () => {
+    const { s } = await add(small("", "", "1 | SS | BB | WALKOVER SS\n2 | SS | KK | NO RESULT | THROUGH KK", "Knockout"));
+    expect(ends(s)).toEqual(["Karachi Karazies", "Seattle Strikers"]);
+  });
+});
+
+describe("owners", () => {
+  test("someone known only by name owns the team from then on, and people are never matched by name", async () => {
+    const { guild } = await add(season3), owners = Object.fromEntries((await rows("SELECT name, owner_id, owner_name FROM teams WHERE guild = ?", guild)).map(r => [r.name, [r.owner_id, r.owner_name]]));
+    expect(owners).toMatchObject({ "Beast Bashers": [null, "Lord Beast"], "Indori Super Kings": [null, "Loki 007"] });
+    const later = await add(season2, guild);
+    expect(later.s.entries.find(e => e.name === "Rajasthan Raptors")).toMatchObject({ playerId: null, playerName: "Loki" });
+  });
+  test("a team keeps the owner it has here, and a different name is pointed out", async () => {
+    const guild = newGuild(), org = organizer(guild);
+    await addStarterTeams(db, org);
+    await setOwner(db, await teamId(guild, "Surrey Knight Riders"), { id: "b1", name: "brar_22" }, org);
+    const c = await checkPast(db, season2, org), { s } = await add(season2, guild);
+    expect(c.warnings).toContainEqual(expect.stringMatching(/Surrey Knight Riders.*brar_22.*Brar/));
+    expect(c.warnings).toContainEqual(expect.stringMatching(/New.*Beast Bashers/));
+    expect(s.entries.find(e => e.name === "Surrey Knight Riders")).toMatchObject({ playerId: "b1", playerName: "brar_22" });
+  });
+  test("linking a team to a Discord member later reaches its past tournaments", async () => {
+    const { guild, org, again } = await add(season2), id = await teamId(guild, "Seattle Strikers");
+    await setOwner(db, id, { id: "aj", name: "Provoked AJ" }, org);
+    expect((await again()).entries.find(e => e.team === id)).toMatchObject({ playerId: "aj" });
+  });
+  test("one person can't hold two teams in a tournament, so the second keeps only the name", async () => {
+    const guild = newGuild(), org = organizer(guild), t = await createTournament(db, { name: "X", format: "T20", structure: "RR" }, org), [a, b] = await addTeams(db, t, "Seattle Strikers, Beast Bashers", org);
+    await db.prepare("UPDATE teams SET owner_id = 'same', owner_name = 'Same' WHERE id IN (?, ?)").bind(a!.id, b!.id).run();
+    const { s } = await add(small("", THREE.join("\n")), guild);
+    expect(s.entries.filter(e => e.playerId === "same")).toHaveLength(1);
+    expect(s.entries.filter(e => e.playerName === "Same")).toHaveLength(2);
+  });
+});
+
+describe("afterwards", () => {
+  test("a correction keeps the real date", async () => {
+    const { s, org, again } = await add(season2), final = s.matches.at(-1)!, input = { kind: "played", score: final.result!.score! } as const;
+    await voidResult(db, final.id, org, seeded(1));
+    expect(await again()).toMatchObject({ status: "active", finishedAt: null });
+    await submit(db, final.id, input, org, seeded(1));
+    expect(await again()).toMatchObject({ status: "finished", finishedAt: noon("2023-10-02") });
+    expect(await rows("SELECT won_at FROM trophies WHERE tournament_id = ?", s.id)).toEqual([{ won_at: noon("2023-10-02") }]);
+  });
+  test("correcting the league never redraws the playoffs", async () => {
+    const { s, org, again } = await add(season3), m = s.matches.find(m => m.slot === 2 && m.stage === "league")!;
+    await submit(db, m.id, { kind: "walkover", winner: "home" }, org, seeded(1));
+    expect(ends(await again())).toEqual(["Beast Bashers", "Seattle Strikers"]);
+  });
+  test("its format can be copied to a new tournament, with grounds drawn again", async () => {
+    const { tid, org, guild } = await add(season2), id = await copyTournament(db, tid, "Season 4", org);
+    expect(await load(db, guild, id)).toMatchObject({ past: null, status: "setup", settings: { conditions: true, playoffs: "ipl", double: true, leagueSuperOver: true } });
+  });
+});
+
+describe("checking", () => {
+  test("shows what would be added and saves nothing", async () => {
+    const org = organizer(newGuild()), c = await checkPast(db, season3, org);
+    expect(c).toMatchObject({ name: "The League, Season 3", results: 39, dates: "5 Dec 2023 to 28 Dec 2023", champion: "Beast Bashers", runnerUp: "Seattle Strikers" });
+    expect(c.table!.groups[0]!.rows[0]).toMatchObject({ team: { name: "Beast Bashers" }, won: 7 });
+    expect(c.notes).toHaveLength(2);
+    expect(await count(org.guild)).toBe(0);
+  });
+  test("a missing pairing is pointed out, not filled in", async () => {
+    const c = await checkPast(db, small("", THREE.slice(0, 2).join("\n")), organizer(newGuild()));
+    expect(c.notes).toContainEqual(expect.stringMatching(/Beast Bashers v Karachi Karazies/));
+  });
+  test("adding it twice is refused", async () => {
+    const { guild, org } = await add(season2), before = await count(guild);
+    await expect(addPast(db, season2, org)).rejects.toThrow(/already/);
+    expect(await count(guild)).toBe(before);
+  });
+  test("only an organizer can", async () => {
+    for (const f of [checkPast, addPast]) await expect(f(db, season2, { ...organizer(newGuild()), organizer: false })).rejects.toThrow(/organizer/);
+  });
+  const L = THREE.join("\n");
+  test.each<[string, string, RegExp]>([
+    ["nothing", "hello", /Tournament/], ["no finish date", small("", L).replace(/Finished.*\n/, ""), /Finished/],
+    ["a date that doesn't exist", small("", L).replace("2024-03-01", "2024-02-30"), /date/], ["a date to come", small("", L).replace("2024-03-01", "2999-01-01"), /future/],
+    ["a start after the finish", small("Started: 2024-04-01", L), /before/], ["an unknown rule", small("Overs: 20", L), /Overs/], ["an unknown choice", small("Teams meet: Thrice", L), /Twice/],
+    ["an unknown format", small("", L).replace("T20", "T5"), /T10/], ["an unknown team", small("", `${L}\n4 | XX 10/10 (5) | SS 11/0 (1)`), /XX/], ["a team against itself", small("", `${L}\n4 | SS 10/10 (5) | SS 11/0 (1)`), /itself/],
+    ["the same number twice", small("", `${L}\n3 | SS 150/5 (20) | BB 140/9 (20)`), /3.*twice|twice.*3/], ["an impossible score", small("", L.replace("140/9 (20)", "140/9 (12)")), /Match 1/],
+    ["a misspelt mark", small("", `${L.replace("140/9 (20)", "140/9 (12) | AS TOL")}`), /AS TOL/], ["a tie with no Super Over rule", small("", L.replace("140/9 (20)", "150/9 (20) | SO SS")), /Tied league matches/],
+    ["a Super Over without a tie", small("Tied league matches: Super Over decides", `${L} | SO BB`), /level/], ["two teams with one name", small("", L, "", "Round robin", teamsOf("SS", "BB") + "KK | seattle strikers | X\n"), /Two teams|twice/],
+    ["a team that never played", small("", L, "", "Round robin", teamsOf("SS", "BB", "KK", "PS")), /Punjab Stars/], ["too few teams", small("", "", "", "Round robin", teamsOf("SS")), /teams/],
+    ["level teams with nobody to separate them", small("", ["SS BB", "BB KK", "KK SS"].map((p, i) => `${i + 1} | ${p.replace(" ", " 150/5 (20) | ")} 140/9 (20)`).join("\n")), /Level teams/],
+  ])("%s is refused and saves nothing", async (_, bad, why) => {
+    const org = organizer(newGuild());
+    await expect(addPast(db, bad, org)).rejects.toMatchObject({ name: "RuleError", message: expect.stringMatching(why) });
+    expect(await count(org.guild)).toBe(0);
+  });
+  test("the organizer's order settles level teams", async () => {
+    const { s } = await add(small("Level teams: KK, SS, BB\nNote: Decided by a coin toss", ["SS BB", "BB KK", "KK SS"].map((p, i) => `${i + 1} | ${p.replace(" ", " 150/5 (20) | ")} 140/9 (20)`).join("\n")));
+    expect([ends(s), s.past!.notes]).toEqual([["Karachi Karazies", "Seattle Strikers"], ["Decided by a coin toss"]]);
+  });
+});

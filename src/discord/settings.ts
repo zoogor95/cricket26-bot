@@ -69,6 +69,26 @@ export function readPoints(text: (n: string) => string): Partial<Settings> {
   return { points: { win: read("win"), tie: read("tie"), draw: read("draw"), noResult: read("noResult"), loss: read("loss") } };
 }
 
+/** Reads one rule written in the words of the settings panel. Null if there is no such rule about how a tournament is played. */
+export function readWords(s: State, label: string, value: string): Partial<Settings> | null {
+  const same = (a: string, b: string) => a.toLowerCase() === b.trim().toLowerCase(), x = shown(s).find(q => same(q.label, label));
+  if (!x || (x.key !== "points" && x.key !== "leagueSuperOver" && (!FIXTURE_KEYS.includes(x.key) || x.key === "randomDraw"))) return null;
+  if (x.key === "points") {
+    const points = { ...s.settings.points };
+    for (const part of value.split(",")) {
+      const m = /^(win|tie|draw|no result|loss)\s+(\d{1,3})$/i.exec(part.trim());
+      if (!m) throw new RuleError("Write points like: win 2, tie 1, no result 0, loss 0.");
+      points[m[1]!.toLowerCase() === "no result" ? "noResult" : m[1]!.toLowerCase() as keyof Points] = Number(m[2]);
+    }
+    return { points };
+  }
+  const c = x.choices(s).find(c => same(c.label, value));
+  if (!c) throw new RuleError(`"${x.label}" can be: ${x.choices(s).map(c => c.label).join("; ")}.`);
+  return readChoice(s, x.key, [c.value]);
+}
+/** The labels readWords knows, in the order they have to be read. */
+export const ruleLabels = (s: State) => shown(s).map(x => x.label);
+
 /** Turns menu choices into a change, taking only values that were on offer. */
 export function readChoice(s: State, key: string, values: string[]): Partial<Settings> {
   const x = shown(s).find(q => q.key === key), offered = new Set(x?.choices(s).map(c => c.value));
