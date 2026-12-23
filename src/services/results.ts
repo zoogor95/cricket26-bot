@@ -2,6 +2,7 @@ import { generate, type Conditions } from "../core/conditions.ts";
 import { RuleError, other, type Outcome, type Result, type Rng, type Score, type Side } from "../core/model.ts";
 import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, testResult } from "../core/score.ts";
 import { trophyStatements } from "./cabinet.ts";
+import { ratingStatements } from "./ranking.ts";
 import { venuesUsed } from "./draw.ts";
 import { advance, counts, eventsBetween, finished, isKnockout, levelAt, matchLabel, sideName, tables, type Event } from "./progress.ts";
 import { change, conditionsText, entryOf, history, insertMatches, mustOrganize, seedName, type Actor, type Match, type State, type Submission } from "./store.ts";
@@ -70,6 +71,7 @@ function apply(db: D1Database, s: State, actor: Actor, rng: Rng, edit: () => voi
   if (fresh.length) statements.push(insertMatches(db, s.id, fresh));
   if (s.status !== status) statements.push(db.prepare("UPDATE tournaments SET status = ?, finished_at = ? WHERE id = ?").bind(status, done ? Date.now() : null, s.id));
   statements.push(...trophyStatements(db, old, s, actor, Date.now()));
+  if (done || finished(old)) statements.push(...ratingStatements(db, s));
   return { statements, events: eventsBetween(old, s) };
 }
 

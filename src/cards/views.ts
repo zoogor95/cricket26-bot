@@ -2,6 +2,7 @@ import type { Conditions } from "../core/conditions.ts";
 import { other, type Format, type Result, type Side } from "../core/model.ts";
 import { formatInnings, knockoutWinner } from "../core/score.ts";
 import type { Cabinet } from "../services/cabinet.ts";
+import type { Ranked } from "../services/ranking.ts";
 import { counts, isKnockout, matchLabel, roundName, standing, tables } from "../services/progress.ts";
 import { headline } from "../services/results.ts";
 import { conditionsText, entryOf, started, type Match, type State } from "../services/store.ts";
@@ -22,7 +23,8 @@ export type BracketView = { kind: "bracket"; head: Head; rounds: { title: string
 export type Winner = { kind: "winner"; head: Head; banner: number | null; champion: TeamView; runnerUp: TeamView | null; how: string };
 export type CabinetView = { kind: "cabinet"; head: Head; team: TeamView; record: [string, number][]; items: { place: 1 | 2; tournament: string; format: string; player: string | null; date: string }[] };
 export type ConditionsView = { kind: "conditions"; head: Head; conditions: Conditions };
-export type View = Announcement | Fixtures | DrawView | ResultView | TableView | BracketView | Winner | CabinetView | ConditionsView;
+export type RankingView = { kind: "ranking"; head: Head; from: number; rows: { team: TeamView; rating: string; tournaments: number; latest: string }[] };
+export type View = RankingView | Announcement | Fixtures | DrawView | ResultView | TableView | BracketView | Winner | CabinetView | ConditionsView;
 
 export const FORMAT_NAMES: Record<Format, string> = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test" };
 export const STRUCTURE_NAMES = { RR: "Round robin", RR_PLAYOFFS: "Round robin, then playoffs", GROUPS_KO: "Groups, then knockouts", KO: "Knockout" } as const;
@@ -129,6 +131,9 @@ export function cabinetView(c: Cabinet): CabinetView {
 export const conditionsView = (conditions: Conditions, title: string, tournament: string | null = null): ConditionsView =>
   ({ kind: "conditions", head: { tournament, logo: null, title }, conditions });
 
+export const rankingView = (all: Ranked[]): RankingView => ({ kind: "ranking", head: { tournament: null, logo: null, title: "Team ranking" }, from: 1,
+  rows: all.map(r => ({ team: { id: r.id, name: r.name, player: null, image: r.image }, rating: r.rating.toFixed(1), tournaments: r.tournaments, latest: r.latest.toFixed(1) })) });
+
 /** Packs lists into pages holding at most max items, keeping each list together where it fits. */
 function pack<T, I>(lists: T[], items: (t: T) => I[], withItems: (t: T, items: I[]) => T, max: number, maxLists = Infinity): T[][] {
   const out: T[][] = [];
@@ -149,6 +154,7 @@ export function pages(v: View): View[] {
   if (v.kind === "table") all = pack(v.groups, x => x.rows, (x, rows) => ({ ...x, rows }), 16).map(groups => ({ ...v, groups }));
   if (v.kind === "bracket" && v.rounds[0]!.matches.length > 4) all = [{ ...v, rounds: v.rounds.slice(0, 1), third: null }, { ...v, rounds: v.rounds.slice(1) }];
   if (v.kind === "cabinet" && v.items.length > 7) all = Array.from({ length: Math.ceil(v.items.length / 7) }, (_, i) => ({ ...v, items: v.items.slice(i * 7, i * 7 + 7) }));
+  if (v.kind === "ranking" && v.rows.length > 16) all = Array.from({ length: Math.ceil(v.rows.length / 16) }, (_, i) => ({ ...v, from: i * 16 + 1, rows: v.rows.slice(i * 16, i * 16 + 16) }));
   if (!all.length) all = [v];
   return all.length === 1 ? all : all.map((p, i) => ({ ...p, head: { ...p.head, page: [i + 1, all.length] } }));
 }

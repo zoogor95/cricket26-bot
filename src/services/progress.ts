@@ -55,12 +55,12 @@ function qualifiers(s: State): { seeds: number[]; groupOf?: Map<number, number> 
   return { seeds, groupOf: new Map(s.seeds.map(x => [x.seed, x.group!])) };
 }
 
-const winnerOf = (m: Match): number | null => {
+export const winnerOf = (m: Match): number | null => {
   if (m.away === null) return m.home;
   const side = m.result && knockoutWinner(m.result);
   return side ? (side === "home" ? m.home : m.away) : null;
 };
-const loserOf = (m: Match) => (winnerOf(m) === m.home ? m.away! : m.home);
+export const loserOf = (m: Match) => (winnerOf(m) === m.home ? m.away! : m.home);
 const inRound = (s: State, stage: Stage, round: number) => s.matches.filter(m => m.stage === stage && m.round === round).sort((a, b) => a.slot - b.slot);
 
 export function roundName(size: number): string {

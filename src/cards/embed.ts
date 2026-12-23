@@ -24,6 +24,7 @@ function describe(v: View, say: Say): { heading?: string; lines: string[] }[] {
     case "winner": return [{ lines: [`Champions: ${who(v.champion, say)}`, say(v.how), ...(v.runnerUp ? [`Runner-up: ${who(v.runnerUp, say)}`] : [])] }];
     case "cabinet": return [{ lines: [say(v.team.name), v.record.map(([k, n]) => `${k} ${n}`).join(", ")] },
       { heading: "Honours", lines: v.items.length ? v.items.map(i => `${i.place === 1 ? "Champions" : "Runner-up"}: ${say(i.tournament)}, ${i.format}, ${i.date}${i.player ? `, ${say(i.player)}` : ""}`) : ["No trophies yet"] }];
+    case "ranking": return [{ lines: v.rows.length ? v.rows.map((r, i) => `${v.from + i}. ${say(r.team.name)}: ${r.rating} (${r.tournaments} played, latest ${r.latest})`) : ["No finished tournaments yet"] }];
     case "conditions": { const c = v.conditions; return [{ lines: [`Venue: ${say(c.venue)}`, `Pitch: ${say(c.pitch)}`, `Pitch age: ${say(c.age)}`, `Cracks: ${say(c.cracks)}`, `Hardness: ${say(c.hardness)}`] }]; }
   }
 }

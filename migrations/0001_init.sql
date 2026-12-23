@@ -36,6 +36,8 @@ CREATE TABLE trophies (
   tournament_id INTEGER PRIMARY KEY, guild TEXT NOT NULL, team_id INTEGER NOT NULL, player_name TEXT,
   runner_up_id INTEGER, runner_up_player TEXT, won_at INTEGER NOT NULL);
 CREATE INDEX trophies_team ON trophies (team_id);
+-- Each team's rating out of 100 in a finished tournament, for the ranking across tournaments.
+CREATE TABLE ratings (tournament_id INTEGER NOT NULL, seed INTEGER NOT NULL, rating REAL NOT NULL, PRIMARY KEY (tournament_id, seed)) WITHOUT ROWID;
 CREATE TABLE card_jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, channel TEXT NOT NULL, view TEXT NOT NULL, style TEXT NOT NULL, message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'waiting', errors INTEGER NOT NULL DEFAULT 0, waits INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, claimed_at INTEGER);

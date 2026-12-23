@@ -170,7 +170,7 @@ test.each(["180/11 (20)", "180/5 (18.6)", "180/5 (20.1)", "180/5", "-4/2 (3)", "
 
 ### Task 9b: Running ranking
 
-Added 2026-12-23 at the organizer's request; the spec's "Running ranking" section is the rule. Blocked on its two open questions. Needs a service beside `cabinet.ts`, a ranking card, and a place in Tasks 10 and 11. Tests: the weights for 1, 2 and 3 tournaments; a corrected result changes the ranking; servers stay separate.
+Added 2026-12-23 at the organizer's request; the spec's "Running ranking" section is the rule. `src/services/ranking.ts` and a ranking card; `/ranking` for everyone in Task 10, and a page in the panel in Task 11. Tests: the weights for 1, 2 and 3 tournaments; a corrected result changes the ranking; servers stay separate.
 
 ### Task 10: Discord
 

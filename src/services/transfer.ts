@@ -2,6 +2,7 @@ import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Innings, type Rng, type Side } from "../core/model.ts";
 import { defaultSettings, validate } from "../core/settings.ts";
 import { advance, finished, standing } from "./progress.ts";
+import { ratingStatements } from "./ranking.ts";
 import { judge, type Input } from "./results.ts";
 import { keyOf, named, tidy } from "./setup.ts";
 import { entryOf, history, insertMatches, mustOrganize, starterOptions, type Actor, type Match, type State } from "./store.ts";
@@ -145,7 +146,7 @@ export async function importTournament(db: D1Database, exported: string, members
       SELECT ?1, ?2, (SELECT id FROM matches m WHERE m.tournament_id = ?2 AND m.stage = j.value->>'stage' AND m.round = j.value->>'round' AND ifnull(m.group_no, -1) = j.value->>'group' AND m.slot = j.value->>'slot'),
         j.value->>'label', j.value->>'at', 'import', j.value->>'by', j.value->>'what', j.value->>'from', j.value->>'to' FROM json_each(?3) j ORDER BY j.key`).bind(actor.guild, id, JSON.stringify(rows)),
     history(db, actor, "tournament imported", { tournament: id, after: s.name }),
-    ...(over ? importedTrophy(db, s, id, actor) : []),
+    ...(over ? [...importedTrophy(db, s, id, actor), ...ratingStatements(db, s, id)] : []),
   ]);
   return id;
 }
