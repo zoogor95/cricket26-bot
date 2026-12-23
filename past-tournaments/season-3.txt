@@ -14,8 +14,8 @@
 13 | SKR 60/10 (14.2) | BB 64/5 (5.5)
 14 | SKR 107/10 (18) | BAB 112/7 (19)
 15 | PS 42/10 (12.3) | ISK 47/2 (3.4)
-# 16: told as 121/9 in 14.3 overs, which is neither all out nor 20 overs. Entered as all out until the organizer confirms.
-16 | SKR 121/10 (14.3) | KK 101/10 (14.4)
+# 16: the organizer confirmed 121/9 and 14.4 for the chase. An innings of 14.3 overs with a wicket left is unusual but stands as told.
+16 | SKR 121/9 (14.3) | KK 101/10 (14.4) | AS TOLD
 17 | PS 170/10 (17.1) | CT 87/10 (15.3)
 18 | PS 115/10 (15.5) | KK 28/10 (7.1)
 19 | ISK 61/10 (16) | SKR 62/8 (18.4)

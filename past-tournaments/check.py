@@ -5,6 +5,7 @@ T = defaultdict(lambda: dict(p=0, w=0, rf=0, bf=0, ra=0, ba=0)); met = Counter()
 for line in open(sys.argv[1]):
     if line.startswith('#') or not line.strip(): continue
     n, *sides = [x.strip() for x in line.split('|')]; r = []
+    told = sides[-1] == 'AS TOLD' and sides.pop()
     dls = sides.pop() if sides[-1].startswith('DLS') else None
     so = sides.pop()[3:] if sides[-1].startswith('SO') else None
     for s in sides:
@@ -12,7 +13,7 @@ for line in open(sys.argv[1]):
         balls = int(o) * 6 + int(b or 0); assert balls <= 120 and int(w) <= 10, line
         r.append((t, int(runs), int(w), balls))
     (a, ar, aw, ab), (b, br, bw, bb) = r
-    assert aw == 10 or ab == 120, 'first innings unfinished: ' + line
+    assert told or aw == 10 or ab == 120, 'first innings unfinished: ' + line
     if dls:
         # As the ICC does it: the side batting first gets the par score, over the overs the chase lasted.
         by = int(re.search(r'by (\d+) runs', dls)[1]); assert dls.split()[1] == a; ar, aw, ab, bw = br + by, 0, bb, 0
