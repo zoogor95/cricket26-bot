@@ -202,7 +202,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## Titles tally from the organizer (picture, 2026-12-24)
 - Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
-- All 14 recorded champions agree with it (the 13 before the second IPLxPSL edition, and that one). Zoogor's IPLxPSL title is counted under T20
+- All 15 recorded champions agree with it (14 usual tournaments and the second IPLxPSL edition), out of 19 titles. Zoogor's IPLxPSL title is counted under T20
 - It has 4 titles we have no tournament for: one Test for AK, so Test 1; and three T20 (two for AJ, one for AK), which must be T20 Seasons 1, 4 and 5
 - It disagrees with "MD" as the Season 4 IPLxPSL champion (section 6), since MD has none here: asked the organizer
 - Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
