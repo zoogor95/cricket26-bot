@@ -200,6 +200,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
 - Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
 
+## Titles tally from the organizer (picture, 2026-12-24)
+- Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
+- All 14 recorded champions agree with it (the 13 before the second IPLxPSL edition, and that one). Zoogor's IPLxPSL title is counted under T20
+- It has 4 titles we have no tournament for: one Test for AK, so Test 1; and three T20 (two for AJ, one for AK), which must be T20 Seasons 1, 4 and 5
+- It disagrees with "MD" as the Season 4 IPLxPSL champion (section 6), since MD has none here: asked the organizer
+- Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
