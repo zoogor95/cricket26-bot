@@ -29,8 +29,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 3. Test 2 (Test 1 is unrecorded)
 - Tests. 8 teams in two groups. A: Seattle Strikers, Beast Bashers, Rajasthan Raptors, Calgary Titans. B: Surrey Knight Riders, Bay Area Battalions, Punjab Stars, Coventry Crusaders
-- Results in test-2.txt
-- Still needed: the rest of the results, dates, how the knockouts worked
+- Each pair in a group met once (12 matches). The top team of each group went straight to the final
+- Champion: Seattle Strikers. Runner-up: Surrey Knight Riders. All 13 results are in test-2.txt
+- Still needed: dates
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
