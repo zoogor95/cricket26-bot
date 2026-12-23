@@ -7,11 +7,11 @@ const isPng = (b: ArrayBuffer) => {
 };
 const limit = (message: string): "rate" | "daily" => (/time limit exceeded|today|daily/i.test(message) ? "daily" : "rate");
 
-/** Draws HTML as a PNG with Cloudflare's hosted browser. Never throws. */
+/** Draws HTML as a PNG with Cloudflare's hosted browser. The picture grows if the page is taller than height. Never throws. */
 export async function renderPng(env: Pick<Env, "BROWSER">, html: string, width: number, height: number): Promise<Rendered> {
   const draw = async (): Promise<Rendered> => {
     try {
-      const r = await env.BROWSER.quickAction("screenshot", { html, viewport: { width, height }, gotoOptions: { waitUntil: "load" } });
+      const r = await env.BROWSER.quickAction("screenshot", { html, viewport: { width, height }, screenshotOptions: { fullPage: true }, gotoOptions: { waitUntil: "load" } });
       if (r.status === 429) return { ok: false, reason: limit(await r.text()) };
       if (!r.ok) return { ok: false, reason: "error" };
       const png = await r.arrayBuffer();

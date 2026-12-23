@@ -1,5 +1,6 @@
 CREATE TABLE guilds (id TEXT PRIMARY KEY, organizer_role TEXT, channel TEXT, options TEXT);
-CREATE TABLE images (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, type TEXT NOT NULL, bytes BLOB NOT NULL);
+-- Image ids are random, because anyone with an image's address can see it.
+CREATE TABLE images (id INTEGER PRIMARY KEY, guild TEXT NOT NULL, type TEXT NOT NULL, bytes BLOB NOT NULL);
 CREATE TABLE teams (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, name TEXT NOT NULL, key TEXT NOT NULL, image INTEGER, UNIQUE (guild, key));
 CREATE TABLE team_aliases (guild TEXT NOT NULL, key TEXT NOT NULL, team_id INTEGER NOT NULL, PRIMARY KEY (guild, key));
 CREATE TABLE tournaments (
@@ -36,7 +37,10 @@ CREATE TABLE trophies (
   runner_up_id INTEGER, runner_up_player TEXT, won_at INTEGER NOT NULL);
 CREATE INDEX trophies_team ON trophies (team_id);
 CREATE TABLE card_jobs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, channel TEXT NOT NULL, view TEXT NOT NULL, style TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'waiting', tries INTEGER NOT NULL DEFAULT 0, claimed_at INTEGER);
+  id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, channel TEXT NOT NULL, view TEXT NOT NULL, style TEXT NOT NULL, message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'waiting', errors INTEGER NOT NULL DEFAULT 0, waits INTEGER NOT NULL DEFAULT 0, posts INTEGER NOT NULL DEFAULT 0, claimed_at INTEGER);
 CREATE INDEX card_jobs_status ON card_jobs (status, id);
+-- One row: when the hosted browser was last used, and until when its daily allowance is used up.
+CREATE TABLE browser (id INTEGER PRIMARY KEY CHECK (id = 1), last_at INTEGER NOT NULL, out_until INTEGER NOT NULL);
+INSERT INTO browser VALUES (1, 0, 0);
 CREATE TABLE notices (submission_id INTEGER NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (submission_id, kind)) WITHOUT ROWID;

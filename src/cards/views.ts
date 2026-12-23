@@ -1,0 +1,154 @@
+import type { Conditions } from "../core/conditions.ts";
+import { other, type Format, type Result, type Side } from "../core/model.ts";
+import { formatInnings, knockoutWinner } from "../core/score.ts";
+import type { Cabinet } from "../services/cabinet.ts";
+import { counts, isKnockout, matchLabel, roundName, standing, tables } from "../services/progress.ts";
+import { headline } from "../services/results.ts";
+import { conditionsText, entryOf, started, type Match, type State } from "../services/store.ts";
+
+/** id is null for a seed that hasn't been drawn. */
+export type TeamView = { id: number | null; name: string; player: string | null; image: number | null };
+export type Head = { tournament: string | null; logo: number | null; title: string; page?: [number, number] };
+/** where is the venue and conditions. scores are in the same order as the teams. */
+export type MatchLine = { home: TeamView; away: TeamView | null; scores: [string, string] | null; note: string | null; winner: Side | null; where: string | null };
+export type TableRow = { team: TeamView; played: number; won: number; lost: number; tied: number; drawn: number; noResult: number; points: number; rate: string; level: boolean; withdrawn: boolean };
+
+export type Announcement = { kind: "announcement"; head: Head; banner: number | null; facts: [string, string][]; groups: { title: string | null; teams: TeamView[] }[] };
+export type Fixtures = { kind: "fixtures"; head: Head; sections: { title: string; resting: string[]; matches: MatchLine[] }[] };
+export type DrawView = { kind: "draw"; head: Head; seed: number; team: TeamView; group: string | null; left: number };
+export type ResultView = { kind: "result"; head: Head; first: { team: TeamView; innings: string[] }; second: { team: TeamView; innings: string[] }; winner: "first" | "second" | null; headline: string; pending: boolean; where: string | null };
+export type TableView = { kind: "table"; head: Head; rateName: "NRR" | "Ratio"; groups: { title: string | null; through: number; rows: TableRow[] }[] };
+export type BracketView = { kind: "bracket"; head: Head; rounds: { title: string; matches: (MatchLine | null)[] }[]; third: MatchLine | null };
+export type Winner = { kind: "winner"; head: Head; banner: number | null; champion: TeamView; runnerUp: TeamView | null; how: string };
+export type CabinetView = { kind: "cabinet"; head: Head; team: TeamView; record: [string, number][]; items: { place: 1 | 2; tournament: string; format: string; player: string | null; date: string }[] };
+export type ConditionsView = { kind: "conditions"; head: Head; conditions: Conditions };
+export type View = Announcement | Fixtures | DrawView | ResultView | TableView | BracketView | Winner | CabinetView | ConditionsView;
+
+export const FORMAT_NAMES: Record<Format, string> = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test" };
+export const STRUCTURE_NAMES = { RR: "Round robin", RR_PLAYOFFS: "Round robin, then playoffs", GROUPS_KO: "Groups, then knockouts", KO: "Knockout" } as const;
+const groupName = (n: number) => `Group ${"ABCDE"[n]}`;
+
+const head = (s: State, title: string): Head => ({ tournament: s.name, logo: s.image, title });
+function team(s: State, seed: number): TeamView {
+  const e = entryOf(s, seed);
+  return e ? { id: e.team, name: e.name, player: e.playerName, image: e.image } : { id: null, name: `Seed ${seed}`, player: null, image: null };
+}
+const innings = (r: Result, side: Side) => (r.score?.[side] ?? []).map(formatInnings);
+
+function line(s: State, m: Match): MatchLine {
+  const r = m.result, away = m.away === null ? null : team(s, m.away);
+  const winner = r ? (isKnockout(m) ? knockoutWinner(r) : r.outcome === "home" || r.outcome === "away" ? r.outcome : null) : null;
+  return { home: team(s, m.home), away, winner, where: m.conditions && conditionsText(m.conditions),
+    scores: r?.score ? [innings(r, "home").join(" & "), innings(r, "away").join(" & ")] : null, note: r ? headline(s, m, r) : null };
+}
+
+export function announcement(s: State): Announcement {
+  const groups = [...new Set(s.seeds.map(x => x.group))].sort((a, b) => (a ?? 0) - (b ?? 0));
+  const each = s.structure === "GROUPS_KO" ? `Top ${s.settings.qualifiers} from each group` : s.structure === "RR_PLAYOFFS" ? `Top ${s.settings.playoffTeams}` : null;
+  return { kind: "announcement", head: head(s, "New tournament"), banner: s.image,
+    facts: [["Match format", FORMAT_NAMES[s.format]], ["Structure", STRUCTURE_NAMES[s.structure]], ["Teams", String(s.seeds.length || s.entries.length)],
+      ...(s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
+      ...(each ? [["Qualify", each] as [string, string]] : [])],
+    groups: groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
+      : [{ title: null, teams: s.entries.map(e => ({ id: e.team, name: e.name, player: e.playerName, image: e.image })) }] };
+}
+
+/** All fixtures, or those that pick chooses. */
+export function fixturesView(s: State, pick: (m: Match) => boolean = () => true, title = "Fixtures"): Fixtures {
+  const sections = new Map<string, Fixtures["sections"][number]>(), size = (m: Match) => s.matches.filter(x => x.stage === m.stage && x.round === m.round).length;
+  for (const m of s.matches.filter(m => pick(m) && (counts(s, m) || m.away === null))) {
+    const n = size(m), name = m.stage !== "knockout" || n === 1 ? matchLabel(s, m) : n === 8 ? roundName(n) : `${roundName(n)}s`;
+    const section = sections.get(name) ?? { title: name, resting: [], matches: [] };
+    if (m.away === null) section.resting.push(team(s, m.home).name); else section.matches.push(line(s, m));
+    sections.set(name, section);
+  }
+  for (const [name, section] of sections) {
+    const m = s.matches.find(x => matchLabel(s, x) === name);
+    if (!m || isKnockout(m)) continue;
+    const playing = new Set(s.matches.filter(x => x.stage === m.stage && x.group === m.group && x.round === m.round).flatMap(x => [x.home, x.away]));
+    section.resting = s.seeds.filter(x => x.group === m.group && x.withdrawn !== "void" && !playing.has(x.seed)).map(x => team(s, x.seed).name);
+  }
+  return { kind: "fixtures", head: head(s, title), sections: [...sections.values()] };
+}
+
+export function drawView(s: State, seed: number): DrawView {
+  const group = s.seeds.find(x => x.seed === seed)?.group ?? null;
+  return { kind: "draw", head: head(s, "The draw"), seed, team: team(s, seed), group: group === null ? null : groupName(group), left: s.seeds.filter(x => x.team === null).length };
+}
+
+/** A match's result, or one still waiting to be confirmed. */
+export function resultView(s: State, m: Match, r: Result = m.result!, pending = false): ResultView {
+  const first = r.score?.battedFirst ?? "home", second = other(first), won = line(s, { ...m, result: r }).winner;
+  const side = (x: Side) => ({ team: team(s, x === "home" ? m.home : m.away!), innings: innings(r, x) });
+  return { kind: "result", head: head(s, matchLabel(s, m)), first: side(first), second: side(second), winner: won === null ? null : won === first ? "first" : "second",
+    headline: headline(s, m, r), pending, where: m.conditions && conditionsText(m.conditions) };
+}
+
+const signed = (n: number) => { const t = Math.abs(n).toFixed(3); return t === "0.000" ? t : (n < 0 ? "-" : "+") + t; };
+
+export function tableView(s: State): TableView {
+  const through = s.structure === "GROUPS_KO" ? s.settings.qualifiers : s.structure === "RR_PLAYOFFS" ? s.settings.playoffTeams : 0, begun = started(s);
+  return { kind: "table", head: head(s, "Table"), rateName: s.format === "TEST" ? "Ratio" : "NRR", groups: tables(s).map(t => ({
+    title: t.group === null ? null : groupName(t.group), through,
+    rows: t.rows.map(r => ({ team: team(s, r.team), played: r.played, won: r.won, lost: r.lost, tied: r.tied, drawn: r.drawn, noResult: r.noResult, points: r.points,
+      rate: s.format === "TEST" ? r.ratio.toFixed(3) : signed(r.nrr), level: begun && t.complete && r.level, withdrawn: !!s.seeds.find(x => x.seed === r.team)!.withdrawn })) })) };
+}
+
+/** The knockouts so far, with later rounds left open. Null if they haven't been reached. */
+export function bracketView(s: State): BracketView | null {
+  const all = s.matches.filter(m => m.stage === "knockout"), rounds: BracketView["rounds"] = [];
+  let size = all.filter(m => m.round === 1).length;
+  if (!size) return null;
+  for (let round = 1; size >= 1; round++, size /= 2) {
+    const now = all.filter(m => m.round === round);
+    rounds.push({ title: size === 1 || size === 8 ? roundName(size) : `${roundName(size)}s`, matches: Array.from({ length: size }, (_, slot) => { const m = now.find(x => x.slot === slot); return m ? line(s, m) : null; }) });
+  }
+  const third = s.matches.find(m => m.stage === "third");
+  return { kind: "bracket", head: head(s, "Knockouts"), rounds, third: third ? line(s, third) : null };
+}
+
+export function winnerView(s: State): Winner | null {
+  const { champion, runnerUp } = standing(s);
+  if (champion === null) return null;
+  const final = s.structure === "RR" ? null : s.matches.filter(m => m.stage === "knockout").sort((a, b) => b.round - a.round)[0]!;
+  const top = final ? null : tables(s)[0]!.rows.find(r => r.team === champion)!;
+  return { kind: "winner", head: head(s, "Champions"), banner: s.image, champion: team(s, champion), runnerUp: runnerUp === null ? null : team(s, runnerUp),
+    how: final ? headline(s, final, final.result!) : `Top of the table with ${top!.points} points` };
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (at: number) => { const d = new Date(at); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+export function cabinetView(c: Cabinet): CabinetView {
+  const item = (place: 1 | 2) => (t: Cabinet["trophies"][number]) => ({ place, tournament: t.tournament, format: FORMAT_NAMES[t.format], player: t.player, date: day(t.at) });
+  return { kind: "cabinet", head: { tournament: null, logo: null, title: "Trophy cabinet" }, team: { id: c.id, name: c.name, player: null, image: c.image },
+    record: [["Titles", c.trophies.length], ["Runner-up", c.runnerUps.length], ["Played in", c.tournaments], ["Won", c.won], ["Lost", c.lost], ...(c.tied ? [["Tied", c.tied] as [string, number]] : []), ...(c.drawn ? [["Drawn", c.drawn] as [string, number]] : [])],
+    items: [...c.trophies.map(item(1)), ...c.runnerUps.map(item(2))] };
+}
+
+export const conditionsView = (conditions: Conditions, title: string, tournament: string | null = null): ConditionsView =>
+  ({ kind: "conditions", head: { tournament, logo: null, title }, conditions });
+
+/** Packs lists into pages holding at most max items, keeping each list together where it fits. */
+function pack<T, I>(lists: T[], items: (t: T) => I[], withItems: (t: T, items: I[]) => T, max: number, maxLists = Infinity): T[][] {
+  const out: T[][] = [];
+  let room = 0;
+  for (const list of lists) for (let from = 0, all = items(list); from === 0 || from < all.length; from += max) {
+    const part = all.slice(from, from + max), cost = Math.max(1, part.length);
+    if (cost > room || out.at(-1)!.length >= maxLists) { out.push([]); room = max; }
+    out.at(-1)!.push(withItems(list, part));
+    room -= cost;
+  }
+  return out;
+}
+
+/** Splits a view into cards that can be read on a phone. */
+export function pages(v: View): View[] {
+  let all: View[] = [v];
+  if (v.kind === "fixtures") all = pack(v.sections, x => x.matches, (x, matches) => ({ ...x, matches }), 8, 4).map(sections => ({ ...v, sections }));
+  if (v.kind === "table") all = pack(v.groups, x => x.rows, (x, rows) => ({ ...x, rows }), 16).map(groups => ({ ...v, groups }));
+  if (v.kind === "bracket" && v.rounds[0]!.matches.length > 4) all = [{ ...v, rounds: v.rounds.slice(0, 1), third: null }, { ...v, rounds: v.rounds.slice(1) }];
+  if (v.kind === "cabinet" && v.items.length > 7) all = Array.from({ length: Math.ceil(v.items.length / 7) }, (_, i) => ({ ...v, items: v.items.slice(i * 7, i * 7 + 7) }));
+  if (!all.length) all = [v];
+  return all.length === 1 ? all : all.map((p, i) => ({ ...p, head: { ...p.head, page: [i + 1, all.length] } }));
+}

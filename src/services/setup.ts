@@ -171,6 +171,12 @@ const SIGNATURES: [string, (b: Uint8Array) => boolean][] = [
 ];
 export const MAX_IMAGE_BYTES = 1024 * 1024;
 
+/** 52 random bits. */
+function imageId(): number {
+  const [a, b] = crypto.getRandomValues(new Uint32Array(2));
+  return (a! & 0xfffff) * 2 ** 32 + b!;
+}
+
 /** Sets, replaces or (with null) removes an image. The type is read from the file itself, never taken on trust. */
 export async function setImage(db: D1Database, target: { team: number } | { tournament: number }, image: Image | null, actor: Actor): Promise<void> {
   mustOrganize(actor);
@@ -183,7 +189,7 @@ export async function setImage(db: D1Database, target: { team: number } | { tour
   await db.batch([
     db.prepare(`DELETE FROM images WHERE id = (SELECT image FROM ${table} WHERE id = ?)`).bind(id),
     ...(image ? [
-      db.prepare("INSERT INTO images (guild, type, bytes) VALUES (?, ?, ?)").bind(actor.guild, type!, image.bytes),
+      db.prepare("INSERT INTO images (id, guild, type, bytes) VALUES (?, ?, ?, ?)").bind(imageId(), actor.guild, type!, image.bytes),
       db.prepare(`UPDATE ${table} SET image = last_insert_rowid() WHERE id = ?`).bind(id),
     ] : [db.prepare(`UPDATE ${table} SET image = NULL WHERE id = ?`).bind(id)]),
     history(db, actor, image ? "image changed" : "image removed", { ...(isTeam ? {} : { tournament: id }), label: name })]);

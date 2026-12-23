@@ -168,6 +168,10 @@ test.each(["180/11 (20)", "180/5 (18.6)", "180/5 (20.1)", "180/5", "-4/2 (3)", "
 - [ ] **Step 1:** Failing tests: every view gives HTML and embeds holding the same names and scores; 16 teams appear exactly once; `<script>` in a team name is escaped; a picture is not requested within 10 seconds of the last; `rate` waits and tries again; `daily` or two errors posts embeds; a job is posted once even if two runs overlap; embeds stay within Discord's size limits.
 - [ ] **Step 2:** Run, expect FAIL. **Step 3:** Implement. Fonts are Barlow and Barlow Condensed (Open Font License), embedded in the HTML so nothing outside is loaded; ask before downloading them. **Step 4:** Run, expect PASS. Render one of each card, look at every one, fix what looks wrong, and send the user the set for approval. **Step 5:** Commit.
 
+### Task 9b: Running ranking
+
+Added 2026-12-23 at the organizer's request; the spec's "Running ranking" section is the rule. Blocked on its two open questions. Needs a service beside `cabinet.ts`, a ranking card, and a place in Tasks 10 and 11. Tests: the weights for 1, 2 and 3 tournaments; a corrected result changes the ranking; servers stay separate.
+
 ### Task 10: Discord
 
 **Files:** Create `src/discord/*`; Modify `src/index.ts`; Test `test/discord/`

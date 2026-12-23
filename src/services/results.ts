@@ -30,12 +30,17 @@ export function judge(s: State, m: Match, input: Input): Result {
   }
 }
 
-export function resultText(s: State, m: Match, r: Result | null): string | null {
-  if (!r) return null;
+/** What happened, without the scores. */
+export function headline(s: State, m: Match, r: Result): string {
   const side = r.outcome === "home" || r.outcome === "away" ? r.outcome : null, through = r.superOver ?? r.through;
-  const head = side ? `${sideName(s, m, side)} won ${margin(r)}`
+  return side ? `${sideName(s, m, side)} won ${margin(r)}`
     : r.superOver ? `Tied, ${sideName(s, m, r.superOver)} won the Super Over`
     : `${r.outcome === "none" ? "No result" : r.outcome === "tie" ? "Match tied" : "Match drawn"}${through ? `, ${sideName(s, m, through)} go through` : ""}`;
+}
+
+export function resultText(s: State, m: Match, r: Result | null): string | null {
+  if (!r) return null;
+  const head = headline(s, m, r);
   if (!r.score) return head;
   const innings = (x: Side) => `${sideName(s, m, x)} ${r.score![x].map(formatInnings).join(" & ")}`;
   return `${head} (${innings(r.score.battedFirst)}, ${innings(other(r.score.battedFirst))})`;

@@ -1,6 +1,6 @@
 # Cricket 26 tournament bot: design
 
-Status: features approved 2026-12-23. The move to Cloudflare and the control panel await approval.
+Status: approved 2026-12-23. The running ranking was added afterwards and has open questions.
 
 Items marked **(call)** are Claude's proposals, not something the organizer asked for.
 
@@ -206,6 +206,13 @@ Tournament posts are pictures drawn by Cloudflare's hosted browser, in one match
 - Each picture has a text description for screen readers. If a picture can't be drawn, the bot posts the same information as a Discord built-in card.
 - The free plan allows one picture every 10 seconds and 10 minutes of browser time a day. The result itself is saved and answered at once; its picture follows. Several pictures wait in line.
 - When the daily allowance runs out, posts use Discord's built-in cards until it resets at midnight UTC. The bot never moves to a paid plan by itself.
+
+## Running ranking
+
+Asked for by the organizer on 2026-12-23: one ranking of teams across all tournaments.
+
+- Ranking = (latest tournament's rating + 0.9 x the one before + 0.9^2 x the one before that + ...) / number of tournaments.
+- Open, for the organizer: how a team earns its rating in one tournament, and whether a missed tournament counts as zero or is skipped.
 
 ## Control panel
 
