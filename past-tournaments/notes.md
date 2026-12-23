@@ -179,12 +179,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - From the organizer's scoring app: "T20 S9", The League, Vancouver, tour ID wslr4482. No dates shown there. The first match was on 2026-01-12 and the final on 2026-03-11
 - Champion: Mumbai Mahayoddhas. Runner-up: Calgary Titans
 - Player of the tournament: Matt Henry
-- 8 teams in season-9-table.txt. San Remo Facebook Party (SRF) are new, owner not known yet. Surrey are listed but played no matches: they probably dropped out before the start
+- 8 teams in season-9-table.txt. San Remo Facebook Party (SRF, also SRFP) are new. Owner: 47twentysever (organizer, 2026-12-24, spelling as typed; asked if it is 47twentyseven). Surrey are listed but played no matches: they probably dropped out before the start
 - The table fits a single round robin of the other 7 teams (21 matches) with 20 played. The missing one must be Coventry v Bay Area, which is why neither has a Q or E mark
 - All 20 results are in season-9.txt. Order, wins, losses, points and net run rates match the table for all 7 teams that played
 - Match 20 (Punjab v Bay Area): the app shows Punjab 89/9 after 11 overs, but counts them as all out in the table, so one batter probably didn't bat. Recorded as 89/10
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
-- Still needed: San Remo's owner
+- Complete: ready to add to the bot
 
 ## 18. T20 Season 10, second IPLxPSL edition
 - "The IPL XPSL is T20" (organizer, 2026-12-24), so it takes the next T20 number after Season 9, as Season 4 did: Season 10. Told the organizer; change it if they object
