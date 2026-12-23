@@ -2,6 +2,7 @@ import t10Season2Table from "../fixtures/past/t10-2-table.txt?raw";
 import leagueCupTable from "../fixtures/past/league-cup-2-table.txt?raw";
 import season7Table from "../fixtures/past/season-7-table.txt?raw";
 import season8Table from "../fixtures/past/season-8-table.txt?raw";
+import season9Table from "../fixtures/past/season-9-table.txt?raw";
 import t10Season3Table from "../fixtures/past/t10-3-table.txt?raw";
 import fortyOver3Table from "../fixtures/past/40-over-3-table.txt?raw";
 import season6Table from "../fixtures/past/season-6-table.txt?raw";
@@ -18,7 +19,7 @@ import { entryOf, load, seedName, type State } from "../../src/services/store.ts
 import { statistics } from "../../src/services/stats.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { TEAMS, fortyOver3, leagueCup2, season2, season3, season6, season7, season8, super40, t10Real, t10Season2, t10Season3, t10Smash, teamsOf, test2, test3 } from "../past.ts";
+import { TEAMS, fortyOver3, leagueCup2, season2, season3, season6, season7, season8, season9, super40, t10Real, t10Season2, t10Season3, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -457,6 +458,30 @@ describe("40 Over Season 3", () => {
   });
 });
 
+describe("T20 Season 9", () => {
+  test("matches the organizer's table for the seven teams that played", async () => {
+    const { s } = await add(season9), rows = tableView(s).groups[0]!.rows, theirs = theirTable(season9Table).filter(t => t[0] !== "SKR");
+    expect(rows.map(r => [shortNames.get(r.team.name), r.played, r.won, r.lost, r.points].join(" "))).toEqual(theirs.map(t => t.slice(0, 5).join(" ")));
+    expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![5])) > 0.0051).map(r => `${r.team.name} ${r.rate}`)).toEqual([]);
+    expect([ends(s), winnerView(s)!.how, s.past!.from, s.finishedAt, s.settings.season]).toEqual([["Mumbai Mahayoddhas", "Calgary Titans"], "Mumbai Mahayoddhas won by 46 runs", noon("2026-01-12"), noon("2026-03-11"), 9]);
+    expect(bracketView(s)!.rounds.map(r => r.matches.map(x => x!.note))).toEqual([["Mumbai Mahayoddhas won by 7 wickets", "Punjab Stars won by 2 wickets"], ["Calgary Titans won by 137 runs"], ["Mumbai Mahayoddhas won by 46 runs"]]);
+    expect(s.past!.notes.slice(4)).toEqual(["Never played, so nobody got points: Coventry Crusaders v Bay Area Battalions."]);
+  });
+  test("Surrey, who never played, get no tournament and no rating from it", async () => {
+    const guild = newGuild();
+    await add(season8, guild);
+    const id = await teamId(guild, "Surrey Knight Riders"), before = await cabinet(db, guild, id), { s } = await add(season9, guild), after = await cabinet(db, guild, id);
+    expect([before.tournaments, after.tournaments, rateTournament(s).size]).toEqual([1, 1, 7]);
+    expect([after.won, after.lost]).toEqual([before.won, before.lost]);
+  });
+  test("San Remo's missing owner is pointed out, and nobody is guessed", async () => {
+    const org = organizer(newGuild()), c = await checkPast(db, season9, org);
+    expect(c.warnings).toContain("No owner is given for San Remo Facebook Party.");
+    await addPast(db, season9, org);
+    expect((await rows("SELECT owner_name FROM teams WHERE guild = ? AND name = 'San Remo Facebook Party'", org.guild))[0].owner_name).toBeNull();
+  });
+});
+
 test("a season and a trophy are kept, and only what is written", async () => {
   const org = organizer(newGuild()), settings = async (text: string) => (await load(db, org.guild, await addPast(db, text, org))).settings;
   const plain = test2.replace(/^(Season|Trophy): .*\n/gm, ""), more = (lines: string, name: string) => plain.replace("Tournament: Test 2", `Tournament: ${name}\n${lines}`);
@@ -467,9 +492,9 @@ test("a season and a trophy are kept, and only what is written", async () => {
   await expect(settings(more("Trophy: T20", "D"))).rejects.toThrow('"Trophy" can be: Test; IPL edition; World Cup edition.');
 });
 test("the organizer's tournaments have their format's trophy and their season", async () => {
-  const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "The League, Season 8": season8, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "T10 Super Clash, Season 3": t10Season3, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2, "40 Over, Season 3": fortyOver3 };
+  const org = organizer(newGuild()), all = { "The League, Season 2": season2, "The League, Season 3": season3, "The League, Season 6": season6, "The League, Season 7": season7, "The League, Season 8": season8, "The League, Season 9": season9, "Test 2": test2, "Test Championship 3": test3, "T10 Smash, Season 1": t10Real, "T10, Season 2": t10Season2, "T10 Super Clash, Season 3": t10Season3, "Super 40, Season 1": super40, "The League Cup, Season 2": leagueCup2, "40 Over, Season 3": fortyOver3 };
   const got = await Promise.all(Object.values(all).map(t => checkPast(db, t, org)));
-  expect(got.map(c => c.trophy)).toEqual(["T20, Season 2", "T20, Season 3", "T20, Season 6", "T20, Season 7", "T20, Season 8", "Test, Season 2", "Test, Season 3", "T10, Season 1", "T10, Season 2", "T10, Season 3", "40 Over, Season 1", "40 Over, Season 2", "40 Over, Season 3"]);
+  expect(got.map(c => c.trophy)).toEqual(["T20, Season 2", "T20, Season 3", "T20, Season 6", "T20, Season 7", "T20, Season 8", "T20, Season 9", "Test, Season 2", "Test, Season 3", "T10, Season 1", "T10, Season 2", "T10, Season 3", "40 Over, Season 1", "40 Over, Season 2", "40 Over, Season 3"]);
 });
 
 test("NOT PLAYED takes no scores and is only for the league", async () => {

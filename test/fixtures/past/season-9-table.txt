@@ -1,0 +1,11 @@
+# T20 Season 9: the organizer's league table, from their scoring app. Used to check the results.
+# SRF is San Remo Facebook Party, a new team. The last column is the app's mark: Q through, E out, - no mark.
+# team | played | won | lost | points | NRR | mark
+CT | 6 | 6 | 0 | 12 | 4.91 | Q
+MM | 6 | 4 | 2 | 8 | 2.10 | Q
+HH | 6 | 3 | 3 | 6 | -0.37 | Q
+PS | 6 | 2 | 4 | 4 | -0.71 | E
+CC | 5 | 2 | 3 | 4 | -1.11 | -
+BAB | 5 | 2 | 3 | 4 | -1.60 | -
+SRF | 6 | 1 | 5 | 2 | -3.61 | E
+SKR | 0 | 0 | 0 | 0 | 0.00 | -

@@ -16,6 +16,8 @@ import season7Playoffs from "./fixtures/past/season-7-playoffs.txt?raw";
 import season7League from "./fixtures/past/season-7.txt?raw";
 import season8Playoffs from "./fixtures/past/season-8-playoffs.txt?raw";
 import season8League from "./fixtures/past/season-8.txt?raw";
+import season9Playoffs from "./fixtures/past/season-9-playoffs.txt?raw";
+import season9League from "./fixtures/past/season-9.txt?raw";
 import t10Season3Playoffs from "./fixtures/past/t10-3-playoffs.txt?raw";
 import t10Season3League from "./fixtures/past/t10-3.txt?raw";
 import fortyOver3Playoffs from "./fixtures/past/40-over-3-playoffs.txt?raw";
@@ -29,6 +31,8 @@ export const TEAMS: Record<string, string> = {
   SS: "Seattle Strikers | Provoked AJ", BAB: "Bay Area Battalions | AK", PS: "Punjab Stars | MD PS", SKR: "Surrey Knight Riders | Brar", CC: "Coventry Crusaders | Bewda Sammy",
   BB: "Beast Bashers | Lord Beast", RR: "Rajasthan Raptors | Loki", KK: "Karachi Karazies | Zoogoker", CT: "Calgary Titans | the OG Maniac", ISK: "Indori Super Kings | Loki 007",
   HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite | Karthik", DC: "DC Chargers | Prish", MM: "Mumbai Mahayoddhas | Madblazer2", PP: "Punjabi Patanders | Harshaib",
+  /** The owner isn't known yet. */
+  SRF: "San Remo Facebook Party",
 };
 export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | ${TEAMS[x]}`).join("\n")}\n`;
 
@@ -286,3 +290,22 @@ ${fortyOver3League}17 | CT | SKR | NOT FINISHED
 19 | CT | PS | NOT PLAYED
 Playoffs
 ${fortyOver3Playoffs}`;
+
+export const season9 = `Tournament: The League, Season 9
+Format: T20
+Season: 9
+Trophy: T20
+Structure: Round robin, then playoffs
+Playoff style: Qualifiers and Eliminator (IPL)
+Started: 2026-01-12
+Finished: 2026-03-11
+Note: Surrey Knight Riders are in the organizer's table but never played. They probably dropped out before the start, so they are left out here.
+Note: Match 20: the app shows Punjab Stars 89/9 (11), but its table counts them as all out. It is recorded as 89 all out, which gives both teams' net run rates.
+Note: Punjab Stars finished fourth and played the Eliminator, though the app marks them as out.
+Note: Player of the tournament: Matt Henry.
+
+${teamsOf("CT", "MM", "HH", "PS", "CC", "BAB", "SRF")}
+League
+${season9League}25 | CC | BAB | NOT PLAYED
+Playoffs
+${season9Playoffs}`;

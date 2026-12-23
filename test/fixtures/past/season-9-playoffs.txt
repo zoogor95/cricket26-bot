@@ -1,0 +1,9 @@
+# T20 Season 9, playoffs (IPL style). From the organizer's screenshots. The first side batted first.
+# Qualifier 1, 1st v 2nd. 2026-02-09, Old Trafford
+21 | CT 44/10 (11.4) | MM 48/3 (6.1)
+# Eliminator, 3rd v 4th. 2026-02-10, The Oval
+22 | HH 103/10 (13.3) | PS 104/8 (16.5)
+# Qualifier 2. 2026-02-13, Edgbaston
+23 | CT 200/9 (20) | PS 63/10 (8.2)
+# Final. 2026-03-11, Lord's
+24 | MM 92/10 (12.1) | CT 46/10 (10.2)
