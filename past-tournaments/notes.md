@@ -61,15 +61,16 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24): sides come from both leagues
 - T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
 - The organizer will fill this in later, once they remember who owned which franchise
-- Champion: "MD", taken as MD PS (owner of Punjab Stars). Which franchise is not known yet
+- Champion: AK or AJ, from the titles tallies below. "MD" was given first, but MD PS's own tallies show no title for MD
+- Finished between 2024-03-17 (the Super 40 final) and 2024-06-11 (the first tally)
 - Still needed: everything else (franchises and owners, dates, format, results)
 
 ## 7. World Cup edition, Season 5 (skipped for now)
 - It was T20 Season 5 (confirmed 2026-12-24)
-- Finished on or shortly before 2024-06-28, from the tally posted "after t20WC"
+- Champion: AJ (Provoked AJ, owner of Seattle Strikers), from the tallies of 2024-06-11 and 2024-06-28. It finished between those dates
 - Played after IPL Season 4, with national sides instead of the usual teams. A special tournament, like the IPL one
 - The organizer will fill this in later
-- Still needed: everything (name, format, sides and who played them, champion, dates, results)
+- Still needed: everything else (name, format, sides and who played them, runner-up, start date, results)
 
 ## 8. Test Championship 3
 - Tests. 6 teams in one group: Surrey Knight Riders, Bay Area Battalions, Coventry Crusaders, Punjab Stars, Calgary Titans, Karachi Karazies. Round robin, then straight to the final (top two)
@@ -214,7 +215,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A seventh tally, posted by MD PS on 2024-09-16, two days after the T20 Season 6 final, agrees too (11 titles). It says "Updated", so an older one probably exists
 - An eighth tally, posted by MD PS on 2024-08-25, the day of the Test Championship 3 final, agrees too (10 titles). Siut, Prish and Karthik are not on it yet; they are by 2024-09-16. Houston, DC Chargers and Deccan also first appear in T20 Season 6, in between, so Siut is Siuuuu-ball. All eight tallies spell Brar this way
 - A ninth tally, posted by MD PS on 2024-06-28, "updated Trophy Cabinet after t20WC", agrees too (9 titles). So the World Cup edition (T20 Season 5) finished on or shortly before 2024-06-28. The T20 trophy missing from the tally before this one is the World Cup winner's
-- Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
+- A tenth tally, posted by MD PS on 2024-06-11 ("here is Trophy Cabinet of each player", probably the first one), has 8 titles: the ninth's without one T20 trophy for AJ. So AJ won the World Cup edition (T20 Season 5), and Season 4 had finished by 2024-06-11
+- Test 1 was AK's by elimination: Tests 2 and 3 were AJ's and Sammy's, and AK has one Test title
+- Still needed: which of T20 Seasons 1 and 4 was AK's (AJ won the other)
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
