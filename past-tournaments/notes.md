@@ -15,7 +15,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - 8 teams: Bay Area Battalions, Beast Bashers, Coventry Crusaders, Karachi Karazies, Punjab Stars, Rajasthan Raptors, Seattle Strikers, Surrey Knight Riders (current names; some were different then)
 - T20. One group, double round robin (56 matches), then IPL-style playoffs: Qualifier 1, Eliminator, Qualifier 2, final
 - Champion: Seattle Strikers. Runner-up: Bay Area Battalions. All 60 results are in season-2.txt (league) and season-2-playoffs.txt
-- Still needed: finish date, and the three owners above that are not known
+- Played from 2023-09-11 (first match) to 2023-10-02 (final)
+- Still needed: the three owners above that are not known
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
