@@ -8,7 +8,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Beast Bashers: a past team, owned by Lord Beast, who has left the channel. Keep its records and ranking.
 
 - Owners are the same in every tournament, past ones included, unless the organizer says otherwise.
-- Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar (spelling to check), Rajasthan Raptors = Loki
+- Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar, Rajasthan Raptors = Loki
 - Indori Super Kings = Loki 007 (left the channel). A different person from Loki, who owns Rajasthan Raptors: never merge the two
 - Calgary Titans = the OG Maniac
 - DC Chargers = Prish (organizer, 2026-12-24)
@@ -56,18 +56,22 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Match 13: Coventry made 254 all out (38), Calgary never batted, and it was marked as a draw. The reason was not given. Taken as a point each; it doesn't change the top four
 - Semi-finals were 1st v 4th and 2nd v 3rd, which fits the table
 - Complete: ready to add to the bot
+- Player of the tournament: Rashid Khan. Most runs: Yashasvi Jaiswal, 298. Most wickets: Kuldeep Yadav, 24 (both Bay Area)
 
-## 6. IPL, Season 4 (skipped for now)
+## 6. IPLxPSL, Season 4 (skipped for now)
+- "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24): sides come from both leagues
 - T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
 - The organizer will fill this in later, once they remember who owned which franchise
-- Champion: "MD", taken as MD PS (owner of Punjab Stars). Which franchise is not known yet
+- Champion: AJ (Provoked AJ, owner of Seattle Strikers), from the titles tallies below. "MD" was given first, but MD PS's own tallies show no title for MD
+- Finished between 2024-03-17 (the Super 40 final) and 2024-06-11 (the first tally)
 - Still needed: everything else (franchises and owners, dates, format, results)
 
 ## 7. World Cup edition, Season 5 (skipped for now)
 - It was T20 Season 5 (confirmed 2026-12-24)
+- Champion: AJ (Provoked AJ, owner of Seattle Strikers), from the tallies of 2024-06-11 and 2024-06-28. It finished between those dates
 - Played after IPL Season 4, with national sides instead of the usual teams. A special tournament, like the IPL one
 - The organizer will fill this in later
-- Still needed: everything (name, format, sides and who played them, champion, dates, results)
+- Still needed: everything else (name, format, sides and who played them, runner-up, start date, results)
 
 ## 8. Test Championship 3
 - Tests. 6 teams in one group: Surrey Knight Riders, Bay Area Battalions, Coventry Crusaders, Punjab Stars, Calgary Titans, Karachi Karazies. Round robin, then straight to the final (top two)
@@ -178,6 +182,44 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Match 20 (Punjab v Bay Area): the app shows Punjab 89/9 after 11 overs, but counts them as all out in the table, so one batter probably didn't bat. Recorded as 89/10
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
 - Still needed: San Remo's owner
+
+## 18. T20, second IPLxPSL edition
+- "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24). The trophy and the edition name should say IPLxPSL
+- "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
+- Gets the IPL trophy
+- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
+- Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
+- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (Siuuuu-ball of Houston), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
+- First round:
+  - AK v Siut, Eden Gardens. Grassy, heavy cracks, hard. AK went through
+  - Sammy v Zoogor, Wankhede. Standard, heavy cracks, soft. Zoogor went through
+  - MD v Karthik, Edgbaston. Standard, no cracks, hard. MD went through
+  - Madblazer v Loki, Dharamshala. Dry, no cracks, hard. Loki went through
+- Semi-finals:
+  - Zoogor v AK, Lord's. Standard, heavy cracks, soft
+  - MD v Loki, Arun Jaitley. Grassy, heavy cracks, medium
+- Results are in ipl-2.txt, from a progress poster (6 of 7 done, "Final Remaining"). It confirms the four who went through. Karthik dropped out, so MD had a walkover
+- Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft. Zoogor won by 75 runs (122 v 47). Player of the match: Adam Zampa
+- Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
+- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
+
+## Titles tally from the organizer (picture, 2026-12-24)
+- Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
+- All 15 recorded champions agree with it (14 usual tournaments and the second IPLxPSL edition), out of 19 titles. Zoogor's IPLxPSL title is counted under T20
+- It has 4 titles we have no tournament for: one Test for AK, so Test 1; and three T20 (two for AJ, one for AK), which must be T20 Seasons 1, 4 and 5
+- It disagrees with "MD" as the Season 4 IPLxPSL champion (section 6), since MD has none here: asked the organizer
+- An older tally, posted by MD PS in Discord on 2025-09-12 after Madblazer2 won the T10 league, says the same for that date: the later tally only adds 40 Over Season 3 (Sammy), T20 Season 9 (Madblazer) and the second IPLxPSL (Zoogor). MD PS lists no title for themself there, though Season 4 was over by then, so "MD" as its champion is probably a mix-up
+- A third tally, posted by MD PS on 2025-07-13, the day after the T20 Season 8 final, agrees too. It has the same titles without the T10 one Madblazer won that September. It doesn't show which of T20 Seasons 1, 4 and 5 was AK's: only a post from before July 2024 could
+- A fourth tally, posted by MD PS on 2025-02-28, the day of the T20 Season 7 final (TheOGManiac's first title), agrees too. Still too late to show which T20 was AK's
+- A fifth tally, posted by MD PS on 2025-01-03, the day of the League Cup Season 2 final (Bewda Sammy "new 40 overs champion"), agrees too. AJ already has 3 T20 titles and AK 1
+- A sixth tally, posted by MD PS on 2024-11-08, the day after the T10 Season 2 final, agrees too. "@Loki Rajasthan Raptors won his first trophy after 12 seasons": it shows 12 titles, and T20 Seasons 1 to 6, Tests 1 to 3, T10 Seasons 1 and 2 and Super 40 Season 1 make 12, so no tournament up to then is missing from this list
+- A seventh tally, posted by MD PS on 2024-09-16, two days after the T20 Season 6 final, agrees too (11 titles). It says "Updated", so an older one probably exists
+- An eighth tally, posted by MD PS on 2024-08-25, the day of the Test Championship 3 final, agrees too (10 titles). Siut, Prish and Karthik are not on it yet; they are by 2024-09-16. Houston, DC Chargers and Deccan also first appear in T20 Season 6, in between, so Siut is Siuuuu-ball. All eight tallies spell Brar this way
+- A ninth tally, posted by MD PS on 2024-06-28, "updated Trophy Cabinet after t20WC", agrees too (9 titles). So the World Cup edition (T20 Season 5) finished on or shortly before 2024-06-28. The T20 trophy missing from the tally before this one is the World Cup winner's
+- A tenth tally, posted by MD PS on 2024-06-11 ("here is Trophy Cabinet of each player", probably the first one), has 8 titles: the ninth's without one T20 trophy for AJ. So AJ won the World Cup edition (T20 Season 5), and Season 4 had finished by 2024-06-11
+- Test 1 was AK's by elimination: Tests 2 and 3 were AJ's and Sammy's, and AK has one Test title
+- MD PS on 2024-03-17, the day of the Super 40 final: "@AK (BAB) is the winner of 40 Over Cup. 3rd tittle for battalions". AK's three titles by then were Test 1, Super 40 and one T20, before Season 4 was played. So AK won T20 Season 1 and AJ won Season 4 (IPLxPSL)
+- All 19 champions are now known. For Test 1 and T20 Seasons 1, 4 and 5 there is only the champion
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
