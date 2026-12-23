@@ -205,6 +205,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - All 15 recorded champions agree with it (14 usual tournaments and the second IPLxPSL edition), out of 19 titles. Zoogor's IPLxPSL title is counted under T20
 - It has 4 titles we have no tournament for: one Test for AK, so Test 1; and three T20 (two for AJ, one for AK), which must be T20 Seasons 1, 4 and 5
 - It disagrees with "MD" as the Season 4 IPLxPSL champion (section 6), since MD has none here: asked the organizer
+- An older tally, posted by MD PS in Discord on 2025-09-12 after Madblazer2 won the T10 league, says the same for that date: the later tally only adds 40 Over Season 3 (Sammy), T20 Season 9 (Madblazer) and the second IPLxPSL (Zoogor). MD PS lists no title for themself there, though Season 4 was over by then, so "MD" as its champion is probably a mix-up
 - Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
 
 ## Rule for gaps
