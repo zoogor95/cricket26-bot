@@ -73,7 +73,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Teams met once (15 matches). Results in test-3.txt
 - Champion: Coventry Crusaders. Runner-up: Surrey Knight Riders (final won by 174 runs)
 - At 2 points a win and 1 a draw, Coventry and Bay Area are level on 7 for the second final place. Coventry played the final
-- Still needed: points for a draw and why Coventry went ahead of Bay Area; what the Rajasthan v Coventry draw was (Rajasthan weren't listed as playing)
+- A drawn Rajasthan v Coventry match was told by mistake and left out: the organizer says it wasn't part of this tournament
+- Why Coventry went ahead of Bay Area was asked and not answered. Record it as it happened, with Coventry 2nd
+- Complete: ready to add to the bot
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
