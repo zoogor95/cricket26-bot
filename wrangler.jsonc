@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   // The bot's own web address, so cards can show logos. Filled in after the first deploy.
-  "vars": { "SITE_URL": "https://night-watchman.muhammademadk.workers.dev", "DISCORD_APP_ID": "", "DISCORD_PUBLIC_KEY": "" },
+  "vars": { "SITE_URL": "https://night-watchman.muhammademadk.workers.dev", "DISCORD_APP_ID": "1585277526136201216", "DISCORD_PUBLIC_KEY": "" },
   "triggers": { "crons": ["* * * * *"] },
   // The control panel page. Anything else goes to the Worker.
   "assets": { "directory": "public" },
