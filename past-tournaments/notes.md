@@ -56,6 +56,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Semi-finals were 1st v 4th and 2nd v 3rd, which fits the table
 - Complete: ready to add to the bot
 
+## 6. IPL, Season 4 (skipped for now)
+- T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
+- The organizer will fill this in later, once they remember who owned which franchise
+- Still needed: everything else (franchises and owners, dates, format, results)
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
