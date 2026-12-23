@@ -1,4 +1,4 @@
-# T10 Smash, Season 1, round two (T10). Listed in the order told. The first side is the one that batted first.
+# T10 Smash, Season 1, round two (T10). Listed in the order told; 45 was told last, so its place in the order is not known. The first side is the one that batted first.
 30 | BB 81/9 (10) | KK 83/5 (7)
 31 | CT 101/10 (9.1) | SKR 102/7 (9.4)
 32 | BB 126/7 (10) | CT 42/10 (7.2)
@@ -10,4 +10,5 @@
 38 | KK 67/10 (6.5) | BAB 69/2 (6.1)
 39 | CC 115/5 (10) | KK 92/10 (7.3)
 40 | CC 137/9 (10) | SKR 138/6 (9.1)
-# Abandoned, no scores: BAB v CC, BAB v CT, BAB v SKR. Not mentioned yet: SKR v KK.
+# Abandoned, no scores: BAB v CC, BAB v CT, BAB v SKR.
+45 | KK 87/10 (10) | SKR 93/3 (5.5)
