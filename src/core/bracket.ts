@@ -1,0 +1,41 @@
+/** away is null when home has a bye. Neighbouring slots (0 and 1, 2 and 3...) meet in the next round. */
+export type Pairing = { slot: number; home: number; away: number | null };
+
+/** seeds are best first. Teams that share a group in groupOf are kept apart where possible. */
+export function firstRound(seeds: number[], groupOf?: Map<number, number>): Pairing[] {
+  let order = [0];
+  while (order.length < seeds.length) order = order.flatMap(s => [s, order.length * 2 - 1 - s]);
+  const pairs: [number, number][] = [];
+  for (let i = 0; i < order.length; i += 2) pairs.push([order[i]!, order[i + 1]!]);
+  const opponent = new Map(pairs.filter(([, low]) => low < seeds.length));
+  if (groupOf) separate(opponent, (a, b) => groupOf.get(seeds[a]!) === groupOf.get(seeds[b]!));
+  return pairs.map(([high], slot) => {
+    const low = opponent.get(high);
+    return { slot, home: seeds[high]!, away: low === undefined ? null : seeds[low]! };
+  });
+}
+
+/** Swaps lower seeds between pairings until as few as possible clash, changing nothing when nothing clashes. */
+function separate(opponent: Map<number, number>, clash: (a: number, b: number) => boolean): void {
+  const highs = [...opponent.keys()].sort((a, b) => a - b), usual = highs.map(h => opponent.get(h)!);
+  const picked: number[] = [];
+  const search = (i: number, allowed: number): boolean => {
+    if (i === highs.length) return true;
+    for (const low of [usual[i]!, ...usual.filter((_, j) => j !== i)]) {
+      if (picked.includes(low)) continue;
+      const cost = clash(highs[i]!, low) ? 1 : 0;
+      if (cost > allowed) continue;
+      picked.push(low);
+      if (search(i + 1, allowed - cost)) return true;
+      picked.pop();
+    }
+    return false;
+  };
+  for (let allowed = 0; !search(0, allowed); allowed++);
+  highs.forEach((h, i) => opponent.set(h, picked[i]!));
+}
+
+/** winners are in slot order. */
+export function nextRound(winners: number[]): Pairing[] {
+  return Array.from({ length: winners.length / 2 }, (_, slot) => ({ slot, home: winners[slot * 2]!, away: winners[slot * 2 + 1]! }));
+}
