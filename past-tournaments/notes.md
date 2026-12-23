@@ -47,8 +47,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot
 
 ## 5. Super 40, Season 1
-- 40 overs. 7 teams in one group, single round robin (21 matches), then semi-finals and final
-- Still needed: the 7 teams, how the semi-finals were paired, results, dates, owners of new teams
+- 40 overs. 7 teams in one group: Seattle Strikers, Bay Area Battalions, Rajasthan Raptors, Surrey Knight Riders, Coventry Crusaders, Punjab Stars, Calgary Titans. Single round robin (21 matches), then semi-finals and final
+- Still needed: how the semi-finals were paired, results, dates
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
