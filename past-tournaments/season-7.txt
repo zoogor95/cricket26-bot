@@ -65,3 +65,40 @@
 21 | CT 144/8 (20) | PS 58/10 (12.3)
 # 2025-01-24, Kensington Oval
 22 | RR 192/9 (20) | HH 128/10 (15.4)
+# 2025-01-24
+23 | DD 184/7 (20) | HH 51/10 (7.3)
+# 2025-01-24, Queen's Park
+24 | CT 123/10 (16.5) | CC 79/10 (15)
+# 2025-01-25, Providence Stadium
+# Surrey: s11 | SKR 46/10 (9) | DD 47/0 (2.5)
+# 2025-01-26, Brian Lara
+25 | PS 134/10 (15.1) | RR 129/10 (14.4)
+# 2025-01-28, Kensington Oval
+26 | HH 90/10 (11.2) | DD 92/2 (10.3)
+# 2025-01-28, Brian Lara (shown as "Lara Dutta" in the app)
+27 | CT 162/7 (20) | RR 156/6 (20)
+# 2025-01-29, Kensington Oval
+28 | DD 213/9 (20) | BAB 36/10 (7.2)
+# 2025-01-29, Cape Town
+29 | CC 180/6 (20) | HH 94/10 (11.3)
+# 2025-01-29, Cape Town
+30 | RR 156/9 (20) | PS 157/8 (18.1)
+# 2025-01-31, Darren Sammy
+31 | CC 164/6 (20) | RR 165/9 (18.3)
+# 2025-02-01, Providence Stadium
+32 | RR 196/6 (20) | HH 143/10 (17.1)
+# 2025-02-01, Kensington Oval
+33 | RR 184/8 (20) | BAB 185/9 (20)
+# 2025-02-02, Providence Stadium
+34 | PS 185/8 (20) | BAB 12/10 (4.2)
+# 2025-02-03: Coventry v Surrey, no scores, "Coventry Crusaders won the match" (a walkover). Outside the table, like Surrey's other matches
+# 2025-02-06, Brian Lara
+35 | BAB 144/10 (19.2) | HH 145/9 (19.5)
+# 2025-02-07. The app shows Deccan 9 down after 17.2 overs, but winning by runs
+36 | DD 160/9 (17.2) | BAB 125/10 (19)
+# 2025-02-07, Queen's Park
+37 | PS 173/4 (20) | HH 69/10 (12.3)
+# 2025-02-11, Kensington Oval
+38 | PS 188/9 (20) | CC 189/3 (15.4)
+# 2025-02-14, Queen's Park
+39 | CT 112/7 (20) | BAB 115/9 (19.2)
