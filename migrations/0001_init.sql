@@ -3,7 +3,7 @@ CREATE TABLE guilds (id TEXT PRIMARY KEY, organizer_role TEXT, channel TEXT, opt
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 -- Image ids are random, because anyone with an image's address can see it.
 CREATE TABLE images (id INTEGER PRIMARY KEY, guild TEXT NOT NULL, type TEXT NOT NULL, bytes BLOB NOT NULL);
-CREATE TABLE teams (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, name TEXT NOT NULL, key TEXT NOT NULL, image INTEGER, UNIQUE (guild, key));
+CREATE TABLE teams (id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, name TEXT NOT NULL, key TEXT NOT NULL, image INTEGER, owner_id TEXT, owner_name TEXT, UNIQUE (guild, key));
 CREATE TABLE team_aliases (guild TEXT NOT NULL, key TEXT NOT NULL, team_id INTEGER NOT NULL, PRIMARY KEY (guild, key));
 CREATE TABLE tournaments (
   id INTEGER PRIMARY KEY AUTOINCREMENT, guild TEXT NOT NULL, name TEXT NOT NULL, format TEXT NOT NULL, structure TEXT NOT NULL,

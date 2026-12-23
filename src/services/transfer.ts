@@ -4,7 +4,7 @@ import { defaultSettings, validate } from "../core/settings.ts";
 import { advance, finished, standing } from "./progress.ts";
 import { ratingStatements } from "./ranking.ts";
 import { judge, type Input } from "./results.ts";
-import { keyOf, named, tidy } from "./setup.ts";
+import { fillOwners, keyOf, named, tidy } from "./setup.ts";
 import { entryOf, history, insertMatches, mustOrganize, starterOptions, type Actor, type Match, type State } from "./store.ts";
 
 /** Discord members by the page's player id or name. Anyone missing keeps their page name until assigned. */
@@ -139,6 +139,8 @@ export async function importTournament(db: D1Database, exported: string, members
     db.prepare("INSERT INTO versions (tournament_id, version) VALUES (?, 1)").bind(id),
     db.prepare("INSERT OR IGNORE INTO teams (guild, name, key) SELECT ?1, value->>'name', value->>'key' FROM json_each(?2)").bind(actor.guild, JSON.stringify(fresh)),
     db.prepare(`INSERT INTO pool (tournament_id, team_id, player_id, player_name) SELECT ?1, ${team}, j.value->>'id', j.value->>'player' FROM json_each(?3) j`).bind(id, actor.guild, JSON.stringify(pool)),
+    db.prepare("UPDATE teams SET (owner_id, owner_name) = (SELECT player_id, player_name FROM pool WHERE tournament_id = ?1 AND team_id = teams.id) WHERE owner_id IS NULL AND id IN (SELECT team_id FROM pool WHERE tournament_id = ?1 AND player_id IS NOT NULL)").bind(id),
+    fillOwners(db, id),
     db.prepare(`INSERT INTO seeds (tournament_id, seed, team_id, group_no) SELECT ?1, j.value->>'seed', ${team}, j.value->>'group' FROM json_each(?3) j`)
       .bind(id, actor.guild, JSON.stringify(s.seeds.map(x => ({ seed: x.seed, group: x.group, key: pool.find(p => p.seed === x.seed)?.key ?? null })))),
     insertMatches(db, id, s.matches),

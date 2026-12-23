@@ -6,6 +6,7 @@ import type { Interaction } from "./discord/interaction.ts";
 import { syncCommands } from "./discord/register.ts";
 import { verify } from "./discord/verify.ts";
 import { serveImage } from "./images.ts";
+import { panel } from "./panel/routes.ts";
 
 /** Every minute: new commands, scores nobody has confirmed, and cards still waiting. One failing doesn't stop the others. */
 export async function scheduled(env: Env, clock?: Clock): Promise<void> {
@@ -24,7 +25,7 @@ export default {
       if (!(await verify(request, env.DISCORD_PUBLIC_KEY))) return new Response("Bad signature", { status: 401 });
       return handle(await request.json<Interaction>(), env, ctx);
     }
-    return new Response("Not found", { status: 404 });
+    return (await panel(request, env, ctx)) ?? new Response("Not found", { status: 404 });
   },
   scheduled: (_event, env) => scheduled(env),
 } satisfies ExportedHandler<Env>;

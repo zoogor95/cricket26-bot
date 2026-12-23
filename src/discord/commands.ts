@@ -37,7 +37,7 @@ export const COMMANDS: Command[] = [
   }),
   group("team", "Teams and who plays them", {
     add: ["Add teams to a tournament", text("names", "Team names, separated by commas", required), which],
-    assign: ["Give a team to someone, or leave the player out to take it back", team, { type: 6, name: "player", description: "Who plays this team" }, which],
+    assign: ["Set a team's owner for every tournament, or leave the player out to clear it", team, { type: 6, name: "player", description: "Who plays this team" }, which],
     image: ["Set a team's logo, or leave it out to remove it", team, file("image", "PNG, JPG, GIF or WebP, up to 1 MB")],
     rename: ["Rename a team everywhere", team, text("name", "The new name", required)],
     merge: ["Join two entries that are really one team", pick("from", "This one disappears"), pick("into", "This one keeps its name")],

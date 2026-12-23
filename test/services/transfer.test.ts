@@ -76,3 +76,10 @@ test.each<[string, string]>([
   await expect(importTournament(db, text, members, org, seeded(1))).rejects.toMatchObject({ name: "RuleError" });
   expect(await count(org.guild)).toBe(0);
 });
+
+test("linked players become their teams' owners, and known owners are filled in", async () => {
+  const org = organizer(newGuild()), data = five.data as any, tid = await importTournament(db, JSON.stringify(data), members, org, seeded(1)), linked = (await load(db, org.guild, tid)).entries.filter(e => e.playerId);
+  expect(linked.length).toBeGreaterThan(0);
+  const again = await importTournament(db, JSON.stringify({ ...data, name: "Another" }), {}, org, seeded(2)), entries = (await load(db, org.guild, again)).entries;
+  for (const e of linked) expect(entries.find(x => x.team === e.team)).toMatchObject({ playerId: e.playerId, playerName: e.playerName });
+});

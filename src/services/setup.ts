@@ -93,6 +93,7 @@ export async function addTeams(db: D1Database, id: number, names: string, actor:
       db.prepare("INSERT OR IGNORE INTO teams (guild, name, key) SELECT ?1, value->>'name', value->>'key' FROM json_each(?2)").bind(actor.guild, JSON.stringify(fresh)),
       db.prepare(`INSERT INTO pool (tournament_id, team_id) SELECT ?1, id FROM teams WHERE guild = ?2 AND key IN (SELECT value FROM json_each(?3))
         UNION SELECT ?1, team_id FROM team_aliases WHERE guild = ?2 AND key IN (SELECT value FROM json_each(?3))`).bind(id, actor.guild, keys),
+      fillOwners(db, id),
       history(db, actor, "teams added", { tournament: id, after: [...wanted.values()].join(", ") })] };
   });
   const teams = (await db.prepare("SELECT t.id, t.name, t.key AS k FROM teams t WHERE t.guild = ?1 UNION ALL SELECT t.id, t.name, a.key FROM team_aliases a JOIN teams t ON t.id = a.team_id WHERE a.guild = ?1")
@@ -112,7 +113,26 @@ export async function removeTeam(db: D1Database, id: number, team: number, actor
 }
 
 /** Gives a team to a participant, or takes it back when who is null. The team's results stay with the team. */
-export async function assign(db: D1Database, id: number, team: number, who: { id: string; name: string } | null, actor: Actor): Promise<void> {
+type Person = { id: string; name: string };
+/** Gives teams that have nobody in a tournament their owners. Someone who already has a team there isn't given a second. */
+export const fillOwners = (db: D1Database, tid: number) => db.prepare(`UPDATE OR IGNORE pool SET (player_id, player_name) = (SELECT owner_id, owner_name FROM teams WHERE id = pool.team_id)
+  WHERE tournament_id = ? AND player_id IS NULL AND EXISTS (SELECT 1 FROM teams WHERE id = pool.team_id AND owner_id IS NOT NULL)`).bind(tid);
+/** Remembers a team's owner, here and in every tournament still going. Finished ones keep who played. */
+const ownerStatements = (db: D1Database, team: number, who: Person | null) => [
+  db.prepare("UPDATE teams SET owner_id = ?, owner_name = ? WHERE id = ?").bind(who?.id ?? null, who?.name ?? null, team),
+  db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND tournament_id IN (SELECT id FROM tournaments WHERE status IN ('setup', 'active'))").bind(who?.id ?? null, who?.name ?? null, team)];
+
+/** Sets who a team belongs to. They have it in every tournament from now on. */
+export async function setOwner(db: D1Database, team: number, who: Person | null, actor: Actor): Promise<void> {
+  mustOrganize(actor);
+  const t = await ownTeam(db, team, actor);
+  const held = who && (await db.prepare(`SELECT t.name, c.name AS cup FROM pool mine JOIN pool p ON p.tournament_id = mine.tournament_id AND p.team_id != mine.team_id JOIN teams t ON t.id = p.team_id
+    JOIN tournaments c ON c.id = p.tournament_id WHERE mine.team_id = ? AND p.player_id = ? AND c.status IN ('setup', 'active') LIMIT 1`).bind(team, who.id).first<{ name: string; cup: string }>());
+  if (held) throw new RuleError(`${who!.name} already has ${held.name} in ${held.cup}.`);
+  const before = await db.prepare("SELECT owner_name FROM teams WHERE id = ?").bind(team).first<string>("owner_name");
+  await db.batch([...ownerStatements(db, team, who), history(db, actor, "owner changed", { label: t.name, before, after: who?.name ?? null })]);
+}
+export async function assign(db: D1Database, id: number, team: number, who: Person | null, actor: Actor): Promise<void> {
   mustOrganize(actor);
   await change(db, id, actor, s => {
     const e = s.entries.find(x => x.team === team), held = who && s.entries.find(x => x.playerId === who.id && x.team !== team);
@@ -120,6 +140,7 @@ export async function assign(db: D1Database, id: number, team: number, who: { id
     if (held) throw new RuleError(`${who!.name} already has ${held.name} in this tournament.`);
     return { value: undefined, statements: [
       db.prepare("UPDATE pool SET player_id = ?, player_name = ? WHERE tournament_id = ? AND team_id = ?").bind(who?.id ?? null, who?.name ?? null, id, team),
+      ...ownerStatements(db, team, who),
       history(db, actor, "participant changed", { tournament: id, label: e.name, before: e.playerName, after: who?.name ?? null })] };
   });
 }
@@ -154,6 +175,7 @@ export async function mergeTeams(db: D1Database, from: number, into: number, act
       ...["pool", "seeds", "trophies", "team_aliases"].map(t => db.prepare(`UPDATE ${t} SET team_id = ? WHERE team_id = ?`).bind(into, from)),
       db.prepare("UPDATE trophies SET runner_up_id = ? WHERE runner_up_id = ?").bind(into, from),
       db.prepare("UPDATE teams SET image = coalesce(image, (SELECT image FROM teams WHERE id = ?)) WHERE id = ?").bind(from, into),
+      db.prepare("UPDATE teams SET (owner_id, owner_name) = (SELECT owner_id, owner_name FROM teams WHERE id = ?) WHERE id = ? AND owner_id IS NULL").bind(from, into),
       db.prepare("DELETE FROM teams WHERE id = ?").bind(from),
       db.prepare("INSERT OR REPLACE INTO team_aliases (guild, key, team_id) VALUES (?, ?, ?)").bind(actor.guild, a.key, into),
       history(db, actor, "teams merged", { before: a.name, after: b.name })]);

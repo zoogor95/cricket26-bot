@@ -38,6 +38,10 @@ function current(s: State, x: Setting): string {
   return x.choices(s).find(c => c.value === String(v))?.label ?? String(v);
 }
 
+/** Every setting that applies to a tournament, ready to show in the control panel. */
+export const describeSettings = (s: State) => shown(s).map(x => ({ key: x.key, label: x.label, current: x.key === "regions" ? s.settings.regions.join(", ") || "All" : current(s, x), many: !!x.many,
+  values: x.key === "regions" ? s.settings.regions : [String(s.settings[x.key])], choices: x.choices(s) }));
+
 /** The settings panel. choosing is the setting whose values are on offer; after shows what else to do. */
 export function panel(s: State, choosing?: string, redraw = false): Reply {
   const list = shown(s), x = list.find(q => q.key === choosing);

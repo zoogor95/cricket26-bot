@@ -1,6 +1,6 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { RuleError } from "../../src/core/model.ts";
-import { archiveTournament, addTeams, assign, cancelTournament, copyTournament, createTournament, mergeTeams, removeTeam, renameTeam, setImage, updateSettings } from "../../src/services/setup.ts";
+import { archiveTournament, addTeams, assign, cancelTournament, copyTournament, createTournament, mergeTeams, removeTeam, renameTeam, setImage, setOwner, updateSettings } from "../../src/services/setup.ts";
 import { load } from "../../src/services/store.ts";
 import { db, newGuild, organizer, player, ready, rows } from "../helpers.ts";
 
@@ -14,7 +14,7 @@ test("names are split on commas, tidied and matched without case", async () => {
   await expect(addTeams(db, tid, " INDIA ", org)).rejects.toThrow(/already/);
 });
 
-test("a later tournament reuses the team and its image, with participants assigned afresh", async () => {
+test("a later tournament reuses the team and its image, and its owner", async () => {
   const org = organizer(newGuild()), a = await create(org), [india] = await addTeams(db, a, "India", org);
   await assign(db, a, india!.id, { id: "p1", name: "Ali" }, org);
   await setImage(db, { team: india!.id }, { type: "image/png", bytes: PNG }, org);
@@ -22,7 +22,46 @@ test("a later tournament reuses the team and its image, with participants assign
   expect(again).toMatchObject({ id: india!.id, name: "India" });
   const entry = (await load(db, org.guild, b)).entries[0]!;
   expect(entry.image).not.toBeNull();
-  expect(entry.playerId).toBeNull();
+  expect(entry).toMatchObject({ playerId: "p1", playerName: "Ali" });
+});
+
+describe("a team's owner", () => {
+  const ali = { id: "p1", name: "Ali" }, zed = { id: "p2", name: "Zed" };
+  const at = async (org: ReturnType<typeof organizer>, tid: number) => (await load(db, org.guild, tid)).entries.map(e => e.playerId);
+  test("set once, it applies to every tournament still going, and finished ones keep who played", async () => {
+    const org = organizer(newGuild()), [done, now] = [await create(org, "Old"), await create(org, "Now")], [t] = await addTeams(db, done, "India", org);
+    await setOwner(db, t!.id, ali, org);
+    await db.prepare("UPDATE tournaments SET status = 'finished' WHERE id = ?").bind(done).run();
+    await addTeams(db, now, "India", org);
+    await setOwner(db, t!.id, zed, org);
+    expect([await at(org, done), await at(org, now)]).toEqual([["p1"], ["p2"]]);
+    expect(await rows("SELECT before, after FROM history WHERE guild = ? AND what = 'owner changed' ORDER BY id", org.guild)).toEqual([{ before: null, after: "Ali" }, { before: "Ali", after: "Zed" }]);
+  });
+  test("taking a team back clears its owner", async () => {
+    const org = organizer(newGuild()), a = await create(org), [t] = await addTeams(db, a, "India", org);
+    await assign(db, a, t!.id, ali, org); await assign(db, a, t!.id, null, org);
+    const b = await create(org, "Second"); await addTeams(db, b, "India", org);
+    expect(await at(org, b)).toEqual([null]);
+  });
+  test("someone who owns two teams gets one of them in a tournament with both", async () => {
+    const org = organizer(newGuild()), a = await create(org), [x, y] = await addTeams(db, a, "India, Kenya", org);
+    await setOwner(db, x!.id, ali, org);
+    await expect(setOwner(db, y!.id, ali, org)).rejects.toThrow(/already has India/);
+    await cancelTournament(db, a, org); await setOwner(db, y!.id, ali, org);
+    const b = await create(org, "Second"); await addTeams(db, b, "India, Kenya", org);
+    expect((await at(org, b)).filter(Boolean)).toEqual(["p1"]);
+  });
+  test("only organizers set it, and only in their own server", async () => {
+    const org = organizer(newGuild()), a = await create(org), [t] = await addTeams(db, a, "India", org);
+    await expect(setOwner(db, t!.id, ali, player(org.guild, 1))).rejects.toThrow(RuleError);
+    await expect(setOwner(db, t!.id, ali, organizer(newGuild()))).rejects.toThrow(/find/);
+  });
+  test("a merge keeps it", async () => {
+    const org = organizer(newGuild()), a = await create(org), b = await create(org, "Second"), [x] = await addTeams(db, a, "India", org), [y] = await addTeams(db, b, "Bharat", org);
+    await setOwner(db, x!.id, ali, org); await mergeTeams(db, x!.id, y!.id, org);
+    const c = await create(org, "Third"); await addTeams(db, c, "Bharat", org);
+    expect(await at(org, c)).toEqual(["p1"]);
+  });
 });
 
 test("limits: 16 teams, one team per participant", async () => {

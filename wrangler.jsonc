@@ -6,6 +6,8 @@
   // The bot's own web address, so cards can show logos. Filled in after the first deploy.
   "vars": { "SITE_URL": "", "DISCORD_APP_ID": "", "DISCORD_PUBLIC_KEY": "" },
   "triggers": { "crons": ["* * * * *"] },
+  // The control panel page. Anything else goes to the Worker.
+  "assets": { "directory": "public" },
   "browser": { "binding": "BROWSER" },
   "d1_databases": [{ "binding": "DB", "database_name": "cricket26", "migrations_dir": "migrations" }]
 }

@@ -1,23 +1,24 @@
 import { queueCard, runCardJobs, type Refused } from "../cards/jobs.ts";
-import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, drawView, fixturesView, rankingView, tableView, type View } from "../cards/views.ts";
-import { generate, type Conditions } from "../core/conditions.ts";
+import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, fixturesView, rankingView, tableView, type View } from "../cards/views.ts";
+import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Side, type Structure } from "../core/model.ts";
-import { formatInnings, parseInnings } from "../core/score.ts";
+import { formatInnings } from "../core/score.ts";
 import { validate } from "../core/settings.ts";
 import { cryptoRng } from "../rng.ts";
 import { cabinet, ranking } from "../services/cabinet.ts";
-import { drawNext, fillSeed, generateFixtures, plan, resetDraw } from "../services/draw.ts";
-import { addOption, optionsOf, removeOption } from "../services/options.ts";
+import { drawNext, fillSeed, plan, resetDraw } from "../services/draw.ts";
+import { addOption, removeOption } from "../services/options.ts";
 import { isKnockout, matchLabel, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
-import { confirm, decide, dispute, rejectSubmission, reroll, rerollAll, resultText, setConditions, settleOrder, submit, voidResult, withdrawTeam, type Event, type Input } from "../services/results.ts";
+import { confirm, decide, dispute, rejectSubmission, resultText, settleOrder, voidResult, withdrawTeam, type Event, type Input } from "../services/results.ts";
 import { MAX_IMAGE_BYTES, addTeams, archiveTournament, assign, cancelTournament, copyTournament, createTournament, keyOf, mergeTeams, removeTeam, renameTeam, setImage, tidy, updateSettings, type Image } from "../services/setup.ts";
-import { conditionsText, entryOf, load, type Match, type State } from "../services/store.ts";
+import { conditionsText, entryOf, load, type State } from "../services/store.ts";
 import { importTournament } from "../services/transfer.ts";
 import { addStarterTeams } from "../starter/teams.ts";
-import { announce, askToConfirm, guildOf, noteProblem } from "./announce.ts";
+import { after, announceDraw, findMatch, makeFixtures, newConditions, oneOffConditions, readScore, record, redrawAll } from "./actions.ts";
+import { announce, guildOf, noteProblem } from "./announce.ts";
 import { call, download, postMessage, wire, type Message } from "./api.ts";
-import { Opts, actorOf, ask, field, form, formFields, isManager, menu, say, button, row, type Call, type Deps, type File, type Guild, type Interaction, type Reply } from "./interaction.ts";
+import { Opts, actorOf, ask, field, form, formFields, isManager, menu, say, button, row, type Call, type Deps, type File, type Interaction, type Reply } from "./interaction.ts";
 import { choices, running } from "./pickers.ts";
 import { panel, pointsForm, readChoice, readPoints } from "./settings.ts";
 
@@ -35,19 +36,13 @@ async function tournament(c: Call, reading = false): Promise<State> {
   if (!id) throw new RuleError(reading ? "There is no tournament here yet." : "No tournament is running. Start one with /tournament create.");
   return load(c.db, c.guild.id, id);
 }
-async function matchOf(c: Call, id = c.opts.id("match")): Promise<{ s: State; m: Match }> {
-  const tid = await c.db.prepare("SELECT m.tournament_id AS id FROM matches m JOIN tournaments t ON t.id = m.tournament_id WHERE m.id = ? AND t.guild = ?").bind(id, c.guild.id).first<number>("id");
-  if (!tid) throw new RuleError("I couldn't find that match. Pick it from the list.");
-  const s = await load(c.db, c.guild.id, tid);
-  return { s, m: s.matches.find(m => m.id === id)! };
-}
+const matchOf = (c: Call, id = c.opts.id("match")) => findMatch(c, id);
 const side = (c: Call, name: string): Side => { const v = c.opts.need(name); if (v !== "home" && v !== "away") throw new RuleError("Pick the team from the list."); return v; };
 const teamIn = (s: State, id: number) => { const e = s.entries.find(x => x.team === id); if (!e) throw new RuleError("That team isn't in this tournament."); return e; };
 const teamName = async (c: Call, id: number) => { const n = await c.db.prepare("SELECT name FROM teams WHERE id = ? AND guild = ?").bind(id, c.guild.id).first<string>("name"); if (!n) throw new RuleError("I couldn't find that team in this server."); return n; };
 
-/** Queues a card: in the tournament channel, or wherever the person asked for it. */
-const post = (c: Call, view: View, to: "cup" | "here" = "cup", message?: Pick<Message, "content" | "users" | "components">) =>
-  queueCard(c.db, { guild: c.guild.id, channel: to === "cup" ? c.guild.channel! : c.here, view, style: "night", message });
+/** Posts a card where the person asked for it. */
+const show = (c: Call, view: View, components?: object[]) => queueCard(c.db, { guild: c.guild.id, channel: c.here, view, style: "night", ...(components ? { message: { components } } : {}) });
 
 async function image(file: File | undefined): Promise<Image | null> {
   if (!file) return null;
@@ -77,26 +72,11 @@ async function scoreForm(c: Call, how: keyof typeof HOW): Promise<object> {
     field.upload("Screenshot", "file", "Optional")]);
 }
 
-/** Saves a score and posts what follows from it. */
-async function record(c: Call, matchId: number, tid: number, input: Input, override: boolean): Promise<string> {
-  const r = await submit(c.db, matchId, input, c.actor, c.rng, { override });
-  if (r.status === "pending") { await askToConfirm(c.env, c.guild, tid, r.submission!); return "Saved. Your opponent has been asked to confirm it."; }
-  await announce(c.env, c.guild, tid, r.events);
-  return "Saved.";
-}
-
 async function scoreSent(c: Call, i: Interaction, id: number, how: string, override: boolean): Promise<string> {
   const { text, file } = formFields(i), { s, m } = await matchOf(c, id), a = text("s1"), b = text("s2");
   let reply: string;
   try {
-    const first = text("first"), two: Side = first === "home" ? "away" : "home";
-    if (first !== "home" && first !== "away") throw new RuleError("Choose who batted first.");
-    const read = (t: string) => (s.format === "TEST" ? t.split(",").filter(x => x.trim()) : [t]).map(x => parseInnings(x, s.format));
-    const score = { battedFirst: first, [first]: read(a), [two]: read(b) } as unknown as { home: ReturnType<typeof read>; away: ReturnType<typeof read>; battedFirst: Side };
-    const sideOr = (n: string) => { const v = text(n); return v === "home" || v === "away" ? v : undefined; }, winner = sideOr("winner"), superOver = sideOr("super"), outcome = text("outcome");
-    if (how === "shortened" && !winner) throw new RuleError("Choose who won.");
-    reply = await record(c, id, s.id, how === "shortened" ? { kind: "shortened", score, winner: winner! }
-      : { kind: "played", score, ...(superOver ? { superOver } : {}), ...(["home", "away", "draw", "tie"].includes(outcome) ? { claimed: outcome as Side | "draw" | "tie" } : {}) }, override);
+    reply = await record(c, id, s.id, readScore(s.format, how, text), override);
   } catch (e) {
     if (!(e instanceof RuleError)) throw e;
     throw new RuleError(`${e.message}\nYou entered: \`${a.replace(/`/g, "")}\` and \`${b.replace(/`/g, "")}\`. Nothing was saved.`);
@@ -109,7 +89,6 @@ async function scoreSent(c: Call, i: Interaction, id: number, how: string, overr
   return reply;
 }
 const organizerResult = async (c: Call, input: Input) => { const { s, m } = await matchOf(c); return record(c, m.id, s.id, input, !!c.opts.yes("override")); };
-const after = async (c: Call, tid: number, done: Promise<{ events: Event[] }>, text: string) => { await announce(c.env, c.guild, tid, (await done).events); return text; };
 
 // Commands
 
@@ -133,7 +112,7 @@ export const HANDLERS: Record<string, Handler> = {
     if (file) await setImage(c.db, { tournament: id }, file, c.actor);
     return "Created. Change the rules with `/tournament settings`, add teams with `/team add`, then run `/fixtures generate`.";
   } },
-  "tournament show": { who: "all", run: async c => { await post(c, announcement(await tournament(c, true)), "here"); return ON_ITS_WAY; } },
+  "tournament show": { who: "all", run: async c => { await show(c, announcement(await tournament(c, true))); return ON_ITS_WAY; } },
   "tournament settings": { who: "organizer", run: async c => panel(await tournament(c)) },
   "tournament image": { who: "organizer", run: async c => { const s = await tournament(c, true), file = await image(c.opts.file("image")); await setImage(c.db, { tournament: s.id }, file, c.actor); return file ? "Banner saved. New cards will use it." : "Banner removed."; } },
   "tournament copy": { who: "organizer", run: async c => { await copyTournament(c.db, c.opts.id("from"), c.opts.need("name"), c.actor); return "Created with the same settings. Add teams with `/team add`."; } },
@@ -141,13 +120,14 @@ export const HANDLERS: Record<string, Handler> = {
     const file = c.opts.file("file"), b = file && (await download(file, 500_000));
     if (!b) throw new RuleError("I couldn't read that file. Attach the text from \"Copy everything for the bot\", under 500 KB.");
     const s = await load(c.db, c.guild.id, await importTournament(c.db, new TextDecoder().decode(b), {}, c.actor, c.rng));
-    return `${say(s.name)} is in, with ${s.matches.filter(m => m.result).length} results and its history. Now link each player with \`/team assign\`: ${s.entries.map(e => `${say(e.name)} (${say(e.playerName ?? "nobody")})`).join(", ")}.`;
+    const left = s.entries.filter(e => !e.playerId);
+    return `${say(s.name)} is in, with ${s.matches.filter(m => m.result).length} results and its history.${left.length ? ` Now set the owners of ${left.map(e => say(e.name)).join(", ")} with \`/team assign\`. They keep their team in every tournament.` : ""}`;
   } },
   "tournament cancel": { who: "organizer", run: async c => { const s = await tournament(c); return ask(`Cancel ${say(s.name)}? It can't be restarted, and it awards nothing.`, "Cancel the tournament", `cancel:${s.id}`); } },
   "tournament archive": { who: "organizer", run: async c => { await archiveTournament(c.db, c.opts.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; } },
 
   "team add": { who: "organizer", run: async c => { const s = await tournament(c), added = await addTeams(c.db, s.id, c.opts.need("names"), c.actor); return `Added ${added.map(t => say(t.name)).join(", ")}. ${s.entries.length + added.length} teams so far.`; } },
-  "team assign": { who: "organizer", run: async c => { const s = await tournament(c), e = teamIn(s, c.opts.id("team")), who = c.opts.user("player"); await assign(c.db, s.id, e.team, who, c.actor); return who ? `${say(who.name)} now has ${say(e.name)}.` : `Nobody has ${say(e.name)} now.`; } },
+  "team assign": { who: "organizer", run: async c => { const s = await tournament(c), e = teamIn(s, c.opts.id("team")), who = c.opts.user("player"); await assign(c.db, s.id, e.team, who, c.actor); return who ? `${say(who.name)} now has ${say(e.name)}, in this tournament and later ones.` : `Nobody has ${say(e.name)} now.`; } },
   "team image": { who: "organizer", run: async c => { const id = c.opts.id("team"), file = await image(c.opts.file("image")); await setImage(c.db, { team: id }, file, c.actor); return file ? "Logo saved. New cards will use it." : "Logo removed."; } },
   "team rename": { who: "organizer", run: async c => { await renameTeam(c.db, c.opts.id("team"), c.opts.need("name"), c.actor); return `Renamed to ${say(tidy(c.opts.need("name")))}.`; } },
   "team merge": { who: "organizer", run: async c => { const a = c.opts.id("from"), b = c.opts.id("into"); return ask(`Merge ${say(await teamName(c, a))} into ${say(await teamName(c, b))}? This can't be undone.`, "Merge them", `merge:${a}:${b}`); } },
@@ -164,23 +144,23 @@ export const HANDLERS: Record<string, Handler> = {
   "fixtures view": { who: "all", run: async c => {
     const s = await tournament(c, true), round = c.opts.whole("round"), v = fixturesView(s, m => round === undefined || m.round === round);
     if (!v.sections.length) throw new RuleError(s.matches.length ? "There is no such round yet." : "There are no fixtures yet.");
-    await post(c, v, "here"); return ON_ITS_WAY;
+    await show(c, v); return ON_ITS_WAY;
   } },
-  "draw next": { who: "organizer", run: async c => { const s = await tournament(c), d = await drawNext(c.db, s.id, c.actor, c.rng); return drawn(c, s.id, d.seed); } },
-  "draw fill": { who: "organizer", run: async c => { const s = await tournament(c), seed = c.opts.whole("seed")!; await fillSeed(c.db, s.id, seed, c.opts.id("team"), c.actor); return drawn(c, s.id, seed); } },
+  "draw next": { who: "organizer", run: async c => { const s = await tournament(c), d = await drawNext(c.db, s.id, c.actor, c.rng); return (await announceDraw(c, s.id, d.seed)).text; } },
+  "draw fill": { who: "organizer", run: async c => { const s = await tournament(c), seed = c.opts.whole("seed")!; await fillSeed(c.db, s.id, seed, c.opts.id("team"), c.actor); return (await announceDraw(c, s.id, seed)).text; } },
   "draw reset": { who: "organizer", run: async c => { const s = await tournament(c); return ask(`Empty every seed in ${say(s.name)}?`, "Reset the draw", `reset:${s.id}`); } },
 
   "table show": { who: "all", run: async c => {
     const s = await tournament(c, true);
     if (s.structure === "KO") throw new RuleError("A knockout has no table. Try /bracket.");
     if (!s.matches.length) throw new RuleError("There are no fixtures yet.");
-    await post(c, tableView(s), "here"); return ON_ITS_WAY;
+    await show(c, tableView(s)); return ON_ITS_WAY;
   } },
   "table settle": { who: "organizer", run: async c => {
     const s = await tournament(c), order = c.opts.need("order").split(",").filter(x => tidy(x)).map(n => { const e = s.entries.find(x => keyOf(x.name) === keyOf(n)); if (!e) throw new RuleError(`${tidy(n).slice(0, 40)} isn't in this tournament.`); return e.team; });
     return after(c, s.id, settleOrder(c.db, s.id, order, c.actor, c.rng), "Order saved.");
   } },
-  bracket: { who: "all", run: async c => { const v = bracketView(await tournament(c, true)); if (!v) throw new RuleError("There are no knockout matches yet."); await post(c, v, "here"); return ON_ITS_WAY; } },
+  bracket: { who: "all", run: async c => { const v = bracketView(await tournament(c, true)); if (!v) throw new RuleError("There are no knockout matches yet."); await show(c, v); return ON_ITS_WAY; } },
   "matches mine": { who: "all", run: async c => {
     const all = await Promise.all((await running(c.db, c.guild.id)).map(id => load(c.db, c.guild.id, id)));
     const lines = all.flatMap(s => s.matches.filter(m => m.away !== null && [m.home, m.away].some(x => entryOf(s, x!)?.playerId === c.actor.id))
@@ -205,25 +185,25 @@ export const HANDLERS: Record<string, Handler> = {
   } },
 
   "conditions generate": { who: "all", run: async c => { await oneOff(c, c.opts.text("region") ?? "", !!c.opts.yes("no_small"), c.opts.text("venue")); return ON_ITS_WAY; } },
-  "conditions reroll": { who: "organizer", run: async c => { const { s, m } = await matchOf(c), x = await reroll(c.db, m.id, c.actor, c.rng); await post(c, conditionsView(x, matchLabel(s, m), `${sideName(s, m, "home")} v ${sideName(s, m, "away")}`)); return "Redrawn."; } },
+  "conditions reroll": { who: "organizer", run: c => newConditions(c, c.opts.id("match"), null) },
   "conditions reroll-all": { who: "organizer", run: async c => { const s = await tournament(c); return ask(`Redraw the venue and conditions of every match not played yet in ${say(s.name)}?`, "Redraw them all", `rerollall:${s.id}`); } },
   "conditions lock": { who: "organizer", run: async c => { const s = await tournament(c), on = c.opts.yes("on") ?? true; await updateSettings(c.db, s.id, { conditionsLocked: on }, c.actor); return on ? "Locked. No venue or conditions can change until you unlock them." : "Unlocked."; } },
   "conditions set": { who: "organizer", run: async c => {
-    const { s, m } = await matchOf(c), patch: Partial<Conditions> = {};
+    const patch: Partial<Conditions> = {};
     for (const k of ["venue", "pitch", "age", "cracks", "hardness"] as const) { const v = c.opts.text(k); if (v) patch[k] = v; }
     if (!Object.keys(patch).length) throw new RuleError("Choose at least one thing to change.");
-    await post(c, conditionsView(await setConditions(c.db, m.id, patch, c.actor), matchLabel(s, m), `${sideName(s, m, "home")} v ${sideName(s, m, "away")}`)); return "Saved.";
+    return newConditions(c, c.opts.id("match"), patch);
   } },
   "conditions add": { who: "organizer", run: async c => { await addOption(c.db, c.opts.need("kind"), c.opts.need("value"), { region: c.opts.text("region"), small: c.opts.yes("small") }, c.actor); return "Saved. New draws can use it."; } },
   "conditions remove": { who: "organizer", run: async c => { await removeOption(c.db, c.opts.need("kind"), c.opts.need("value"), c.actor); return "Removed. Existing fixtures keep it."; } },
 
-  "cabinet team": { who: "all", run: async c => { await post(c, cabinetView(await cabinet(c.db, c.guild.id, c.opts.id("team"))), "here"); return ON_ITS_WAY; } },
+  "cabinet team": { who: "all", run: async c => { await show(c, cabinetView(await cabinet(c.db, c.guild.id, c.opts.id("team")))); return ON_ITS_WAY; } },
   "cabinet all": { who: "all", run: async c => {
     const all = await ranking(c.db, c.guild.id);
     if (!all.length) return "No team has played in a tournament yet.";
     return clip(["**Teams by trophies**", ...all.map((t, i) => `${i + 1}. ${say(t.name)}: ${t.trophies.length} title${t.trophies.length === 1 ? "" : "s"}, ${t.runnerUps.length} runner-up, ${t.won} won, ${t.lost} lost`)]);
   } },
-  ranking: { who: "all", run: async c => { const f = c.opts.text("format") as Format | undefined, all = await runningRanking(c.db, c.guild.id, f); if (!all.length) return `The ranking starts when the first ${f ? `${FORMAT_NAMES[f]} ` : ""}tournament finishes.`; await post(c, rankingView(all, f), "here"); return ON_ITS_WAY; } },
+  ranking: { who: "all", run: async c => { const f = c.opts.text("format") as Format | undefined, all = await runningRanking(c.db, c.guild.id, f); if (!all.length) return `The ranking starts when the first ${f ? `${FORMAT_NAMES[f]} ` : ""}tournament finishes.`; await show(c, rankingView(all, f)); return ON_ITS_WAY; } },
 };
 
 /** Keeps a reply inside Discord's 2000 characters, dropping whole entries. */
@@ -233,26 +213,17 @@ function clip(lines: string[]): string {
   return out;
 }
 async function oneOff(c: Call, region: string, noSmall: boolean, venue?: string): Promise<void> {
-  const o = await optionsOf(c.db, c.guild.id);
-  if (venue && !o.venues.some(v => v.n === venue)) throw new RuleError("Pick the ground from the list.");
-  const again = `roll:${noSmall ? 1 : 0}:${region}`;
-  await post(c, conditionsView(generate(o, c.rng, { regions: region ? [region] : [], noSmall }, [], venue), "One-off game"), "here", { components: [row(button("Draw again", again.slice(0, 100)))] });
-}
-async function drawn(c: Call, tid: number, seed: number): Promise<string> {
-  const s = await load(c.db, c.guild.id, tid), e = entryOf(s, seed)!, left = s.seeds.filter(x => x.team === null).length;
-  await post(c, drawView(s, seed), "cup", e.playerId ? { content: `<@${e.playerId}>, you're Seed ${seed}.`, users: [e.playerId] } : undefined);
-  if (!left) await post(c, fixturesView(s));
-  return `Seed ${seed} is ${say(e.name)}. ${left ? `${left} still to draw.` : "The draw is complete."}`;
+  await show(c, conditionsView(await oneOffConditions(c, region, noSmall, venue), "One-off game"), [row(button("Draw again", `roll:${noSmall ? 1 : 0}:${region}`.slice(0, 100)))]);
 }
 
 // Things that are confirmed with a button first
 
 const DO: Record<string, (c: Call, id: number, extra: number) => Promise<string>> = {
-  generate: async (c, id) => { await generateFixtures(c.db, id, c.actor, c.rng); const s = await load(c.db, c.guild.id, id); await post(c, announcement(s)); await post(c, fixturesView(s)); return "Fixtures made. Draw the seeds one at a time with `/draw next`."; },
+  generate: makeFixtures,
   cancel: async (c, id) => { await cancelTournament(c.db, id, c.actor); return "Cancelled."; },
   withdraw: (c, id, team) => after(c, id, withdrawTeam(c.db, id, team, c.actor, c.rng), "Withdrawn."),
   reset: async (c, id) => { await resetDraw(c.db, id, c.actor); return "Every seed is empty again."; },
-  rerollall: async (c, id) => { const n = await rerollAll(c.db, id, c.actor, c.rng), s = await load(c.db, c.guild.id, id); await post(c, fixturesView(s, m => !m.result, "New venues and conditions")); return `Redrew ${n} match${n === 1 ? "" : "es"}.`; },
+  rerollall: redrawAll,
   merge: async (c, from, into) => { await mergeTeams(c.db, from, into, c.actor); return "Merged."; },
 };
 
