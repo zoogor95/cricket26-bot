@@ -119,7 +119,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - From the organizer's scoring app: The League, Vancouver, tour ID qvdo6534. Dates shown: 2025-01-11 to 2025-02-28 (check against the first and last match)
 - Champion: Calgary Titans (their first title). Runner-up: Rajasthan Raptors
 - Player of the tournament: David Willey
-- Still needed: format, table, results, playoffs
+- 7 teams: Deccan Dynamite, Rajasthan Raptors, Punjab Stars, Calgary Titans, Coventry Crusaders, Houston Hitters, Bay Area Battalions. Final table in season-7-table.txt; top four went through
+- The table fits a double round robin (42 matches) with 39 played. The 3 missing would be Bay Area v Coventry twice and Bay Area v Calgary once, with no points given. To be confirmed
+- Still needed: format confirmed, results, playoffs
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
