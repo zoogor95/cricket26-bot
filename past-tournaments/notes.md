@@ -158,7 +158,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - The third 40-over tournament, after Super 40 Season 1 and League Cup Season 2
 - Champion: Coventry Crusaders. Runner-up: Rajasthan Raptors
 - Player of the tournament: none set
-- Still needed: format, table, results, playoffs
+- 8 teams, table in 40-over-3-table.txt (no marks for who went through). Punjabi Patanders (PP) are new and not the same team as Punjab Stars: both are in the table. Owner not known yet
+- The table fits 4 matches a team (16) with 13 played. The 3 missing would all be Calgary's: v Rajasthan, Punjab Stars and Surrey, so Calgary probably dropped out after one match
+- Still needed: Patanders' owner, format, results, playoffs
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
