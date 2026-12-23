@@ -209,6 +209,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A third tally, posted by MD PS on 2025-07-13, the day after the T20 Season 8 final, agrees too. It has the same titles without the T10 one Madblazer won that September. It doesn't show which of T20 Seasons 1, 4 and 5 was AK's: only a post from before July 2024 could
 - A fourth tally, posted by MD PS on 2025-02-28, the day of the T20 Season 7 final (TheOGManiac's first title), agrees too. Still too late to show which T20 was AK's
 - A fifth tally, posted by MD PS on 2025-01-03, the day of the League Cup Season 2 final (Bewda Sammy "new 40 overs champion"), agrees too. AJ already has 3 T20 titles and AK 1
+- A sixth tally, posted by MD PS on 2024-11-08, the day after the T10 Season 2 final, agrees too. "@Loki Rajasthan Raptors won his first trophy after 12 seasons": it shows 12 titles, and T20 Seasons 1 to 6, Tests 1 to 3, T10 Seasons 1 and 2 and Super 40 Season 1 make 12, so no tournament up to then is missing from this list
 - Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
 
 ## Rule for gaps
