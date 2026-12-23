@@ -36,6 +36,7 @@ Each command asks for the value. Nothing appears while you paste.
 ```bash
 npx wrangler secret put DISCORD_TOKEN
 npx wrangler secret put DISCORD_CLIENT_SECRET
+npx wrangler secret put OWNER_PASSCODE   # optional: lets you into the control panel without Discord, at least 8 characters
 ```
 
 ### 4. Connect Discord to it
