@@ -77,6 +77,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Whether Test 2 used the same points is not known. It makes no difference there: both group winners won every match
 - Complete: ready to add to the bot. Leave the points out, and record the order as it happened: Surrey and Coventry in the final
 
+## 9. The League, Season 6
+- T20, played after Test Championship 3
+- The numbering suggests IPL was Season 4 and the World Cup edition was Season 5. To be confirmed
+- Still needed: teams, how it was played, results, dates, owners of new teams
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
