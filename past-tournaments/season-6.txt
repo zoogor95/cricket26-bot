@@ -104,3 +104,7 @@
 # 2024-09-10, Kolkata: BAB 121/9 (20) v DC, no DC innings. The app still shows it as live, so it was never finished, and the table gives nobody points for it.
 # 2024-09-11, Kolkata
 51 | SS 162/8 (20) | KK 109/10 (12.5)
+# 2024-09-11, Mohali
+52 | BAB 147/9 (20) | PS 149/5 (17.2)
+# 2024-09-11, Kolkata
+53 | DC 78/10 (12) | SS 79/5 (14.3)

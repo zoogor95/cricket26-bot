@@ -83,7 +83,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - 11 teams in one table: Surrey Knight Riders, Seattle Strikers, Deccan Dynamite (DD, new), Rajasthan Raptors, Punjab Stars, Calgary Titans, Houston Hitters, Coventry Crusaders, Bay Area Battalions, DC Chargers, Karachi (shown as "Karachi Krazy Kualas")
 - The final table is in season-6-table.txt. It fits a single round robin of 55 with 53 played. The two not played must be Bay Area v Coventry and Bay Area v DC Chargers
 - Top five went through (marked Q)
-- Still needed: owners of Deccan Dynamite and DC Chargers, how the playoffs worked with five teams, results, dates
+- All 53 league results are in season-6.txt, with dates and grounds. The league ran from 2024-08-26 to 2024-09-11. Playoffs are in season-6-playoffs.txt
+- Playoffs so far: Qualifier (1st v 2nd) and Eliminator (4th v 5th). The bot has no five-team playoffs yet
+- Still needed: owners of Deccan Dynamite and DC Chargers, the rest of the playoffs, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
