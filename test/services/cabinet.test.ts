@@ -3,7 +3,7 @@ import exportsFile from "../fixtures/page-exports.json";
 import { cabinet, ranking } from "../../src/services/cabinet.ts";
 import { drawNext, generateFixtures } from "../../src/services/draw.ts";
 import { settleOrder, standing, submit, voidResult } from "../../src/services/results.ts";
-import { addTeams, archiveTournament, assign, cancelTournament, createTournament, mergeTeams, renameTeam } from "../../src/services/setup.ts";
+import { addTeams, archiveTournament, assign, cancelTournament, createTournament, mergeTeams, renameTeam, updateSettings } from "../../src/services/setup.ts";
 import { entryOf, load } from "../../src/services/store.ts";
 import { importTournament } from "../../src/services/transfer.ts";
 import { db, newGuild, organizer, ready, rows, seeded } from "../helpers.ts";
@@ -29,10 +29,26 @@ test("the champion gets a trophy naming whoever held the team at the time", asyn
   await submit(db, x.match, win("home"), x.org, x.rng);
   await assign(db, x.tid, x.home.team, { id: "p99", name: "Newcomer" }, x.org);
   const c = await cabinet(db, x.guild, x.home.team);
-  expect(c.trophies).toEqual([{ tournament: "Winter Cup", image: null, format: "T20", player: x.home.playerName, at: expect.any(Number) }]);
+  expect(c.trophies).toEqual([{ tournament: "Winter Cup", image: null, format: "T20", kind: "T20", season: null, player: x.home.playerName, at: expect.any(Number) }]);
   expect(c).toMatchObject({ tournaments: 1, won: 1, lost: 0, tied: 0, drawn: 0 });
   expect((await cabinet(db, x.guild, x.away.team)).runnerUps).toMatchObject([{ tournament: "Winter Cup", player: x.away.playerName }]);
   expect(await what(x)).toContain("trophy awarded");
+});
+
+test("the trophy follows the edition and season, even when they are changed after the end", async () => {
+  const x = await final({ settings: { season: 6 } }), won = async () => { const [t] = (await cabinet(db, x.guild, x.home.team)).trophies; return [t!.format, t!.kind, t!.season]; };
+  await submit(db, x.match, win("home"), x.org, x.rng);
+  expect(await won()).toEqual(["T20", "T20", 6]);
+  await updateSettings(db, x.tid, { trophy: "IPL", season: null }, x.org);
+  expect(await won()).toEqual(["T20", "IPL", null]);
+  expect((await rows("SELECT before, after FROM history WHERE tournament_id = ? AND what = 'settings changed'", x.tid)).map(r => [JSON.parse(r.before), JSON.parse(r.after)])).toEqual([[{ trophy: "format", season: 6 }, { trophy: "IPL", season: null }]]);
+  expect(await ranking(db, x.guild)).toMatchObject([{ trophies: [{ kind: "IPL" }] }, { runnerUps: [{ kind: "IPL" }] }]);
+});
+test("a tournament from before trophies had editions shows its format's", async () => {
+  const x = await final();
+  await submit(db, x.match, win("home"), x.org, x.rng);
+  await db.prepare("UPDATE tournaments SET settings = json_remove(settings, '$.trophy', '$.season') WHERE id = ?").bind(x.tid).run();
+  expect((await cabinet(db, x.guild, x.home.team)).trophies).toMatchObject([{ kind: "T20", season: null }]);
 });
 
 test("correcting the final moves the trophy, and voiding it takes the trophy back", async () => {

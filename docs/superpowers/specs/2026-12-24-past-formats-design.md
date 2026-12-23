@@ -39,7 +39,7 @@ New settings. All lock like the ones beside them.
 
 | Setting | Choices | Default | Where |
 |---|---|---|---|
-| Playoff style | Semi-finals; Qualifiers and Eliminator (IPL); Step by step | Semi-finals | Structures with playoffs, 4 playoff teams |
+| Playoff style | Semi-finals; Qualifiers and Eliminator (IPL); Step by step; Five teams (Qualifiers and Eliminators) | Semi-finals | Structures with playoffs. 4 playoff teams, or 5 for the last |
 | Final | One match; Best of 3 | One match | Anything with a final |
 | Second stage teams | 4 to 8 | 6 | Two round robins |
 | In the second stage, teams meet | Once; Twice | Once | Two round robins |
@@ -48,12 +48,14 @@ New settings. All lock like the ones beside them.
 | Tied league matches | Count as ties; Super Over decides | Count as ties | League or groups, not Tests |
 
 - **IPL:** Qualifier 1 (1st v 2nd) and Eliminator (3rd v 4th), then Qualifier 2 (loser of Qualifier 1 v winner of the Eliminator), then the final.
+- **Five teams** (T20 Season 6): Qualifier 1 (1st v 2nd) and Eliminator 1 (4th v 5th), then Eliminator 2 (3rd v the winner of Eliminator 1), Qualifier 2 (loser of Qualifier 1 v winner of Eliminator 2), then the final. Eliminator 2 is made as soon as Eliminator 1 is settled. Choosing this style sets 5 playoff teams, and choosing 5 teams sets this style.
 - **Step by step:** Eliminator (3rd v 4th), semi-final (2nd v its winner), final (1st v its winner).
-- If withdrawals leave fewer than four teams, the playoffs fall back to semi-finals and byes.
-- Neither special style has a third-place match.
+- If withdrawals leave four teams of five, the playoffs become the IPL ones. If they leave fewer than four teams, the playoffs fall back to semi-finals and byes.
+- None of these three styles has a third-place match.
 - **Best of 3:** games 1 and 2 are made together; game 3 only at 1-1. Every game needs a winner, as in any knockout match.
 - **Two round robins:** the second one's fixtures are made when the first one is settled. Only a tie across the cut-off needs the organizer. Correcting a first-stage result that changes who got through is refused once a second-stage result exists. A team that leaves in the second stage gives away its remaining games there.
 - **Last place by a match:** the numbers follow the size of the second stage. It is made when the first table is settled, needs a winner, and counts in no table. The second stage is made after it.
+- **Matches per team:** one league table can give each team a chosen number of matches, 2 to 24, instead of everyone meeting. The draw is random and made over the seeds; names go in later, as always. Nobody meets twice until everyone has met, and a second meeting swaps home and away. Home games are shared evenly. Teams x matches must be even, or it is refused with the numbers that would work. It takes the place of "Teams meet", so choosing a number hides that setting. Groups and the second stage are not limited. Leagues without a number are made exactly as before.
 - **Super Over in the league:** the winner gets the full win and the loser a loss, in the table, rating and cabinet. The scores stay level, so net run rate is unchanged. The setting locks at the first result, like points.
 - A Super Over in a knockout still counts as "tied" in a team's cabinet record, as before.
 
@@ -67,6 +69,10 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.
 - **As told.** A score marked `AS TOLD` skips the checks on finished innings. It counts everywhere, including net run rate, and is marked.
+- **Never played or finished.** `NOT PLAYED` and `NOT FINISHED` keep a league match without counting it: it isn't in anyone's matches and gives no points. `NO RESULT` counts as played and gives the points for a no result. T10 Season 2 has both. The panel's score window offers the same choice for a league match.
+- **Not in the table.** A team whose matches all had no result can be left out of the table, as Karachi were in League Cup Season 2. Listed normally, their six abandoned matches would have given them 6 points and a place. They stay in the tournament, get no place or rating, and their opponents' points stand. The table says so.
+- **Not counted.** A past team that left and had its results cancelled uses the same "void" mark as a withdrawal in a live tournament, so tables, statistics, ratings and cabinets already leave it out. Past tournaments also list its matches, under "Cancelled matches, not counted". Surrey in Season 7.
+- **A replacement match.** In Season 7 the winner of Qualifier 2 left before the final, so the side it beat played the beaten Eliminator side for the place. `REPLACEMENT` marks that match, for IPL playoffs in past tournaments only. A live tournament gives the other finalist a walkover instead.
 - **Never invented:** rounds, seeds, grounds and conditions. Matches are numbered as in the text, and the draw isn't shown. Missing or repeated pairings are pointed out.
 - Nothing is posted to Discord, so adding ten tournaments doesn't fill the channel.
 
@@ -93,5 +99,5 @@ For one tournament, one match format, or everything. In the panel (its own page,
 
 - Player statistics: only team totals were recorded.
 - Withdrawals in old tournaments: none was reported.
-- Best-of-three semi-finals, and special playoff styles for other than four teams: not used so far.
+- Best-of-three semi-finals, and special playoff styles for other than four or five teams: not used so far.
 - Loading the real seasons: the organizer wants to check the full list first.

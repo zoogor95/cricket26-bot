@@ -1,6 +1,6 @@
-import { FORMAT_NAMES, PLAYOFF_STYLES, STRUCTURE_NAMES } from "../cards/views.ts";
+import { FORMAT_NAMES, PLAYOFF_STYLES, STRUCTURE_NAMES, TROPHY_CHOICES } from "../cards/views.ts";
 import { RuleError } from "../core/model.ts";
-import { FIXTURE_KEYS, type Settings } from "../core/settings.ts";
+import { FIXTURE_KEYS, gamesEach, type Settings } from "../core/settings.ts";
 import type { Points } from "../core/standings.ts";
 import type { State } from "../services/store.ts";
 import { button, field, form, menu, row, say, type Reply } from "./interaction.ts";
@@ -14,8 +14,11 @@ const place = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 ===
 const named = (o: Record<string, string>) => () => Object.entries(o).map(([value, label]) => ({ label, value }));
 
 const SETTINGS: Setting[] = [
-  { key: "double", label: "Teams meet", when: league, choices: onOff("Twice", "Once") },
-  { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 8]) },
+  { key: "trophy", label: "Trophy", choices: s => named({ ...TROPHY_CHOICES, format: FORMAT_NAMES[s.format] })() },
+  { key: "season", label: "Season", choices: () => [] },
+  { key: "double", label: "Teams meet", when: s => league(s) && gamesEach(s) === null, choices: onOff("Twice", "Once") },
+  { key: "leagueGames", label: "Matches per team", when: s => league(s) && !groups(s), choices: () => [{ label: "Everyone plays everyone", value: "null" }, ...numbers(Array.from({ length: 23 }, (_, i) => i + 2))()] },
+  { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 5, 8]) },
   { key: "playoffs", label: "Playoff style", when: playoffs, choices: named(PLAYOFF_STYLES) },
   { key: "secondTeams", label: "Second stage teams", when: two, choices: numbers([4, 5, 6, 7, 8]) },
   { key: "secondQualifier", label: "Last place in the second stage", when: two, choices: s => [{ label: "By the table", value: "false" }, { label: `A match between ${place(s.settings.secondTeams)} and ${place(s.settings.secondTeams + 1)}`, value: "true" }] },
@@ -43,6 +46,7 @@ const POINTS: [keyof Points, string][] = [["win", "Win"], ["tie", "Tie"], ["draw
 function current(s: State, x: Setting): string {
   const v = s.settings[x.key];
   if (x.key === "points") return POINTS.map(([k, n]) => `${n.replace(" (Tests)", "").toLowerCase()} ${s.settings.points[k]}`).join(", ");
+  if (x.key === "season") return v === null ? "Not set" : String(v);
   if (x.key === "regions") return s.settings.regions.length ? s.settings.regions.map(say).join(", ") : "All";
   return x.choices(s).find(c => c.value === String(v))?.label ?? String(v);
 }
@@ -64,6 +68,14 @@ export function panel(s: State, choosing?: string, redraw = false): Reply {
 
 export const pointsForm = (s: State) => form(`points:${s.id}`, "Points", POINTS.map(([k, n]) => field.text(n, k, undefined, String(s.settings.points[k]), 3)));
 
+export const seasonForm = (s: State) => form(`season:${s.id}`, "Season", [field.text("Season", "season", "The number on the trophy. Leave it empty for none", s.settings.season === null ? undefined : String(s.settings.season), 2, false)]);
+/** Settings that are typed into a form instead of chosen from a list. */
+export const FORMS: Partial<Record<string, (s: State) => object>> = { points: pointsForm, season: seasonForm };
+
+export function readSeason(text: string): Partial<Settings> {
+  if (text.trim() && !/^[1-9]\d?$/.test(text.trim())) throw new RuleError("The season is a whole number from 1 to 99. Leave it empty for none.");
+  return { season: Number(text) || null };
+}
 export function readPoints(text: (n: string) => string): Partial<Settings> {
   const read = (k: string) => { const t = text(k); if (!/^\d{1,3}$/.test(t)) throw new RuleError("Points must be whole numbers from 0 to 100."); return Number(t); };
   return { points: { win: read("win"), tie: read("tie"), draw: read("draw"), noResult: read("noResult"), loss: read("loss") } };
@@ -72,7 +84,8 @@ export function readPoints(text: (n: string) => string): Partial<Settings> {
 /** Reads one rule written in the words of the settings panel. Null if there is no such rule about how a tournament is played. */
 export function readWords(s: State, label: string, value: string): Partial<Settings> | null {
   const same = (a: string, b: string) => a.toLowerCase() === b.trim().toLowerCase(), x = shown(s).find(q => same(q.label, label));
-  if (!x || (x.key !== "points" && x.key !== "leagueSuperOver" && (!FIXTURE_KEYS.includes(x.key) || x.key === "randomDraw"))) return null;
+  if (!x || (x.key !== "points" && !["leagueSuperOver", "trophy", "season"].includes(x.key) && (!FIXTURE_KEYS.includes(x.key) || x.key === "randomDraw"))) return null;
+  if (x.key === "season") return readSeason(value);
   if (x.key === "points") {
     const points = { ...s.settings.points };
     for (const part of value.split(",")) {
@@ -82,7 +95,8 @@ export function readWords(s: State, label: string, value: string): Partial<Setti
     }
     return { points };
   }
-  const c = x.choices(s).find(c => same(c.label, value));
+  // The IPLxPSL edition was first called the IPL edition, and files written then still work.
+  const c = x.choices(s).find(c => same(c.label, value) || (x.key === "trophy" && c.value === "IPL" && same("IPL edition", value)));
   if (!c) throw new RuleError(`"${x.label}" can be: ${x.choices(s).map(c => c.label).join("; ")}.`);
   return readChoice(s, x.key, [c.value]);
 }
@@ -94,5 +108,10 @@ export function readChoice(s: State, key: string, values: string[]): Partial<Set
   const x = shown(s).find(q => q.key === key), offered = new Set(x?.choices(s).map(c => c.value));
   if (!x || !values.length || values.some(v => !offered.has(v))) throw new RuleError("That setting isn't available for this tournament.");
   if (x.key === "regions") return { regions: values.includes("*") ? [] : values };
-  return { [x.key]: typeof s.settings[x.key] === "string" ? values[0]! : JSON.parse(values[0]!) };
+  const patch: Partial<Settings> = { [x.key]: typeof s.settings[x.key] === "string" ? values[0]! : JSON.parse(values[0]!) }, { playoffs: style, playoffTeams: teams } = patch;
+  // Five teams and their playoff style only work together, so choosing one, or leaving it, changes the other too.
+  if (style === "five") patch.playoffTeams = 5; else if (style && s.settings.playoffTeams === 5) patch.playoffTeams = 4;
+  if (teams === 5) patch.playoffs = "five"; else if (teams && s.settings.playoffs === "five") patch.playoffs = "semis";
+  if (patch.leagueGames) patch.double = false;
+  return patch;
 }

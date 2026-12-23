@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { RuleError } from "../../src/core/model.ts";
 import { archiveTournament, addTeams, assign, cancelTournament, copyTournament, createTournament, mergeTeams, removeTeam, renameTeam, setImage, setOwner, updateSettings } from "../../src/services/setup.ts";
-import { load } from "../../src/services/store.ts";
+import { load, starterOptions } from "../../src/services/store.ts";
 import { db, newGuild, organizer, player, ready, rows } from "../helpers.ts";
 
 const create = (org: ReturnType<typeof organizer>, name = "Cup") => createTournament(db, { name, format: "T20", structure: "RR" }, org);
@@ -151,6 +151,22 @@ test("settings can change before the teams are in", async () => {
   expect(await updateSettings(db, id, { opponentConfirms: false, groupCount: 4 }, org)).toMatchObject({ opponentConfirms: false, groupCount: 4 });
   await expect(updateSettings(db, id, { groupCount: 9 }, org)).rejects.toThrow(/groups/);
   await expect(updateSettings(db, id, { unconfirmedHours: 99 }, org)).rejects.toThrow(/72/);
+});
+
+test("a season is 1 to 99, and an edition is one there is", async () => {
+  const org = organizer(newGuild()), make = (settings: object) => createTournament(db, { name: "Cup", format: "T20", structure: "RR", settings }, org);
+  for (const season of [0, 100, 1.5, "6"]) await expect(make({ season })).rejects.toThrow("The season is a whole number from 1 to 99.");
+  await expect(make({ trophy: "GOLD" })).rejects.toThrow(/trophy/i);
+  const id = await make({ trophy: "WORLD", season: 5 });
+  expect((await load(db, org.guild, id)).settings).toMatchObject({ trophy: "WORLD", season: 5 });
+  // The next one is a different season, and which one isn't guessed.
+  expect((await load(db, org.guild, await copyTournament(db, id, "Next", org))).settings).toMatchObject({ trophy: "WORLD", season: null });
+});
+test("the trophy can change even if the server's grounds no longer fit", async () => {
+  const { org, tid } = await ready({ settings: { regions: ["England"] } });
+  await db.prepare("INSERT INTO guilds (id, options) VALUES (?, ?)").bind(org.guild, JSON.stringify({ ...starterOptions, venues: starterOptions.venues.filter(v => v.c !== "England") })).run();
+  await updateSettings(db, tid, { season: 2 }, org);
+  await expect(updateSettings(db, tid, { noSmall: true }, org)).rejects.toThrow(/No grounds/);
 });
 
 test("copying brings the settings, not the teams or fixtures", async () => {

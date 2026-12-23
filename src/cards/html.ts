@@ -1,6 +1,7 @@
+import { trophy } from "../../public/trophy.js";
 import { altText } from "./embed.ts";
 import { FONT_CSS } from "./fonts.ts";
-import type { BracketView, MatchLine, ResultView, TeamView, View } from "./views.ts";
+import type { BracketView, CabinetView, MatchLine, ResultView, TeamView, View } from "./views.ts";
 
 export type Style = "night" | "broadcast";
 /** The page grows past height if it needs to; the picture is taken of all of it. */
@@ -22,6 +23,7 @@ h1{font-size:68px}h2{font-size:40px;margin:36px 0 14px}
 header{display:flex;align-items:center;gap:26px;margin-bottom:36px}header div{flex:1;min-width:0}header .logo{width:104px;height:104px;border-radius:20px;object-fit:cover}
 .crest{--c:#33455E;position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);color:#fff;font:600 calc(var(--s)*.38)/1 "Barlow Condensed",Barlow,sans-serif;overflow:hidden;box-shadow:0 0 0 2px #ffffff2e}
 .crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shelf{border-bottom:12px solid #33455E;box-shadow:0 14px 18px -10px #000}.shelf svg{display:block;margin:auto}
 .banner{display:block;width:100%;height:400px;object-fit:cover;border-radius:24px;margin-bottom:36px}
 .panel{background:#ffffff0f;border-radius:22px;padding:26px 30px}
 .row{display:flex;align-items:center;gap:22px}.grow{flex:1;min-width:0}.n{font-size:40px}
@@ -74,6 +76,16 @@ function bracket(v: BracketView, site: string): string {
   return `<div style="display:grid;grid-template-columns:repeat(${v.rounds.length},minmax(0,1fr));gap:26px">${v.rounds.map(r => `<div style="display:flex;flex-direction:column;min-width:0"><h2 style="margin:0 0 14px;font-size:36px">${e(r.title)}</h2><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:20px">${r.matches.map(m => cell(m, v.rounds.length > 2)).join("")}</div></div>`).join("")}</div>${third}`;
 }
 
+/** One place's trophies on shelves, most recent first, with the tournament and month under each. */
+function shelves(v: CabinetView, place: 1 | 2, title: string, across: number, width: number): string {
+  const all = v.items.filter(i => i.place === place), rows = Array.from({ length: Math.ceil(all.length / across) }, (_, i) => all.slice(i * across, (i + 1) * across));
+  return all.length ? `<h2 class="${place === 1 ? "gold" : "mute"}">${title}</h2>` + rows.map(r => {
+    const columns = `display:grid;grid-template-columns:repeat(${r.length},minmax(0,1fr));gap:24px;padding:0 12px;text-align:center`;
+    return `<div class="shelf" style="${columns}">${r.map(i => `<div>${trophy({ ...i, width })}</div>`).join("")}</div>
+      <div style="${columns};margin:18px 0 32px">${r.map(i => `<div><p class="n" style="font-size:${place === 1 ? 38 : 32}px;overflow-wrap:anywhere;text-wrap:balance">${e(i.tournament)}</p><p class="mute" style="font-size:28px">${e(i.month)}</p></div>`).join("")}</div>`;
+  }).join("") : "";
+}
+
 function body(v: View, style: Style, site: string): string {
   switch (v.kind) {
     case "announcement": return `${banner(v.banner, site)}${header(v, site)}<div class="panel two">${v.facts.map(([k, x]) => `<div><p class="mute">${e(k)}</p><p class="n">${e(x)}</p></div>`).join("")}</div>
@@ -93,7 +105,7 @@ function body(v: View, style: Style, site: string): string {
       ${v.runnerUp ? `<div class="panel row" style="margin-top:22px">${crest(v.runnerUp, 72, site)}<div class="grow"><p class="mute">Runner-up</p><p class="n cut">${e(v.runnerUp.name)}</p></div>${v.runnerUp.player ? `<p class="mute">${e(v.runnerUp.player)}</p>` : ""}</div>` : ""}`;
     case "cabinet": return `<header>${crest(v.team, 128, site)}<div><p class="mute">Trophy cabinet</p><h1 class="cut">${e(v.team.name)}</h1></div>${v.head.page ? `<p class="mute">${v.head.page[0]} of ${v.head.page[1]}</p>` : ""}</header>
       <div class="row" style="gap:0;justify-content:space-between;margin-bottom:30px">${v.record.map(([k, n], i) => `<div><p class="big${i ? "" : " lime"}" style="font-size:60px">${n}</p><p class="mute" style="font-size:28px">${k}</p></div>`).join("")}</div>
-      ${v.items.length ? v.items.map(i => `<div class="panel row" style="margin-top:14px;padding:20px 26px"><svg width="64" height="64" viewBox="0 0 24 24" fill="${i.place === 1 ? "#F2C14E" : "#B9C6D6"}"><path d="M6 3h12v2h3v3a4 4 0 0 1-3.6 4A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.100A6 6 0 0 1 6.600 12 4 4 0 0 1 3 8V5h3zm0 4H5v1a2 2 0 0 0 1 1.700zm12 0v2.700A2 2 0 0 0 19 8V7z"/></svg><div class="grow"><p class="n cut">${e(i.tournament)}</p><p class="mute cut">${i.place === 1 ? "Champions" : "Runner-up"}, ${e(i.format)}${i.player ? `, ${e(i.player)}` : ""}</p></div><p class="mute">${e(i.date)}</p></div>`).join("") : `<div class="panel mute">No trophies yet</div>`}`;
+      ${v.items.length ? shelves(v, 1, "Champions", 3, 236) + shelves(v, 2, "Runner-up", 4, 150) : `<div class="panel mute">No trophies yet</div>`}`;
     case "ranking": { const columns = "64px minmax(0,1fr) 130px 130px 140px", right = `style="text-align:right"`;
       return header(v, site) + (v.rows.length ? `<div class="panel" style="padding:14px 24px"><div class="mute" style="display:grid;grid-template-columns:${columns};font-size:28px;padding:8px 0"><span></span><span>Team</span><span ${right}>Played</span><span ${right}>Latest</span><span ${right}>Rating</span></div>
       ${v.rows.map(r => `<div style="display:grid;grid-template-columns:${columns};align-items:center;height:72px;border-top:2px solid #ffffff1c${r.place === null ? ";opacity:.6" : ""}"><span class="n${r.place === 1 ? " lime" : ""}">${r.place ?? "–"}</span><span class="row" style="gap:14px;min-width:0">${crest(r.team, 50, site)}<span class="n cut">${e(r.team.name)}</span></span><span ${right}>${r.played}</span><span ${right}>${r.latest}</span><span class="n lime" ${right}>${r.rating}</span></div>`).join("")}</div>${v.note ? `<p class="mute" style="margin-top:20px;font-size:28px">${e(v.note)}</p>` : ""}` : `<div class="panel mute">No finished tournaments yet</div>`); }

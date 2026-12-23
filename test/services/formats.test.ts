@@ -126,6 +126,59 @@ describe("step-by-step playoffs", () => {
   });
 });
 
+describe("five-team playoffs", () => {
+  const five = { playoffs: "five", playoffTeams: 5 } as const;
+  test("two first matches, Eliminator 2, Qualifier 2, then the final", async () => {
+    const x = await league(five);
+    expect(shown(await at(x))).toEqual(["Qualifier 1: 1v2", "Eliminator 1: 4v5"]);
+    await beat(x, 2, 1); await beat(x, 5, 4);
+    expect(shown(await at(x)).slice(2)).toEqual(["Eliminator 2: 3v5"]);
+    await beat(x, 5, 3);
+    expect(shown(await at(x)).slice(3)).toEqual(["Qualifier 2: 1v5"]);
+    await beat(x, 5, 1);
+    expect(shown(await at(x)).slice(4)).toEqual(["Final: 2v5"]);
+    await beat(x, 2, 5);
+    const s = await at(x), p = finalPlaces(s);
+    expect([s.status, standing(s)]).toEqual(["finished", { champion: 2, runnerUp: 5 }]);
+    expect([1, 2, 3, 4, 5, 6].map(n => p.get(n))).toEqual([3, 1, 4, 5, 2, 6]);
+  });
+  test("Eliminator 2 doesn't wait for Qualifier 1, and correcting Qualifier 1 leaves it alone", async () => {
+    const x = await league(five);
+    await beat(x, 4, 5); await beat(x, 3, 4);
+    expect(shown(await at(x))).toEqual(["Qualifier 1: 1v2", "Eliminator 1: 4v5", "Eliminator 2: 3v4"]);
+    await beat(x, 1, 2);
+    expect(shown(await at(x)).at(-1)).toBe("Qualifier 2: 2v3");
+    const q1 = ko(await at(x)).find(m => m.round === 1 && m.slot === 0)!;
+    await submit(db, q1.id, win(q1.home === 2 ? "home" : "away"), x.org, x.rng);
+    expect(shown(await at(x)).slice(2)).toEqual(["Eliminator 2: 3v4", "Qualifier 2: 1v3"]);
+    const e1 = ko(await at(x)).find(m => m.round === 1 && m.slot === 1)!;
+    await expect(submit(db, e1.id, win(e1.home === 5 ? "home" : "away"), x.org, x.rng)).rejects.toThrow(/eliminator 2/);
+  });
+  test("the 3rd team can withdraw while it waits, and so can the loser of Qualifier 1", async () => {
+    const x = await league(five);
+    await withdrawTeam(db, x.tid, await team(x, 3), x.org, x.rng);
+    await beat(x, 1, 2);
+    await withdrawTeam(db, x.tid, await team(x, 2), x.org, x.rng);
+    await beat(x, 4, 5);
+    expect(shown(await at(x)).at(-1)).toBe("Final: 1v4");
+    await expect(withdrawTeam(db, x.tid, await team(x, 5), x.org, x.rng)).rejects.toThrow(/already out/);
+  });
+  test("with four teams left it is the IPL playoffs, and with three an ordinary bracket", async () => {
+    for (const [gone, first] of [[[5, 6], ["Qualifier 1: 1v2", "Eliminator: 3v4"]], [[4, 5, 6], [expect.stringMatching(/Semi-final/), expect.stringMatching(/Semi-final.*2v3/)]]] as const) {
+      const x = await ready({ teams: 6, structure: "RR_PLAYOFFS", settings: five });
+      for (const seed of gone) await withdrawTeam(db, x.tid, await team(x, seed), x.org, x.rng);
+      await playStage(x, "league");
+      expect(shown(await at(x))).toEqual(first);
+    }
+  });
+  test("cards name every match", async () => {
+    const x = await league({ ...five, finalGames: 3 }), v = bracketView(await at(x))!;
+    expect(v.rounds.map(r => r.title)).toEqual(["First playoffs", "Eliminator 2", "Qualifier 2", "Final, best of 3"]);
+    for (const text of [toHtml(v, "night").html, JSON.stringify(toEmbeds(v))]) for (const name of ["Qualifier 1", "Eliminator 1", "Eliminator 2", "Qualifier 2", "Final"]) expect(text).toContain(name);
+    expect(announcement(await at(x)).facts).toContainEqual(["Playoffs", "Five teams (Qualifiers and Eliminators)"]);
+  });
+});
+
 test.each(["ipl", "steps"] as const)("%s playoffs with fewer than four teams left become semi-finals and byes", async playoffs => {
   const x = await ready({ teams: 5, structure: "RR_PLAYOFFS", settings: { playoffs } });
   for (const seed of [4, 5]) await withdrawTeam(db, x.tid, await team(x, seed), x.org, x.rng);
@@ -205,7 +258,7 @@ describe("two round robins, then playoffs", () => {
   const second = (s: State) => s.matches.filter(m => m.stage === "second");
   test("the top six meet again, then the top four play off", async () => {
     const x = await ready(two);
-    expect(plan(await at(x), 8).matches).toHaveLength(28);
+    expect(plan(await at(x), 8, x.rng).matches).toHaveLength(28);
     await playStage(x, "league");
     let s = await at(x);
     expect(second(s)).toHaveLength(15);

@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { drawNext, fillSeed, generateFixtures, resetDraw } from "../../src/services/draw.ts";
 import { addTeams, createTournament } from "../../src/services/setup.ts";
 import { load, undrawn } from "../../src/services/store.ts";
@@ -28,6 +28,33 @@ test("a 16-team double round robin is stored", async () => {
   const s = await state(await ready({ teams: 16, settings: { double: true }, draw: false }));
   expect(s.matches).toHaveLength(240);
   expect(new Set(s.matches.map(m => m.round)).size).toBe(30);
+});
+
+describe("a chosen number of matches per team", () => {
+  const count = (s: { matches: { home: number; away: number | null }[] }, seed: number) => s.matches.filter(m => m.home === seed || m.away === seed).length;
+  test("the draw is over seeds, and teams go into them later", async () => {
+    const x = await ready({ teams: 10, structure: "RR_PLAYOFFS", settings: { leagueGames: 6 }, draw: false }), s = await state(x);
+    expect(s.matches).toHaveLength(30);
+    expect(s.seeds.map(q => [q.seed, q.team, count(s, q.seed)])).toEqual(Array.from({ length: 10 }, (_, i) => [i + 1, null, 6]));
+    expect(new Set(s.matches.map(m => m.round))).toEqual(new Set([1, 2, 3, 4, 5, 6]));
+    await drawNext(db, x.tid, x.org, seeded(1));
+    expect((await state(x)).matches).toEqual(s.matches);
+  });
+  test("remaking the fixtures draws them again", async () => {
+    const x = await ready({ teams: 10, settings: { leagueGames: 6, conditions: false }, draw: false }), pairs = async () => (await state(x)).matches.map(m => `${m.home}-${m.away}`);
+    const before = await pairs();
+    await generateFixtures(db, x.tid, x.org, seeded(77));
+    expect(await pairs()).not.toEqual(before);
+  });
+  test("a number that can't work is refused, and nothing changes", async () => {
+    const x = await ready({ teams: 9, draw: false }), before = await state(x);
+    await expect(generateFixtures(db, x.tid, x.org, seeded(1), { leagueGames: 5 })).rejects.toThrow(/9 teams can't play 5 matches each/);
+    expect(await state(x)).toEqual(before);
+  });
+  test("a second stage still follows, and is not limited", async () => {
+    const x = await ready({ teams: 8, structure: "TWO_RR", settings: { leagueGames: 4 }, draw: false });
+    expect((await state(x)).matches).toHaveLength(16);
+  });
 });
 
 test("byes are kept in the bracket without conditions", async () => {

@@ -26,7 +26,7 @@ function checkGrounds(s: Pick<State, "options">, settings: Settings): void {
 export async function createTournament(db: D1Database, t: NewTournament, actor: Actor): Promise<number> {
   mustOrganize(actor);
   const name = named(t.name, "tournament", 60), settings = { ...defaultSettings(t.format), ...t.settings };
-  if (t.teamCount !== undefined) validate(settings, t.structure, t.format, t.teamCount);
+  validate(settings, t.structure, t.format, t.teamCount ?? null);
   const { id } = (await db.prepare("INSERT INTO tournaments (guild, name, format, structure, settings, team_count, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id")
     .bind(actor.guild, name, t.format, t.structure, JSON.stringify(settings), t.teamCount ?? null, Date.now()).first<{ id: number }>())!;
   await history(db, actor, "tournament created", { tournament: id, after: name }).run();
@@ -36,7 +36,7 @@ export async function createTournament(db: D1Database, t: NewTournament, actor: 
 export async function copyTournament(db: D1Database, id: number, name: string, actor: Actor): Promise<number> {
   mustOrganize(actor);
   const s = await load(db, actor.guild, id);
-  return createTournament(db, { name, format: s.format, structure: s.structure, settings: { ...s.settings, conditionsLocked: false, ...(s.past ? { conditions: true } : {}) } }, actor);
+  return createTournament(db, { name, format: s.format, structure: s.structure, settings: { ...s.settings, conditionsLocked: false, season: null, ...(s.past ? { conditions: true } : {}) } }, actor);
 }
 
 export async function cancelTournament(db: D1Database, id: number, actor: Actor): Promise<void> {
@@ -62,7 +62,7 @@ export function applySettings(s: State, patch: Partial<Settings>): Settings {
   if (locks.has("fixtures") && s.matches.length) throw new RuleError(started(s) ? "That setting is locked because a score has been entered." : "That setting is locked because fixtures exist. Remake the fixtures to change it.");
   if (locks.has("points") && started(s)) throw new RuleError("Points are locked because a score has been entered.");
   validate(next, s.structure, s.format, size(s));
-  checkGrounds(s, next);
+  if ((["conditions", "regions", "noSmall"] as const).some(k => k in patch)) checkGrounds(s, next);
   return next;
 }
 

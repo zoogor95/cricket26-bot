@@ -1,8 +1,8 @@
 import { finalPairs, firstRound, winsNeeded } from "../core/bracket.ts";
 import { generate } from "../core/conditions.ts";
 import { RuleError, type Rng } from "../core/model.ts";
-import { roundRobin, splitGroups, suggestGroups } from "../core/schedule.ts";
-import { validate, type Settings } from "../core/settings.ts";
+import { limitedRobin, roundRobin, splitGroups, suggestGroups } from "../core/schedule.ts";
+import { gamesEach, validate, type Settings } from "../core/settings.ts";
 import { change, history, insertMatches, mustOrganize, started, undrawn, type Actor, type Entry, type Match, type State } from "./store.ts";
 
 export type NewMatch = Omit<Match, "id">;
@@ -21,20 +21,20 @@ export function withConditions(s: State, matches: NewMatch[], rng: Rng, used = v
   });
 }
 
-/** The fixtures that can be made before anything is played. Knockouts after a league or groups come later. */
-export function plan(s: Pick<State, "structure" | "settings">, teams: number): { matches: NewMatch[]; groups: number[][] } {
-  const seeds = Array.from({ length: teams }, (_, i) => i + 1), empty = { conditions: null, result: null };
+/** The fixtures that can be made before anything is played, over seeds. Only a league with a chosen number of matches per team is random. Knockouts after a league or groups come later. */
+export function plan(s: Pick<State, "structure" | "settings">, teams: number, rng: Rng): { matches: NewMatch[]; groups: number[][] } {
+  const seeds = Array.from({ length: teams }, (_, i) => i + 1), empty = { conditions: null, result: null }, games = gamesEach(s);
   if (s.structure === "KO")
     return { groups: [], matches: (teams === 2 ? finalPairs(firstRound(seeds)[0]!, winsNeeded(s.settings.finalGames)) : firstRound(seeds)).map(p => ({ stage: "knockout", group: null, round: 1, slot: p.slot, home: p.home, away: p.away, ...empty })) };
   const groups = s.structure === "GROUPS_KO" ? splitGroups(seeds, s.settings.groupCount ?? suggestGroups(teams)) : [];
   const league = (ids: number[], stage: "league" | "group", group: number | null): NewMatch[] =>
-    roundRobin(ids, s.settings.double).flatMap((pairs, r) => pairs.map(([home, away], slot) => ({ stage, group, round: r + 1, slot, home, away, ...empty })));
+    (games === null ? roundRobin(ids, s.settings.double) : limitedRobin(ids, games, rng)).flatMap((pairs, r) => pairs.map(([home, away], slot) => ({ stage, group, round: r + 1, slot, home, away, ...empty })));
   const matches = groups.length ? groups.flatMap((g, i) => league(g, "group", i)) : league(seeds, "league", null);
   return { groups, matches: matches.sort((a, b) => a.round - b.round || (a.group ?? 0) - (b.group ?? 0) || a.slot - b.slot) };
 }
 
 /** What comes after the fixtures that are made first, to end a sentence with. */
-export const plusLater = (s: Pick<State, "structure">): string => (s.structure === "RR" ? "" : s.structure === "TWO_RR" ? ", plus the second stage and the playoffs that follow" : ", plus the knockouts that follow");
+export const plusLater = (s: Pick<State, "structure" | "settings">): string => (gamesEach(s) === null ? "" : `, drawn at random with ${gamesEach(s)} for each team`) + (s.structure === "RR" ? "" : s.structure === "TWO_RR" ? ", plus the second stage and the playoffs that follow" : ", plus the knockouts that follow");
 
 /** Makes (or remakes) the fixtures with Seed 1, Seed 2... Remaking clears the draw. */
 export async function generateFixtures(db: D1Database, id: number, actor: Actor, rng: Rng, patch: Partial<Settings> = {}): Promise<{ matches: number }> {
@@ -43,7 +43,7 @@ export async function generateFixtures(db: D1Database, id: number, actor: Actor,
     if (started(s)) throw new RuleError("Fixtures can't be regenerated because a result has been entered.");
     const settings = { ...s.settings, ...patch }, teams = s.teamCount ?? s.entries.length;
     validate(settings, s.structure, s.format, teams);
-    const { matches, groups } = plan({ structure: s.structure, settings }, teams);
+    const { matches, groups } = plan({ structure: s.structure, settings }, teams, rng);
     const seeds = Array.from({ length: teams }, (_, i) => ({ seed: i + 1, group: groups.length ? groups.findIndex(g => g.includes(i + 1)) : null }));
     return { value: { matches: matches.filter(m => m.away !== null).length }, statements: [
       db.prepare("DELETE FROM matches WHERE tournament_id = ?").bind(id),

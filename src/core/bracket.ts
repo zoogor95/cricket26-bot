@@ -1,18 +1,22 @@
 /** away is null when home has a bye. Neighbouring slots (0 and 1, 2 and 3...) meet in the next round. */
 export type Pairing = { slot: number; home: number; away: number | null };
 
-/** semis is an ordinary bracket. ipl and steps are for four teams: ipl gives the top two a second chance, steps has each lower team climb past the next. */
-export type Playoffs = "semis" | "ipl" | "steps";
-/** Who plays in a round of the ipl or steps playoffs. seeds are best first, and the results are of the rounds before. */
-export function playoffRound(kind: Exclude<Playoffs, "semis">, round: number, seeds: number[], won: (round: number, slot: number) => number, lost: (round: number, slot: number) => number): Pairing[] {
-  const [first, second, third, fourth] = seeds as [number, number, number, number];
-  const pairs = kind === "ipl"
-    ? [() => [[first, second], [third, fourth]], () => [[lost(1, 0), won(1, 1)]], () => [[won(1, 0), won(2, 0)]]]
-    : [() => [[third, fourth]], () => [[second, won(1, 0)]], () => [[first, won(2, 0)]]];
-  return pairs[round - 1]!().map(([home, away], slot) => ({ slot, home: home!, away: away! }));
+/** semis is an ordinary bracket. ipl and steps are for four teams, five for five: ipl and five give the top two a second chance, steps has each lower team climb past the next. */
+export type Playoffs = "semis" | "ipl" | "steps" | "five";
+type Known = (round: number, slot: number) => number | null;
+/** Who plays in a round of these playoffs, or null while an earlier match it depends on isn't settled. seeds are best first. */
+export function playoffRound(kind: Exclude<Playoffs, "semis">, round: number, seeds: number[], won: Known, lost: Known): Pairing[] | null {
+  const [first, second, third, fourth, fifth] = seeds as [number, number, number, number, number];
+  const pairs = {
+    ipl: [() => [[first, second], [third, fourth]], () => [[lost(1, 0), won(1, 1)]], () => [[won(1, 0), won(2, 0)]]],
+    steps: [() => [[third, fourth]], () => [[second, won(1, 0)]], () => [[first, won(2, 0)]]],
+    five: [() => [[first, second], [fourth, fifth]], () => [[third, won(1, 1)]], () => [[lost(1, 0), won(2, 0)]], () => [[won(1, 0), won(3, 0)]]],
+  }[kind][round - 1]!();
+  return pairs.flat().includes(null) ? null : pairs.map(([home, away], slot) => ({ slot, home: home!, away: away! }));
 }
-export const PLAYOFF_ROUNDS = 3;
-export const PLAYOFF_NAMES = { ipl: [["Qualifier 1", "Eliminator"], ["Qualifier 2"], ["Final"]], steps: [["Eliminator"], ["Semi-final"], ["Final"]] };
+/** The matches of each round, by slot. */
+export const PLAYOFF_NAMES = { ipl: [["Qualifier 1", "Eliminator"], ["Qualifier 2"], ["Final"]], steps: [["Eliminator"], ["Semi-final"], ["Final"]],
+  five: [["Qualifier 1", "Eliminator 1"], ["Eliminator 2"], ["Qualifier 2"], ["Final"]] };
 
 /** The games of a final, taking turns at home. */
 export const finalPairs = (p: Pairing, count: number): Pairing[] => Array.from({ length: count }, (_, slot) => (slot % 2 ? { slot, home: p.away!, away: p.home } : { ...p, slot }));

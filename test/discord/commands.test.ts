@@ -170,6 +170,14 @@ describe("conditions", () => {
 });
 
 describe("settings", () => {
+  test("choosing five-team playoffs sets the number of teams, and the other way round", async () => {
+    const x = await server({ teams: 8, structure: "RR_PLAYOFFS", draw: false });
+    for (const [key, value, playoffs, playoffTeams] of [["playoffs", "five", "five", 5], ["playoffTeams", "4", "semis", 4], ["playoffTeams", "5", "five", 5], ["playoffs", "ipl", "ipl", 4], ["playoffTeams", "5", "five", 5], ["playoffTeams", "8", "semis", 8]] as const) {
+      const asked = await x.click(boss, `set:${x.tid}:${key}`, [value]);
+      await x.click(boss, buttons(asked.response.data)[0]!);
+      expect((await x.state()).settings).toMatchObject({ playoffs, playoffTeams });
+    }
+  });
   test("the special formats can be chosen from the menus", async () => {
     const x = await server({ teams: 8, structure: "TWO_RR", draw: false });
     for (const [key, value] of [["playoffs", "ipl"], ["finalGames", "3"], ["carry", "between"], ["secondDouble", "true"], ["secondTeams", "5"]] as const) {
@@ -206,6 +214,19 @@ describe("settings", () => {
     const s = await x.state();
     expect([s.settings.double, s.matches.length, s.seeds.every(q => q.team === null)]).toEqual([true, before * 2, true]);
   });
+  test("matches per team limits the league, and takes the place of meeting once or twice", async () => {
+    const x = await server({ teams: 6 }), list = async () => (await x.run(boss, "tournament settings")).edits[0]!.body.embeds[0].description as string;
+    expect(await list()).toContain("**Matches per team:** Everyone plays everyone");
+    expect((await x.click(boss, `remake:${x.tid}:double:true`)).text).toBeDefined();
+    await x.click(boss, `remake:${x.tid}:leagueGames:3`);
+    const s = await x.state();
+    expect([s.settings.leagueGames, s.settings.double, s.matches.length, s.seeds.every(q => q.team === null)]).toEqual([3, false, 9, true]);
+    expect(await list()).toContain("**Matches per team:** 3");
+    expect(await list()).not.toContain("Teams meet");
+    expect(JSON.stringify((await x.run(boss, "fixtures generate")).edits[0]?.body ?? (await x.run(boss, "fixtures generate")).text)).toContain("6 seeds, 9 matches over 3 rounds, drawn at random with 3 for each team.");
+    await x.click(boss, `remake:${x.tid}:leagueGames:null`);
+    expect((await x.state()).matches).toHaveLength(15);
+  });
   test("once a score is in, it is refused and explained", async () => {
     const x = await server(), m = (await x.state()).matches[0]!;
     await submit(db, m.id, win("home"), x.org, x.rng);
@@ -226,6 +247,25 @@ describe("settings", () => {
     await x.fill(boss, `points:${x.tid}`, { win: "3", tie: "1", draw: "0", noResult: "1", loss: "0" });
     expect((await x.state()).settings.points.win).toBe(3);
     expect((await x.fill(boss, `points:${x.tid}`, { win: "lots", tie: "1", draw: "0", noResult: "1", loss: "0" })).text).toMatch(/whole numbers/);
+  });
+  test("the season uses a form, and can be cleared, also once it is over", async () => {
+    const x = await server({ teams: 2, structure: "KO" }), m = (await x.state()).matches[0]!;
+    await submit(db, m.id, win("home"), x.org, x.rng);
+    expect((await x.run(boss, "tournament settings", { tournament: String(x.tid) })).edits[0]!.body.embeds[0].description).toContain("**Season:** Not set");
+    const form = (await x.click(boss, `set:${x.tid}`, ["season"])).response;
+    expect([form.type, form.data.components[0].component.required]).toEqual([9, false]);
+    await x.fill(boss, `season:${x.tid}`, { season: "6" });
+    await x.click(boss, `set:${x.tid}:trophy`, ["IPL"]);
+    expect((await x.state()).settings).toMatchObject({ season: 6, trophy: "IPL" });
+    expect((await x.fill(boss, `season:${x.tid}`, { season: "six" })).text).toMatch(/1 to 99/);
+    expect((await x.fill({ id: "fan" }, `season:${x.tid}`, { season: "7" })).text).toMatch(/organizer/);
+    await x.fill(boss, `season:${x.tid}`, { season: "" });
+    expect((await x.state()).settings.season).toBeNull();
+  });
+  test("creating a tournament takes its trophy and season", async () => {
+    const x = await server(), { edits } = await x.run(boss, "tournament create", { name: "Big League", format: "T20", structure: "RR", trophy: "IPL", season: 4 });
+    expect(edits[0]!.body.content).toMatch(/^Created/);
+    expect(JSON.parse((await rows("SELECT settings FROM tournaments WHERE guild = ? AND name = 'Big League'", x.guild))[0].settings)).toMatchObject({ trophy: "IPL", season: 4 });
   });
   test("made-up values are refused", async () => {
     const x = await server();

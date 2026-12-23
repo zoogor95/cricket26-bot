@@ -1,0 +1,69 @@
+# T20 Season 8, league (round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# 2025-05-08, ACA Stadium
+1 | CC 127/9 (20) | SKR 128/5 (15.4)
+# 2025-05-09
+2 | KK 106/10 (15.2) | CC 107/4 (8.2)
+# 2025-05-09, Chennai
+3 | SKR 185/10 (17.1) | HH 70/10 (11)
+# 2025-05-09, Mumbai
+4 | RR 151/9 (20) | HH 125/10 (16.5)
+# 2025-05-10
+5 | MM 170/10 (19.2) | KK 78/10 (11)
+# 2025-05-10, Dharamshala
+6 | CT 115/10 (16.2) | HH 77/10 (11.5)
+# 2025-05-10, Dharamshala
+7 | RR 176/10 (20) | KK 96/10 (10.3)
+# 2025-05-10
+8 | KK 69/10 (8) | SKR 71/2 (4.5)
+# 2025-05-10, Inderjit Singh Bindra Stadium
+9 | MM 192/8 (20) | RR 122/9 (20)
+# 2025-05-11
+10 | SKR 170/9 (20) | CT 78/10 (9.2)
+# 2025-05-11, MA Chidambaram Stadium
+11 | CC 164/7 (20) | BAB 130/10 (17.3)
+# 2025-05-11
+12 | KK 52/10 (7.2) | CT 53/2 (4.5)
+# 2025-05-11, Wankhede Stadium, Mumbai
+13 | MM 262/6 (20) | BAB 111/10 (11.5)
+# 2025-05-11, Chandigarh
+14 | HH 144/10 (20) | KK 120/10 (14.5)
+# 2025-05-12, Chandigarh
+15 | CC 162/8 (20) | HH 163/7 (19)
+# 2025-05-13
+16 | CC 136/7 (20) | MM 139/7 (17.4)
+# 2025-05-13, MA Chidambaram Stadium (shown as "Thala Ground" in the app)
+17 | CT 141/10 (18.1) | RR 109/10 (16.5)
+# 2025-05-13, Narendra Modi Stadium
+18 | CT 152/10 (18.2) | CC 156/4 (12.4)
+# 2025-05-14 (the app shows "Parag ka ghar")
+19 | MM 154/9 (20) | HH 160/6 (19.1)
+# 2025-05-15, "Rajiv Modi Stadium" (as shown in the app)
+20 | CC 104/10 (16.4) | RR 106/8 (15)
+# 2025-05-15, Mumbai
+21 | SKR 149/10 (16.5) | PS 145/10 (19.5)
+# 2025-05-15
+22 | CT 188/8 (20) | PS 167/10 (16)
+# 2025-05-15
+23 | RR 142/10 (17.5) | PS 119/10 (14)
+# 2025-05-17
+24 | BAB 136/10 (19.4) | KK 137/9 (18)
+# 2025-05-17, Mullanpur
+25 | MM 179/10 (17.2) | CT 127/10 (17.5)
+# 2025-05-17, ACA Stadium
+26 | BAB 84/10 (14.1) | CT 85/8 (18.1)
+# 2025-05-18, Narendra Modi Stadium
+27 | BAB 148/8 (20) | RR 150/8 (16.1)
+# 2025-05-19, Dharamshala
+28 | CC 163/7 (20) | PS 123/10 (16)
+# 2025-05-22, Mullanpur
+29 | RR 111/10 (18) | SKR 81/10 (15.5)
+# 2025-05-25, Mohali: KK 137/6 (14) v PS, never finished. The app still shows it as live, and it isn't in the table.
+# 2025-05-25, Dharamshala
+30 | SKR 124/10 (19.2) | BAB 125/7 (19)
+# 2025-05-30. The app words the result as "won by 4" (cut off), but these scores make it 3 runs, and only these scores fit the net run rates in the table
+31 | MM 180/10 (19.2) | SKR 177/7 (20)
+# 2025-06-14, Hyderabad
+32 | BAB 181/8 (20) | HH 137/10 (11.5)
+# 2025-06-15
+33 | PS 168/10 (19) | MM 171/6 (15.3)

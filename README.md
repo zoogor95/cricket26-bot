@@ -62,6 +62,7 @@ The control panel is at the bot's address.
 - **Order of things:** create a tournament, add teams, make the fixtures, then draw the seeds one at a time. Until the first score, you can still change the rules, which remakes the fixtures.
 - **Owners:** set a team's owner once. Later tournaments fill them in.
 - **Scores:** `180/5 (20)`, `150 all out (18.3)`, or `412, 240/6d` for a Test. Enter each side's innings in order; the bot works out a follow-on by itself. A player's score waits for the opponent to confirm it. An organizer's counts straight away.
+- **Trophies:** each match format has its own, and you can pick the IPLxPSL or World Cup edition instead. The season goes on its plate. Choose both when creating a tournament, or change them at any time, even after it has finished, on its Settings page or with `/tournament settings`. Without a season, the plate shows only the format or edition.
 - **Mistakes:** correct or remove any result. The history keeps every version.
 
 - **Statistics:** `/stats`, or the Statistics page: highest and lowest scores, and each team's average batting first and second. Choose a tournament, a match format or everything.
@@ -73,6 +74,7 @@ Write it as text, then use **Add a past tournament** in the control panel, or `/
 ```text
 Tournament: Winter Cup
 Format: T20
+Season: 1
 Structure: Round robin, then playoffs
 Playoff teams: 2
 Tied league matches: Super Over decides
@@ -98,7 +100,8 @@ Playoffs
 ```
 
 - **Format** is T10, T20, 40 Over or Test. **Structure** is Round robin; Round robin, then playoffs; Two round robins, then playoffs; Groups, then knockouts; or Knockout.
-- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Playoff style: Step by step`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
+- **Season** is the number on the trophy, 1 to 99. **Trophy** is the format's own unless you write `Trophy: IPLxPSL edition` or `Trophy: World Cup edition`. Both can be left out, and no season is ever guessed.
+- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Matches per team: 6` (when opponents were drawn at random instead of everyone meeting), `Playoff style: Step by step`, `Playoff style: Five teams (Qualifiers and Eliminators)`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
 - **Teams:** short name, full name, owner. Leave the owner out if you don't know. A team that already has an owner here keeps them.
 - **Results:** a number, then the side that batted first, then the other. For groups, put the letter first: `1 | A | AA 412/10 & 200/5d | BB 300/10 & 250/10`. Use the headings `Qualifier` and `Second stage` for two round robins.
 - **At the end of a result**, if needed:
@@ -110,8 +113,12 @@ Playoffs
 | `AS TOLD` | The score is right but breaks the usual rules, like an innings that ended early |
 | `F/O`, `DRAW`, `TIE` | A Test's follow-on, draw or tie |
 | `WALKOVER AA`, `NO RESULT` | No scores: `5 | AA | BB | NO RESULT` |
+| `NOT PLAYED`, `NOT FINISHED` | A league match that never happened, or was started and left. It isn't in the table and nobody gets points. `NO RESULT` counts as played, for the points you give a no result |
+| `REPLACEMENT` | In IPL playoffs, when the winner of Qualifier 2 left: the side it beat plays the side that lost the Eliminator, and the winner goes to the final. List it after Qualifier 2 |
 | `THROUGH AA` | After `NO RESULT` in a knockout: who went on |
 
+- `Not in the table: CC` leaves out a team that had no match with a result, such as one whose matches were all abandoned. It stays in the list of teams, without a place or a rating, and its opponents keep their points.
+- `Not counted: CC` is for a team that left and whose results were cancelled. Its league matches stay in view under their own heading, but count for nobody: not in the table, the statistics or the ratings.
 - `Level teams: BB, AA` gives the order, best first, of teams that no tie-break splits. `Note: ...` keeps a remark with the tournament. Lines starting with `#` are ignored.
 - If the playoffs didn't follow from the table, they are kept as they were played, with a note saying so.
 

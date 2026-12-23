@@ -15,13 +15,17 @@ export type Input =
   | { kind: "told"; score: Score; superOver?: Side }
   | { kind: "shortened"; score: Score; winner: Side; by?: string }
   | { kind: "walkover"; winner: Side }
-  | { kind: "none"; through?: Side };
+  | { kind: "none"; through?: Side }
+  | { kind: "unplayed" | "unfinished" };
 export type Submitted = { status: "recorded" | "pending"; submission?: number; events: Event[] };
 
 export function judge(s: State, m: Match, input: Input): Result {
   switch (input.kind) {
     case "walkover": return { outcome: input.winner, walkover: true };
     case "none": return { outcome: "none", ...(input.through ? { through: input.through } : {}) };
+    case "unplayed": case "unfinished":
+      if (needsWinner(m)) throw new RuleError("Only a league match can be marked as never played or never finished.");
+      return { outcome: "none", uncounted: input.kind };
     case "shortened":
       if (s.format === "TEST") throw new RuleError("A Test can't be recorded as shortened. Record it as a draw.");
       return shortenedResult(input.score, input.winner, input.by);
@@ -38,7 +42,7 @@ export function judge(s: State, m: Match, input: Input): Result {
 /** What happened, without the scores. */
 export function headline(s: State, m: Match, r: Result): string {
   const side = r.outcome === "home" || r.outcome === "away" ? r.outcome : null, through = r.superOver ?? r.through;
-  return side ? `${sideName(s, m, side)} won ${margin(r)}`
+  return r.uncounted ? (r.uncounted === "unplayed" ? "Never played" : "Never finished, not counted") : side ? `${sideName(s, m, side)} won ${margin(r)}`
     : r.superOver ? `Tied, ${sideName(s, m, r.superOver)} won the Super Over`
     : `${r.outcome === "none" ? "No result" : r.outcome === "tie" ? "Match tied" : "Match drawn"}${through ? `, ${sideName(s, m, through)} go through` : ""}`;
 }

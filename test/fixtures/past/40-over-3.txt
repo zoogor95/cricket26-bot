@@ -1,0 +1,29 @@
+# 40 Over, Season 3, league (4 matches a team). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them. PP is Punjabi Patanders, PS is Punjab Stars.
+# 2025-08-30, Perth Stadium
+1 | SKR 111/10 (24.3) | CC 116/7 (27.3)
+# 2025-08-31, Gabba
+2 | SKR 226/10 (35.4) | PS 143/10 (27)
+# 2025-08-31, Docklands (the app labels it Club Cricket)
+3 | SKR 85/10 (13.5) | PP 86/6 (9.3)
+# 2025-09-02, WACA
+4 | PS 190/10 (31.3) | CC 119/10 (19.4)
+# 2025-09-02, Gabba
+5 | PP 259/10 (35.3) | HH 192/10 (27.1)
+# 2025-09-03, Adelaide Oval
+6 | MM 209/10 (31) | PP 67/10 (9.3)
+# 2025-09-05
+7 | MM 237/10 (33.5) | HH 156/10 (26.1)
+# 2025-09-07, SCG
+8 | CC 183/9 (40) | MM 175/10 (38.4)
+# 2025-09-08, Docklands
+9 | HH 317/8 (40) | PS 238/10 (29.2)
+# 2025-09-19, Adelaide Oval
+10 | CC 195/10 (40) | CT 196/9 (38.3)
+# 2025-09-19, WACA
+11 | PP 213/10 (31.2) | RR 217/6 (33.2)
+# 2025-09-24: CT 17/4 (3.4) v SKR, never finished. The app still shows it as live, and it isn't in the table.
+# 2025-09-24, Perth
+12 | RR 207/10 (35.2) | HH 159/10 (28.1)
+# 2025-09-27, Gabba
+13 | MM 144/10 (29.3) | RR 145/5 (25.3)

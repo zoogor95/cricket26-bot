@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { roundRobin, splitGroups, suggestGroups } from "../../src/core/schedule.ts";
+import { limitedRobin, roundRobin, splitGroups, suggestGroups } from "../../src/core/schedule.ts";
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const sizes = ids(16).slice(1);
+import { seeded } from "../helpers.ts";
 const pair = ([a, b]: [number, number]) => [a, b].sort((x, y) => x - y).join("-");
 
 describe.each(sizes)("round robin of %i", n => {
@@ -29,6 +30,43 @@ describe.each(sizes)("round robin of %i", n => {
       expect(Math.abs(home - (n - 1 - home))).toBeLessThanOrEqual(1);
     }
   });
+});
+
+describe.each(sizes)("a limited round robin of %i", n => {
+  const games = ids(2 * (n - 1)).filter(g => (g * n) % 2 === 0), draws = games.flatMap(g => [1, 2, 3].map(x => ({ g, rounds: limitedRobin(ids(n), g, seeded(x)) })));
+  test("every team gets exactly that many, half of them at home", () => {
+    for (const { g, rounds } of draws) for (const id of ids(n)) {
+      const mine = rounds.flat().filter(p => p.includes(id)), home = mine.filter(p => p[0] === id).length;
+      expect(mine).toHaveLength(g);
+      expect(Math.abs(home - (g - home))).toBeLessThanOrEqual(1);
+    }
+  });
+  test("nobody meets twice before meeting everyone, and then the other way round", () => {
+    for (const { g, rounds } of draws) {
+      const all = rounds.flat(), once = (n * (n - 1)) / 2;
+      expect(new Set(all.slice(0, once).map(pair)).size).toBe(Math.min(once, all.length));
+      expect(new Set(all.map(p => p.join("-"))).size).toBe(all.length);
+      if (g >= n - 1) expect(new Set(all.map(pair)).size).toBe(once);
+    }
+  });
+  test("nobody plays twice in a round, and there are no more rounds than needed", () => {
+    for (const { g, rounds } of draws) {
+      for (const round of rounds) expect(new Set(round.flat()).size).toBe(round.length * 2);
+      const least = (x: number) => (n % 2 === 0 ? x : x && Math.min(n, x + 1)), full = n - 1;
+      expect(rounds).toHaveLength(g > full ? least(full) + least(g - full) : least(g));
+    }
+  });
+});
+
+test("a limited round robin is a different draw each time", () => {
+  const draw = (x: number) => limitedRobin(ids(10), 6, seeded(x)).flat().map(pair).sort().join();
+  expect(draw(1)).toBe(draw(1));
+  expect(new Set(ids(20).map(draw)).size).toBe(20);
+  // Every pair can come up: each of the 45 should meet in about two draws of three.
+  const met = new Map<string, number>();
+  for (const x of ids(300)) for (const p of limitedRobin(ids(10), 6, seeded(x)).flat()) met.set(pair(p), (met.get(pair(p)) ?? 0) + 1);
+  expect(met.size).toBe(45);
+  for (const times of met.values()) { expect(times).toBeGreaterThan(150); expect(times).toBeLessThan(250); }
 });
 
 test.each([[6, 15], [8, 28], [16, 120]])("%i teams make %i matches", (n, m) =>

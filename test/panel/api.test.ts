@@ -45,6 +45,19 @@ test("a tournament from nothing to its trophy", async () => {
   expect(c.rankings.map((r: any) => r.title)).toEqual(["Overall ranking"]);
 });
 
+test("the trophy and season are chosen when creating, and changed later", async () => {
+  const x = await open(), made = await x.web.act("tournament.create", { name: "Cup", format: "T10", structure: "RR", trophy: "WORLD", season: "5" }), on = { tournament: made.body.id };
+  const now = async () => { const v = (await x.web.get(`/t/${made.body.id}`)).body; return [v.edition, ...["trophy", "season"].map(k => v.settings.find((s: any) => s.key === k).current)]; };
+  expect((await x.web.get("")).body.trophies).toEqual({ format: "The format's own", IPL: "IPLxPSL edition", WORLD: "World Cup edition" });
+  expect(await now()).toEqual(["World Cup edition, Season 5", "World Cup edition", "5"]);
+  expect((await x.web.act("settings", { ...on, key: "trophy", values: ["format"] })).status).toBe(200);
+  expect((await x.web.act("settings", { ...on, key: "season", season: "" })).status).toBe(200);
+  expect(await now()).toEqual([null, "T10", "Not set"]);
+  expect((await x.web.act("settings", { ...on, key: "season", season: "0" })).body.error).toMatch(/1 to 99/);
+  expect((await x.web.act("tournament.create", { name: "Plain", format: "T10", structure: "RR", trophy: "", season: "" })).status).toBe(200);
+  expect((await x.web.act("tournament.create", { name: "Odd", format: "T10", structure: "RR", trophy: "GOLD" })).status).toBe(400);
+});
+
 describe("one tournament's page", () => {
   test("holds what every screen needs", async () => {
     const x = await open({ teams: 6, structure: "GROUPS_KO" }), v = (await x.web.get(`/t/${x.tid}`)).body;
@@ -69,6 +82,24 @@ describe("one tournament's page", () => {
     expect((await x.web.act("settings", on)).status).toBe(400);
     expect((await x.web.act("settings", { ...on, remake: true })).status).toBe(200);
     expect((await x.state()).matches).toHaveLength(before * 2);
+  });
+  test("matches per team can be chosen, and an impossible number says why", async () => {
+    const x = await open({ teams: 5, draw: false }), on = { tournament: x.tid, key: "leagueGames", remake: true };
+    expect((await x.web.get(`/t/${x.tid}`)).body.settings.find((s: any) => s.key === "leagueGames")).toMatchObject({ current: "Everyone plays everyone", shapes: true });
+    const no = await x.web.act("settings", { ...on, values: ["3"] });
+    expect([no.status, JSON.stringify(no.body)]).toEqual([400, expect.stringContaining("5 teams can't play 3 matches each")]);
+    expect((await x.web.act("settings", { ...on, values: ["2"] })).status).toBe(200);
+    expect((await x.state()).matches).toHaveLength(5);
+    expect(JSON.stringify((await x.web.act("fixtures.preview", { tournament: x.tid })).body)).toContain("5 seeds, 5 matches over 3 rounds, drawn at random with 2 for each team.");
+  });
+  test("a league match can be marked as never played, which gives nobody points", async () => {
+    const x = await open({ teams: 4, structure: "RR_PLAYOFFS" }), m = (await x.state()).matches[0]!;
+    expect((await x.web.act("result", { match: m.id, kind: "unplayed" })).status).toBe(200);
+    const v = (await x.web.get(`/t/${x.tid}`)).body;
+    expect(v.matches.find((q: any) => q.id === m.id).result).toMatchObject({ kind: "unplayed", text: "Never played" });
+    expect(v.table.groups[0].rows.map((r: any) => [r.played, r.noResult, r.points])).toEqual([[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+    await x.web.act("result", { match: m.id, kind: "unfinished" });
+    expect((await x.web.get(`/t/${x.tid}`)).body.matches.find((q: any) => q.id === m.id).result).toMatchObject({ kind: "unfinished", text: "Never finished, not counted" });
   });
   test("level teams are offered for ordering", async () => {
     const x = await open({ teams: 3 });

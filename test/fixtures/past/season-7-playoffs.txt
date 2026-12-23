@@ -1,0 +1,11 @@
+# T20 Season 7, playoffs. From the organizer's screenshots. The first side batted first.
+# Qualifier, 1st v 2nd. 2025-02-14, Durban
+40 | RR 199/7 (20) | DD 141/10 (18.2)
+# Eliminator, 3rd v 4th. 2025-02-15, Kensington Oval
+41 | PS 188/10 (19) | CT 112/10 (11.3)
+# "Qualifier": loser of the first Qualifier v winner of the Eliminator. 2025-02-15, Brian Lara
+42 | PS 75/10 (12.5) | DD 78/2 (6.2)
+# "Qualifier" again: Calgary v Punjab. Deccan had won the match before, but Calgary went to the final. Reason not known yet. 2025-02-21, Brian Lara
+43 | CT 152/9 (20) | PS 116/10 (18)
+# Final. 2025-02-28, Darren Sammy
+44 | CT 141/10 (18.2) | RR 66/10 (8.3)

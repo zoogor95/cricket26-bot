@@ -14,6 +14,12 @@ const rowsOf = (s: State) => tables(s).map(t => t.rows.map(r => ({ seed: r.team,
 const pageRows = (t: typeof five.tables) => t.map(g => g.map(r => ({ seed: seedOf(r.player), played: r.played, won: r.won, points: r.points, nrr: r.nrr.toFixed(6) })));
 const count = async (guild: string) => (await rows("SELECT (SELECT count(*) FROM tournaments WHERE guild = ?1) + (SELECT count(*) FROM teams WHERE guild = ?1) + (SELECT count(*) FROM history WHERE guild = ?1) AS n", guild))[0].n;
 
+test("an export's trophy and season come along, and odd ones are refused", async () => {
+  const bring = async (more: object) => { const org = organizer(newGuild()); return (await load(db, org.guild, await importTournament(db, JSON.stringify({ ...five.data, ...more }), members, org, seeded(1)))).settings; };
+  expect(await bring({ trophy: "IPL", season: 4 })).toMatchObject({ trophy: "IPL", season: 4 });
+  expect(await bring({})).toMatchObject({ trophy: "format", season: null });
+  await expect(bring({ season: 400 })).rejects.toThrow(/1 to 99/);
+});
 test("a tournament under way keeps its fixtures, conditions, scores, tables and history", async () => {
   const org = organizer(newGuild()), tid = await importTournament(db, JSON.stringify(five.data), members, org, seeded(1)), s = await load(db, org.guild, tid);
   expect([s.name, s.format, s.structure, s.status]).toEqual([five.data.name, "T20", "GROUPS_KO", "active"]);

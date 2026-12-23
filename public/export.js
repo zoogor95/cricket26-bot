@@ -37,7 +37,7 @@ export async function picture(t) {
   if (banner) { x.save(); x.globalAlpha = 0.35; cover(banner, 0, 0, W, 260); x.restore(); }
   x.fillStyle = "#C6F24E"; x.fillRect(0, 260, W, 6);
   font(84, 600, true); text(t.name, L, 116, "#F2F6FB", "left", W - 2 * L);
-  font(30); text(`${t.formatName} · ${t.structureName} · ${t.past ? `${t.past.dates} · ` : ""}${games.filter(m => m.result).length} of ${games.length} matches played`, L, 168, "#D5DFEA", "left", W - 2 * L);
+  font(30); text(`${[t.formatName, t.edition, t.structureName].filter(Boolean).join(" · ")} · ${t.past ? `${t.past.dates} · ` : ""}${games.filter(m => m.result && !m.result.uncounted).length} of ${games.length} matches played`, L, 168, "#D5DFEA", "left", W - 2 * L);
   font(30, 600); text(t.winner ? `Champions: ${full(t.winner.champion)}` : `As of ${new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`, L, 216, "#C6F24E", "left", W - 2 * L);
   let y = 300;
   const title = s => { font(46, 600, true); text(s, L, y + 44); y += 80; };

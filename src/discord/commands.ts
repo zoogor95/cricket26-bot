@@ -1,4 +1,4 @@
-import { FORMAT_NAMES, STRUCTURE_NAMES } from "../cards/views.ts";
+import { FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES } from "../cards/views.ts";
 
 type Option = { type: number; name: string; description: string; required?: boolean; choices?: { name: string; value: string }[]; autocomplete?: boolean; options?: Option[]; min_value?: number; max_value?: number; channel_types?: number[] };
 export type Command = { name: string; description: string; options?: Option[]; contexts: number[]; integration_types: number[]; default_member_permissions?: string };
@@ -26,7 +26,8 @@ export const COMMANDS: Command[] = [
   command("help", "What you can do with this bot"),
   group("tournament", "Set up and look at tournaments", {
     create: ["Start a tournament", text("name", "Its name", required), text("format", "Match format", { ...required, choices: names(FORMAT_NAMES) }), text("structure", "How it is played", { ...required, choices: names(STRUCTURE_NAMES) }),
-      whole("teams", "Number of teams, if you want fixtures before adding them", 2, 16), file("image", "A banner, up to 1 MB")],
+      whole("teams", "Number of teams, if you want fixtures before adding them", 2, 16),
+      text("trophy", "What the champions win. Leave out for the format's own", { choices: names(TROPHY_CHOICES) }), whole("season", "The number on the trophy", 1, 99), file("image", "A banner, up to 1 MB")],
     show: ["Show a tournament", which],
     settings: ["Change a tournament's rules", which],
     image: ["Set the banner, or leave it out to remove it", file("image", "PNG, JPG, GIF or WebP, up to 1 MB"), which],

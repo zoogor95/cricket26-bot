@@ -1,11 +1,11 @@
 import { runCardJobs, type Clock } from "../cards/jobs.ts";
-import { FORMAT_NAMES, STRUCTURE_NAMES, conditionsView, day, rankingView, statsView } from "../cards/views.ts";
+import { FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES, conditionsView, day, rankingView, statsView } from "../cards/views.ts";
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Rng, type Structure } from "../core/model.ts";
-import { validate } from "../core/settings.ts";
+import { validate, type Settings } from "../core/settings.ts";
 import { after, announceDraw, findMatch, makeFixtures, newConditions, oneOffConditions, post, readScore, record, redrawAll, sideOf, type Act } from "../discord/actions.ts";
 import { noteProblem } from "../discord/announce.ts";
-import { readChoice, readPoints } from "../discord/settings.ts";
+import { readChoice, readPoints, readSeason } from "../discord/settings.ts";
 import { cryptoRng } from "../rng.ts";
 import { ranking } from "../services/cabinet.ts";
 import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
@@ -43,7 +43,8 @@ const mine = async (c: Act, tid: number) => load(c.db, c.guild.id, tid);
 type Done = string | { message: string; [k: string]: unknown };
 /** Everything the panel can change. Each uses the same code as the matching Discord command. */
 export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
-  "tournament.create": async (c, i) => ({ message: "Tournament created.", id: await createTournament(c.db, { name: i.need("name"), format: i.oneOf<Format>("format", FORMAT_NAMES), structure: i.oneOf<Structure>("structure", STRUCTURE_NAMES) }, c.actor) }),
+  "tournament.create": async (c, i) => ({ message: "Tournament created.", id: await createTournament(c.db, { name: i.need("name"), format: i.oneOf<Format>("format", FORMAT_NAMES), structure: i.oneOf<Structure>("structure", STRUCTURE_NAMES),
+    settings: { trophy: i.text("trophy") ? i.oneOf<Settings["trophy"]>("trophy", TROPHY_CHOICES) : "format", ...readSeason(i.text("season")) } }, c.actor) }),
   "tournament.copy": async (c, i) => ({ message: "Created with the same settings.", id: await copyTournament(c.db, i.id("tournament"), i.need("name"), c.actor) }),
   "tournament.import": async (c, i) => {
     const text = i.need("text"), members: Members = {};
@@ -56,7 +57,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "tournament.archive": async (c, i) => { await archiveTournament(c.db, i.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; },
   settings: async (c, i) => {
     const s = await mine(c, i.id("tournament")), key = i.need("key");
-    const patch = key === "points" ? readPoints(i.text) : readChoice(s, key, i.list<string>("values", "string"));
+    const patch = key === "points" ? readPoints(i.text) : key === "season" ? readSeason(i.text("season")) : readChoice(s, key, i.list<string>("values", "string"));
     if (i.yes("remake")) return makeFixtures(c, s.id, patch);
     await updateSettings(c.db, s.id, patch, c.actor);
     return "Saved.";
@@ -74,7 +75,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "fixtures.preview": async (c, i) => {
     const s = await mine(c, i.id("tournament")), teams = s.teamCount ?? s.entries.length;
     validate(s.settings, s.structure, s.format, teams);
-    const list = plan(s, teams).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
+    const list = plan(s, teams, c.rng).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
     return `${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${plusLater(s)}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`;
   },
   "fixtures.generate": (c, i) => makeFixtures(c, i.id("tournament")),
@@ -83,9 +84,9 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "draw.reset": async (c, i) => { await resetDraw(c.db, i.id("tournament"), c.actor); return "Every seed is empty again."; },
 
   result: async (c, i) => {
-    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
+    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "", unplayed: "", unfinished: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
     if (kind === "walkover" && !winner) throw new RuleError("Choose who gets the win.");
-    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
+    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "unplayed" || kind === "unfinished" ? { kind } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
   },
   "result.accept": async (c, i) => { const id = i.id("submission"), tid = await submissionIn(c, id); return after(c, tid, confirm(c.db, id, c.actor, c.rng), "Score accepted."); },
   "result.reject": async (c, i) => { const id = i.id("submission"); await submissionIn(c, id); await rejectSubmission(c.db, id, c.actor); return "Score thrown out."; },
@@ -127,7 +128,7 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
         FROM tournaments t LEFT JOIN trophies r ON r.tournament_id = t.id LEFT JOIN teams w ON w.id = r.team_id WHERE t.guild = ? ORDER BY t.status IN ('setup', 'active') DESC, coalesce(t.finished_at, t.created_at) DESC, t.id DESC LIMIT 100`).bind(c.guild.id),
       c.db.prepare("SELECT id, name, image, owner_name AS owner FROM teams WHERE guild = ? ORDER BY name LIMIT 500").bind(c.guild.id)]);
     return json({ tournaments: list!.results.map(t => ({ ...t, archived: !!t.archived, finished: t.finished_at ? day(t.finished_at) : null, formatName: FORMAT_NAMES[t.format as Format], structureName: STRUCTURE_NAMES[t.structure as Structure] })),
-      teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, channel: !!c.guild.channel, problem: !!c.guild.post_problem });
+      teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, trophies: TROPHY_CHOICES, channel: !!c.guild.channel, problem: !!c.guild.post_problem });
   }
   if (path === "/history") {
     const t = Number(q.get("tournament")), m = Number(q.get("match")), before = Number(q.get("before")) || Number.MAX_SAFE_INTEGER;

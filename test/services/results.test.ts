@@ -42,6 +42,7 @@ const cases: [Structure, Format, number, Setup["settings"]?][] = [
   ...[4, 6, 9].map((n): [Structure, Format, number, Setup["settings"]?] => ["RR_PLAYOFFS", "FORTY", n, { thirdPlace: n === 6, playoffTeams: n === 9 ? 8 : 4 }]),
   ...[4, 5, 7].flatMap((n): [Structure, Format, number, Setup["settings"]?][] => [["RR_PLAYOFFS", "T20", n, { playoffs: "ipl" }], ["RR_PLAYOFFS", "TEST", n, { playoffs: "steps", finalGames: 3 }]]),
   ...(["semis", "ipl", "steps"] as const).map((playoffs, i): [Structure, Format, number, Setup["settings"]?] => ["TWO_RR", "T10", 7 + i, { playoffs, secondTeams: 5, secondDouble: i === 1, secondQualifier: i === 2, carry: (["none", "all", "between"] as const)[i], finalGames: 3, leagueSuperOver: i !== 1 }]),
+  ...[5, 8].map((n): [Structure, Format, number, Setup["settings"]?] => ["RR_PLAYOFFS", "T20", n, { playoffs: "five", playoffTeams: 5, finalGames: n === 5 ? 1 : 3 }]), ["TWO_RR", "T10", 8, { playoffs: "five", playoffTeams: 5 }],
   ["KO", "T20", 5, { finalGames: 3 }], ["KO", "TEST", 2, { finalGames: 3 }],
   ...[6, 7, 9, 11, 13, 16].map((n): [Structure, Format, number] => ["GROUPS_KO", "T20", n]),
 ];

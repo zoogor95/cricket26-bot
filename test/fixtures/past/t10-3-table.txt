@@ -1,0 +1,8 @@
+# T10 Super Clash, Season 3: the organizer's final league table, from their scoring app. Used to check the results.
+# team | played | won | lost | points | NRR | Q through, E out
+MM | 8 | 8 | 0 | 16 | 3.53 | Q
+SKR | 9 | 5 | 4 | 10 | 0.87 | Q
+CC | 10 | 5 | 5 | 10 | -0.08 | Q
+CT | 10 | 5 | 5 | 10 | -0.98 | Q
+BAB | 9 | 3 | 6 | 6 | -1.25 | E
+HH | 10 | 2 | 8 | 4 | -1.32 | E
