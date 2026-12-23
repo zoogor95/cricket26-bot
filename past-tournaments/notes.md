@@ -27,6 +27,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2023-12-05 to 2023-12-28
 - Champion: Beast Bashers. Runner-up: Seattle Strikers. All 39 results are in season-3.txt (league) and season-3-playoffs.txt
 - Told that Seattle went straight to the final, but the results put Beast Bashers 1st on net run rate (both 7 wins). The organizer confirms Seattle went straight to the final and does not remember why. Record it as it happened
+- MD PS's post on 2023-12-29 and the scoring app call this one "The T20 League Season 2". It has the same champion, runner-up and final date, so it is this tournament. Kept as Season 3: the organizer counts an unrecorded Season 1 first, and only that count makes Surrey's win in September 2024 the sixth T20 title in the tallies
 
 ## 3. Test 2 (Test 1 is unrecorded)
 - Tests. 8 teams in two groups. A: Seattle Strikers, Beast Bashers, Rajasthan Raptors, Calgary Titans. B: Surrey Knight Riders, Bay Area Battalions, Punjab Stars, Coventry Crusaders
