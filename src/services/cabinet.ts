@@ -33,7 +33,7 @@ async function cabinets(db: D1Database, guild: string, team: number | null): Pro
       WHERE t.guild = ?1 AND (?2 IS NULL OR t.id = ?2) GROUP BY t.id`).bind(guild, team),
     db.prepare(`SELECT r.*, t.name, t.image, t.format FROM trophies r JOIN tournaments t ON t.id = r.tournament_id
       WHERE r.guild = ?1 AND (?2 IS NULL OR ?2 IN (r.team_id, r.runner_up_id)) ORDER BY r.won_at DESC, r.tournament_id DESC`).bind(guild, team),
-    db.prepare(`SELECT s.team_id AS id, m.result->>'outcome' AS outcome, m.home = s.seed AS home, count(*) AS n
+    db.prepare(`SELECT s.team_id AS id, CASE WHEN m.stage IN ('knockout', 'third') THEN m.result->>'outcome' ELSE coalesce(m.result->>'superOver', m.result->>'outcome') END AS outcome, m.home = s.seed AS home, count(*) AS n
       FROM tournaments t JOIN matches m ON m.tournament_id = t.id JOIN seeds s ON s.tournament_id = t.id AND s.seed IN (m.home, m.away)
       WHERE t.guild = ?1 AND t.status != 'cancelled' AND m.result IS NOT NULL AND (?2 IS NULL OR s.team_id = ?2)
         AND (m.stage IN ('knockout', 'third') OR NOT EXISTS (SELECT 1 FROM seeds v WHERE v.tournament_id = t.id AND v.withdrawn = 'void' AND v.seed IN (m.home, m.away)))

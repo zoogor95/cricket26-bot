@@ -1,4 +1,4 @@
-import { FORMAT_NAMES, STRUCTURE_NAMES } from "../cards/views.ts";
+import { FORMAT_NAMES, PLAYOFF_STYLES, STRUCTURE_NAMES } from "../cards/views.ts";
 import { RuleError } from "../core/model.ts";
 import { FIXTURE_KEYS, type Settings } from "../core/settings.ts";
 import type { Points } from "../core/standings.ts";
@@ -9,16 +9,25 @@ type Choice = { label: string; value: string };
 type Setting = { key: keyof Settings; label: string; when?: (s: State) => boolean; choices: (s: State) => Choice[]; many?: boolean };
 const onOff = (on = "On", off = "Off") => () => [{ label: on, value: "true" }, { label: off, value: "false" }];
 const numbers = (list: number[], unit = "") => () => list.map(n => ({ label: `${n}${unit && ` ${unit}${n === 1 ? "" : "s"}`}`, value: String(n) }));
-const groups = (s: State) => s.structure === "GROUPS_KO", league = (s: State) => s.structure !== "KO";
+const groups = (s: State) => s.structure === "GROUPS_KO", league = (s: State) => s.structure !== "KO", two = (s: State) => s.structure === "TWO_RR", playoffs = (s: State) => s.structure === "RR_PLAYOFFS" || two(s);
+const place = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+const named = (o: Record<string, string>) => () => Object.entries(o).map(([value, label]) => ({ label, value }));
 
 const SETTINGS: Setting[] = [
   { key: "double", label: "Teams meet", when: league, choices: onOff("Twice", "Once") },
-  { key: "playoffTeams", label: "Playoff teams", when: s => s.structure === "RR_PLAYOFFS", choices: numbers([2, 4, 8]) },
+  { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 8]) },
+  { key: "playoffs", label: "Playoff style", when: playoffs, choices: named(PLAYOFF_STYLES) },
+  { key: "secondTeams", label: "Second stage teams", when: two, choices: numbers([4, 5, 6, 7, 8]) },
+  { key: "secondQualifier", label: "Last place in the second stage", when: two, choices: s => [{ label: "By the table", value: "false" }, { label: `A match between ${place(s.settings.secondTeams)} and ${place(s.settings.secondTeams + 1)}`, value: "true" }] },
+  { key: "secondDouble", label: "In the second stage, teams meet", when: two, choices: onOff("Twice", "Once") },
+  { key: "carry", label: "First-stage results in the second table", when: two, choices: named({ none: "Start again from zero", all: "All count", between: "Only those between teams that got through" }) },
   { key: "groupCount", label: "Number of groups", when: groups, choices: () => [{ label: "Choose for me", value: "null" }, ...numbers([2, 3, 4, 5])()] },
   { key: "qualifiers", label: "Qualifiers per group", when: groups, choices: numbers([1, 2, 3, 4]) },
+  { key: "finalGames", label: "Final", when: s => s.structure !== "RR", choices: () => [{ label: "One match", value: "1" }, { label: "Best of 3", value: "3" }] },
   { key: "randomDraw", label: "Draw", choices: onOff("Random", "By hand") },
   { key: "thirdPlace", label: "Third-place match", when: s => s.structure !== "RR", choices: onOff() },
   { key: "points", label: "Points", when: league, choices: () => [] },
+  { key: "leagueSuperOver", label: "Tied league matches", when: s => league(s) && s.format !== "TEST", choices: onOff("Super Over decides", "Count as ties") },
   { key: "opponentConfirms", label: "Opponent confirms scores", choices: onOff() },
   { key: "unconfirmedHours", label: "Unconfirmed after", choices: numbers([1, 2, 3, 6, 12, 24, 36, 48, 72], "hour") },
   { key: "autoConfirm", label: "Then", choices: onOff("Confirm automatically", "Tell the organizers") },
@@ -60,10 +69,30 @@ export function readPoints(text: (n: string) => string): Partial<Settings> {
   return { points: { win: read("win"), tie: read("tie"), draw: read("draw"), noResult: read("noResult"), loss: read("loss") } };
 }
 
+/** Reads one rule written in the words of the settings panel. Null if there is no such rule about how a tournament is played. */
+export function readWords(s: State, label: string, value: string): Partial<Settings> | null {
+  const same = (a: string, b: string) => a.toLowerCase() === b.trim().toLowerCase(), x = shown(s).find(q => same(q.label, label));
+  if (!x || (x.key !== "points" && x.key !== "leagueSuperOver" && (!FIXTURE_KEYS.includes(x.key) || x.key === "randomDraw"))) return null;
+  if (x.key === "points") {
+    const points = { ...s.settings.points };
+    for (const part of value.split(",")) {
+      const m = /^(win|tie|draw|no result|loss)\s+(\d{1,3})$/i.exec(part.trim());
+      if (!m) throw new RuleError("Write points like: win 2, tie 1, no result 0, loss 0.");
+      points[m[1]!.toLowerCase() === "no result" ? "noResult" : m[1]!.toLowerCase() as keyof Points] = Number(m[2]);
+    }
+    return { points };
+  }
+  const c = x.choices(s).find(c => same(c.label, value));
+  if (!c) throw new RuleError(`"${x.label}" can be: ${x.choices(s).map(c => c.label).join("; ")}.`);
+  return readChoice(s, x.key, [c.value]);
+}
+/** The labels readWords knows, in the order they have to be read. */
+export const ruleLabels = (s: State) => shown(s).map(x => x.label);
+
 /** Turns menu choices into a change, taking only values that were on offer. */
 export function readChoice(s: State, key: string, values: string[]): Partial<Settings> {
   const x = shown(s).find(q => q.key === key), offered = new Set(x?.choices(s).map(c => c.value));
   if (!x || !values.length || values.some(v => !offered.has(v))) throw new RuleError("That setting isn't available for this tournament.");
   if (x.key === "regions") return { regions: values.includes("*") ? [] : values };
-  return { [x.key]: JSON.parse(values[0]!) };
+  return { [x.key]: typeof s.settings[x.key] === "string" ? values[0]! : JSON.parse(values[0]!) };
 }

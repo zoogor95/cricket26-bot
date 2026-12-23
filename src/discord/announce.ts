@@ -2,7 +2,7 @@ import { queueCard } from "../cards/jobs.ts";
 import { bracketView, fixturesView, rankingView, resultView, tableView, winnerView, type View } from "../cards/views.ts";
 import type { Style } from "../cards/html.ts";
 import type { Event } from "../services/progress.ts";
-import { matchLabel, sideName } from "../services/progress.ts";
+import { isFinal, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { entryOf, load, seedName, type Match, type State } from "../services/store.ts";
 import { postMessage, type Message } from "./api.ts";
@@ -12,7 +12,7 @@ export const guildOf = async (db: D1Database, id: string): Promise<Guild> =>
   (await db.prepare("SELECT id, organizer_role, channel, post_problem FROM guilds WHERE id = ?").bind(id).first<Guild>()) ?? { id, organizer_role: null, channel: null, post_problem: null };
 export const noteProblem = (db: D1Database, guild: string, channel: string | null) => db.prepare("UPDATE guilds SET post_problem = ? WHERE id = ?").bind(channel, guild).run();
 
-const styleOf = (s: State, m: Match): Style => (s.settings.broadcastResults || matchLabel(s, m) === "Final" ? "broadcast" : "night");
+const styleOf = (s: State, m: Match): Style => (s.settings.broadcastResults || isFinal(s, m) ? "broadcast" : "night");
 const versus = (s: State, m: Match) => `${say(sideName(s, m, "home"))} v ${say(sideName(s, m, "away"))}`;
 const players = (s: State, m: Match) => [m.home, m.away].flatMap(x => (x === null ? [] : entryOf(s, x)?.playerId ?? []));
 
@@ -49,6 +49,14 @@ export async function announce(env: Env, guild: Guild, tid: number, events: Even
       await post(fixturesView(s, m => m.round === e.round && (m.stage === "knockout" || m.stage === "third"), "Next round"), "night",
         { content: `${e.redrawn ? "The knockouts have changed after a correction. " : ""}${users.map(u => `<@${u}>`).join(" ")} you're up next.`, users });
       if (now.length > 1) await post(bracketView(s));
+    }
+    if (e.type === "round" && e.stage === "playin") {
+      const users = s.matches.filter(m => m.stage === "playin" && !m.result).flatMap(m => players(s, m));
+      await post(fixturesView(s, m => m.stage === "playin", "Next match"), "night", { content: `${users.map(u => `<@${u}>`).join(" ")} you meet for the last place in the second stage.`, users });
+    }
+    if (e.type === "second") {
+      const users = [...new Set(s.matches.filter(m => m.stage === "second" && !m.result).flatMap(m => players(s, m)))];
+      await post(fixturesView(s, m => m.stage === "second", "Second stage"), "night", { content: `${e.redrawn ? "The second stage has changed after a correction. " : ""}${users.map(u => `<@${u}>`).join(" ")} you're through to the second stage.`, users });
     }
     if (e.type === "won") {
       await post(winnerView(s));

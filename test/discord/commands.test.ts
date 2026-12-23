@@ -170,6 +170,21 @@ describe("conditions", () => {
 });
 
 describe("settings", () => {
+  test("the special formats can be chosen from the menus", async () => {
+    const x = await server({ teams: 8, structure: "TWO_RR", draw: false });
+    for (const [key, value] of [["playoffs", "ipl"], ["finalGames", "3"], ["carry", "between"], ["secondDouble", "true"], ["secondTeams", "5"]] as const) {
+      const asked = await x.click(boss, `set:${x.tid}:${key}`, [value]);
+      await x.click(boss, buttons(asked.response.data)[0]!);
+    }
+    await x.click(boss, `set:${x.tid}:leagueSuperOver`, ["true"]);
+    expect((await x.state()).settings).toMatchObject({ playoffs: "ipl", finalGames: 3, carry: "between", secondDouble: true, secondTeams: 5, leagueSuperOver: true });
+    const text = JSON.stringify((await x.run(boss, "tournament settings")).edits[0]!.body);
+    for (const words of ["Qualifiers and Eliminator (IPL)", "Best of 3", "Only those between teams that got through", "Super Over decides"]) expect(text).toContain(words);
+    const m = (await x.state()).matches[0]!;
+    await x.run(boss, "draw next");
+    for (let i = 0; i < 7; i++) await x.run(boss, "draw next");
+    expect(JSON.stringify((await x.run(boss, "result submit", { match: String(m.id) })).response)).toContain("Super Over winner");
+  });
   test("pick a setting, pick a value", async () => {
     const x = await server(), panel = await x.run(boss, "tournament settings"), [menu] = buttons(panel.edits[0]!.body);
     const keys = panel.edits[0]!.body.components[0].components[0].options.map((o: any) => o.value);

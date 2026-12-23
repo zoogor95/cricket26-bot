@@ -1,31 +1,40 @@
 import file from "../../game-options.json";
 import type { Conditions, Options } from "../core/conditions.ts";
 import { RuleError, type Format, type Result, type Rng, type Side, type Structure } from "../core/model.ts";
-import type { Settings } from "../core/settings.ts";
+import { defaultSettings, type Settings } from "../core/settings.ts";
 
 /** Whoever is acting. guild is the Discord server they are acting in, already checked by the caller. */
 export type Actor = { id: string; name: string; organizer: boolean; guild: string };
-export type Stage = "league" | "group" | "knockout" | "third";
+/** second is the second round robin of a TWO_RR tournament, and playin the match for the last place in it. */
+export type Stage = "league" | "playin" | "second" | "group" | "knockout" | "third";
 export type Entry = { team: number; name: string; image: number | null; playerId: string | null; playerName: string | null };
 /**
  * How a team's withdrawal counts. void: its league results count for nobody. walkovers: its results stand and
- * the rest were given away. knockout: it left after the league, so its league place stands.
+ * the rest were given away. second: the same, in the second stage. knockout: it left after the league, so its league place stands.
  */
-export type Withdrawn = "void" | "walkovers" | "knockout";
+export type Withdrawn = "void" | "walkovers" | "second" | "knockout";
 export type Seed = { seed: number; team: number | null; group: number | null; withdrawn: Withdrawn | null };
 /** home and away are seed numbers. away is null when home has a bye. */
 export type Match = { id: number; stage: Stage; group: number | null; round: number; slot: number; home: number; away: number | null; conditions: Conditions | null; result: Result | null };
 export type Submission = { id: number; matchId: number; result: Result; byId: string; byName: string; side: Side | null; at: number; status: "pending" | "disputed" };
+/**
+ * What is known of a tournament played before it was added here. entrants are the playoff teams in the order they
+ * were placed, whatever the table says. from and to are when it was played. notes say what is unusual about the record.
+ */
+export type Past = { from: number | null; to: number; entrants: number[] | null; notes: string[] };
 export type State = {
   id: number; guild: string; name: string; format: Format; structure: Structure; settings: Settings; teamCount: number | null;
   status: "setup" | "active" | "finished" | "cancelled"; archived: boolean; image: number | null; finishedAt: number | null;
-  /** The organizer's rulings on level teams, as lists of seeds. */
+  /** The organizer's rulings on level teams, as lists of seeds. Rulings on the second stage hold each seed plus SECOND_STAGE. */
   orders: number[][];
   /** Conditions already drawn for knockout matches that don't exist yet: "1:g0" is round 1 for group 0's winner, "2:0" round 2, slot 0. */
   planned: Record<string, Conditions>;
+  /** Only for a tournament played before it was added here. */
+  past: Past | null;
   options: Options; entries: Entry[]; seeds: Seed[]; matches: Match[]; submissions: Submission[]; version: number;
 };
 
+export const SECOND_STAGE = 100;
 export const starterOptions: Options = file;
 
 export function mustOrganize(actor: Actor): void {
@@ -46,8 +55,8 @@ export async function load(db: D1Database, guild: string, id: number): Promise<S
   if (!row) throw new RuleError("I couldn't find that tournament in this server.");
   const json = (s: string | null) => (s ? JSON.parse(s) : null);
   return {
-    id, guild, name: row.name, format: row.format, structure: row.structure, settings: json(row.settings), teamCount: row.team_count,
-    status: row.status, archived: !!row.archived, image: row.image, finishedAt: row.finished_at, orders: json(row.orders), planned: json(row.planned),
+    id, guild, name: row.name, format: row.format, structure: row.structure, settings: { ...defaultSettings(row.format), ...json(row.settings) }, teamCount: row.team_count,
+    status: row.status, archived: !!row.archived, image: row.image, finishedAt: row.finished_at, orders: json(row.orders), planned: json(row.planned), past: json(row.past),
     options: json(row.options) ?? starterOptions,
     entries: entries!.results.map(e => ({ team: e.team_id, name: e.name, image: e.image, playerId: e.player_id, playerName: e.player_name })),
     seeds: seeds!.results.map(s => ({ seed: s.seed, team: s.team_id, group: s.group_no, withdrawn: s.withdrawn })),

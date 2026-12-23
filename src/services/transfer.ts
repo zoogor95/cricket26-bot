@@ -58,7 +58,7 @@ function rebuild(data: any, members: Members, guild: string, rng: Rng): { s: Sta
   const byId = new Map(matches.map(m => [m?.id, m])), planned: Record<string, Conditions> = {};
   for (const [id, key] of [["s1", "1:g0"], ["s2", "1:g1"], ["f", "2:0"]] as const) { const c = readConditions(byId.get(id)?.conditions); if (c) planned[key] = c; }
   const s: State = { id: 0, guild, name: named(text(data.name, 80), "tournament", 60), format, structure: "GROUPS_KO", settings, teamCount: 6, status: "active", archived: false, image: null, finishedAt: null,
-    orders: [], planned, options: starterOptions, submissions: [], version: 0, matches: [], entries,
+    orders: [], past: null, planned, options: starterOptions, submissions: [], version: 0, matches: [], entries,
     seeds: players.map((_, i) => ({ seed: i + 1, team: entries.find(e => e.seed === i + 1)?.team ?? null, group: groups[0]!.includes(i + 1) ? 0 : 1, withdrawn: null })) };
   if (data.order) for (const g of ["A", "B"]) if (data.order[g]) s.orders.push(list(data.order[g]).map(p => seedOf.get(p) ?? bad("The order of level teams doesn't match the seeds.")));
 
@@ -101,13 +101,22 @@ function rebuild(data: any, members: Members, guild: string, rng: Rng): { s: Sta
   return { s, log };
 }
 
+export type PoolRow = { key: string; name: string; id: string | null; player: string | null; seed: number | null };
+export type KnownTeam = { key: string; id: number; name: string; image: number | null; owner_id: string | null; owner_name: string | null };
+/** The teams this server already has under these names, or under older names of theirs. */
+export const knownTeams = async (db: D1Database, guild: string, keys: string[]): Promise<KnownTeam[]> =>
+  (await db.prepare(`SELECT k.key, t.id, t.name, t.image, t.owner_id, t.owner_name FROM (SELECT key, id FROM teams WHERE guild = ?1 UNION SELECT key, team_id FROM team_aliases WHERE guild = ?1) k JOIN teams t ON t.id = k.id
+    WHERE k.key IN (SELECT value FROM json_each(?2))`).bind(guild, JSON.stringify(keys)).all<KnownTeam>()).results;
+export const nameTaken = async (db: D1Database, guild: string, name: string) =>
+  !!(await db.prepare("SELECT 1 FROM tournaments WHERE guild = ? AND status != 'cancelled' AND name = ? COLLATE NOCASE").bind(guild, name).first());
+
 /** The rebuilt entries have stand-in team ids, so the real ones are looked up from the seeds just saved. */
-function importedTrophy(db: D1Database, s: State, id: number, actor: Actor): D1PreparedStatement[] {
+function importedTrophy(db: D1Database, s: State, id: number, actor: Actor, at: number): D1PreparedStatement[] {
   const { champion, runnerUp } = standing(s), first = entryOf(s, champion!)!, second = entryOf(s, runnerUp!)!;
   return [
     db.prepare(`INSERT INTO trophies (tournament_id, guild, team_id, player_name, runner_up_id, runner_up_player, won_at)
       VALUES (?1, ?2, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?3), ?4, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?5), ?6, ?7)`)
-      .bind(id, actor.guild, champion, first.playerName, runnerUp, second.playerName, Date.now()),
+      .bind(id, actor.guild, champion, first.playerName, runnerUp, second.playerName, at),
     history(db, actor, "trophy awarded", { tournament: id, after: first.name })];
 }
 
@@ -118,13 +127,11 @@ export async function importTournament(db: D1Database, exported: string, members
   let data: any;
   try { data = JSON.parse(exported); } catch { bad("The text is incomplete or isn't an export. Copy it again from the tournament page."); }
   const { s, log } = rebuild(data, members, actor.guild, rng), seedByTeam = new Map(s.seeds.map(x => [x.team, x.seed]));
-  if (await db.prepare("SELECT 1 FROM tournaments WHERE guild = ? AND status != 'cancelled' AND name = ? COLLATE NOCASE").bind(actor.guild, s.name).first())
+  if (await nameTaken(db, actor.guild, s.name))
     bad(`There is already a tournament called ${s.name} here.`);
 
   const pool = s.entries.map(e => ({ key: keyOf(e.name), name: e.name, id: e.playerId, player: e.playerName, seed: seedByTeam.get(e.team) ?? null }));
-  const known = (await db.prepare(`SELECT k.key, t.id, t.name, t.owner_id, t.owner_name FROM (SELECT key, id FROM teams WHERE guild = ?1 UNION SELECT key, team_id FROM team_aliases WHERE guild = ?1) k JOIN teams t ON t.id = k.id
-    WHERE k.key IN (SELECT value->>'key' FROM json_each(?2))`)
-    .bind(actor.guild, JSON.stringify(pool)).all<{ key: string; id: number; name: string; owner_id: string | null; owner_name: string | null }>()).results;
+  const known = await knownTeams(db, actor.guild, pool.map(p => p.key));
   if (new Set(known.map(k => k.id)).size !== known.length) bad("Two of its teams are the same team here.");
   // A team keeps the owner it has here. A finished tournament keeps who played in it.
   if (!finished(s)) for (const k of known) {
@@ -134,21 +141,27 @@ export async function importTournament(db: D1Database, exported: string, members
     const twice = pool.find(q => q !== p && q.id === k.owner_id && known.find(x => x.key === q.key)?.owner_id !== q.id);
     if (twice) bad(`${k.owner_name} owns ${k.name} here, but it gives them ${twice.name}. Change the owner of ${k.name} first.`);
   }
-  const found = new Set(known.map(k => k.key)), fresh = pool.filter(p => !found.has(p.key));
-  const next = await db.prepare("SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'tournaments'), 0) + 1 AS id").first<{ id: number }>(), id = next!.id;
-
   const place = (m: Match | undefined) => (m ? { stage: m.stage, round: m.round, group: m.group ?? -1, slot: m.slot } : {});
   const rows = log.map(l => ({ at: Date.parse(l.at) || Date.now(), by: text(l.by, 80) || "Tournament page", what: text(l.what, 200) || "changed",
     from: text(l.from, 1000) || null, to: text(l.to, 1000) || null, label: l.label ?? null, ...place(l.at_match) })).sort((a, b) => a.at - b.at);
+  return saveWhole(db, s, pool, known, rows, "tournament imported", Date.now(), actor);
+}
+
+/** Saves a tournament built in memory, with its teams, results, trophy and ratings, in one go. at is when it finished, if it has. Returns its id. */
+export async function saveWhole(db: D1Database, s: State, pool: PoolRow[], known: KnownTeam[], rows: object[], what: string, at: number, actor: Actor): Promise<number> {
+  const found = new Set(known.map(k => k.key)), fresh = pool.filter(p => !found.has(p.key));
+  const next = await db.prepare("SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'tournaments'), 0) + 1 AS id").first<{ id: number }>(), id = next!.id;
   const team = "coalesce((SELECT id FROM teams WHERE guild = ?2 AND key = j.value->>'key'), (SELECT team_id FROM team_aliases WHERE guild = ?2 AND key = j.value->>'key'))";
   const over = finished(s);
   await db.batch([
-    db.prepare("INSERT INTO tournaments (id, guild, name, format, structure, settings, team_count, status, orders, planned, created_at, finished_at) VALUES (?, ?, ?, ?, ?, ?, 6, ?, ?, ?, ?, ?)")
-      .bind(id, actor.guild, s.name, s.format, s.structure, JSON.stringify(s.settings), over ? "finished" : "active", JSON.stringify(s.orders), JSON.stringify(s.planned), Date.now(), over ? Date.now() : null),
+    db.prepare("INSERT INTO tournaments (id, guild, name, format, structure, settings, team_count, status, orders, planned, created_at, finished_at, past) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(id, actor.guild, s.name, s.format, s.structure, JSON.stringify(s.settings), s.teamCount, over ? "finished" : "active", JSON.stringify(s.orders), JSON.stringify(s.planned), Date.now(), over ? at : null, s.past && JSON.stringify(s.past)),
     db.prepare("INSERT INTO versions (tournament_id, version) VALUES (?, 1)").bind(id),
     db.prepare("INSERT OR IGNORE INTO teams (guild, name, key) SELECT ?1, value->>'name', value->>'key' FROM json_each(?2)").bind(actor.guild, JSON.stringify(fresh)),
     db.prepare(`INSERT INTO pool (tournament_id, team_id, player_id, player_name) SELECT ?1, ${team}, j.value->>'id', j.value->>'player' FROM json_each(?3) j`).bind(id, actor.guild, JSON.stringify(pool)),
     db.prepare("UPDATE teams SET (owner_id, owner_name) = (SELECT player_id, player_name FROM pool WHERE tournament_id = ?1 AND team_id = teams.id) WHERE owner_id IS NULL AND id IN (SELECT team_id FROM pool WHERE tournament_id = ?1 AND player_id IS NOT NULL)").bind(id),
+    // Whoever owned a team in a past tournament owns it now, even if only their name is known.
+    ...(s.past ? [db.prepare("UPDATE teams SET owner_name = (SELECT player_name FROM pool WHERE tournament_id = ?1 AND team_id = teams.id) WHERE owner_id IS NULL AND owner_name IS NULL AND id IN (SELECT team_id FROM pool WHERE tournament_id = ?1 AND player_name IS NOT NULL)").bind(id)] : []),
     fillOwners(db, id),
     db.prepare(`INSERT INTO seeds (tournament_id, seed, team_id, group_no) SELECT ?1, j.value->>'seed', ${team}, j.value->>'group' FROM json_each(?3) j`)
       .bind(id, actor.guild, JSON.stringify(s.seeds.map(x => ({ seed: x.seed, group: x.group, key: pool.find(p => p.seed === x.seed)?.key ?? null })))),
@@ -156,8 +169,8 @@ export async function importTournament(db: D1Database, exported: string, members
     db.prepare(`INSERT INTO history (guild, tournament_id, match_id, label, at, by_id, by_name, what, before, after)
       SELECT ?1, ?2, (SELECT id FROM matches m WHERE m.tournament_id = ?2 AND m.stage = j.value->>'stage' AND m.round = j.value->>'round' AND ifnull(m.group_no, -1) = j.value->>'group' AND m.slot = j.value->>'slot'),
         j.value->>'label', j.value->>'at', 'import', j.value->>'by', j.value->>'what', j.value->>'from', j.value->>'to' FROM json_each(?3) j ORDER BY j.key`).bind(actor.guild, id, JSON.stringify(rows)),
-    history(db, actor, "tournament imported", { tournament: id, after: s.name }),
-    ...(over ? [...importedTrophy(db, s, id, actor), ...ratingStatements(db, s, id)] : []),
+    history(db, actor, what, { tournament: id, after: s.name }),
+    ...(over ? [...importedTrophy(db, s, id, actor, at), ...ratingStatements(db, s, id)] : []),
   ]);
   return id;
 }

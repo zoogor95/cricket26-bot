@@ -1,4 +1,4 @@
-import { firstRound } from "../core/bracket.ts";
+import { finalPairs, firstRound, winsNeeded } from "../core/bracket.ts";
 import { generate } from "../core/conditions.ts";
 import { RuleError, type Rng } from "../core/model.ts";
 import { roundRobin, splitGroups, suggestGroups } from "../core/schedule.ts";
@@ -25,13 +25,16 @@ export function withConditions(s: State, matches: NewMatch[], rng: Rng, used = v
 export function plan(s: Pick<State, "structure" | "settings">, teams: number): { matches: NewMatch[]; groups: number[][] } {
   const seeds = Array.from({ length: teams }, (_, i) => i + 1), empty = { conditions: null, result: null };
   if (s.structure === "KO")
-    return { groups: [], matches: firstRound(seeds).map(p => ({ stage: "knockout", group: null, round: 1, slot: p.slot, home: p.home, away: p.away, ...empty })) };
+    return { groups: [], matches: (teams === 2 ? finalPairs(firstRound(seeds)[0]!, winsNeeded(s.settings.finalGames)) : firstRound(seeds)).map(p => ({ stage: "knockout", group: null, round: 1, slot: p.slot, home: p.home, away: p.away, ...empty })) };
   const groups = s.structure === "GROUPS_KO" ? splitGroups(seeds, s.settings.groupCount ?? suggestGroups(teams)) : [];
   const league = (ids: number[], stage: "league" | "group", group: number | null): NewMatch[] =>
     roundRobin(ids, s.settings.double).flatMap((pairs, r) => pairs.map(([home, away], slot) => ({ stage, group, round: r + 1, slot, home, away, ...empty })));
   const matches = groups.length ? groups.flatMap((g, i) => league(g, "group", i)) : league(seeds, "league", null);
   return { groups, matches: matches.sort((a, b) => a.round - b.round || (a.group ?? 0) - (b.group ?? 0) || a.slot - b.slot) };
 }
+
+/** What comes after the fixtures that are made first, to end a sentence with. */
+export const plusLater = (s: Pick<State, "structure">): string => (s.structure === "RR" ? "" : s.structure === "TWO_RR" ? ", plus the second stage and the playoffs that follow" : ", plus the knockouts that follow");
 
 /** Makes (or remakes) the fixtures with Seed 1, Seed 2... Remaking clears the draw. */
 export async function generateFixtures(db: D1Database, id: number, actor: Actor, rng: Rng, patch: Partial<Settings> = {}): Promise<{ matches: number }> {

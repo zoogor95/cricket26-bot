@@ -8,7 +8,7 @@ const who = (t: TeamView, say: Say) => (t.player ? `${say(t.name)} (${say(t.play
 function matchText(m: MatchLine, say: Say): string {
   if (!m.away) return `${say(m.home.name)} has a bye`;
   const [h, a] = m.scores ?? [null, null], side = (t: TeamView, score: string | null) => say(t.name) + (score ? ` ${score}` : "");
-  return `${side(m.home, h)} v ${side(m.away, a)}` + (m.note ? `: ${say(m.note)}` : m.where ? `\n${say(m.where)}` : "");
+  return `${m.name ? `${m.name}: ` : ""}${side(m.home, h)} v ${side(m.away, a)}` + (m.note ? `: ${say(m.note)}` : m.where ? `\n${say(m.where)}` : "");
 }
 
 /** Everything on a card as headings and lines. Built-in cards and picture descriptions are both made from it. */
@@ -18,13 +18,15 @@ function describe(v: View, say: Say): { heading?: string; lines: string[] }[] {
     case "fixtures": return v.sections.map(x => ({ heading: x.title, lines: [...x.matches.map(m => matchText(m, say)), ...(x.resting.length ? [`Resting: ${x.resting.map(say).join(", ")}`] : [])] }));
     case "draw": return [{ lines: [`Seed ${v.seed} is ${who(v.team, say)}`, ...(v.group ? [v.group] : []), v.left ? `${v.left} still to draw` : "The draw is complete"] }];
     case "result": return [{ lines: [...[v.first, v.second].map(x => `${who(x.team, say)}${x.innings.length ? `: ${x.innings.join(" & ")}` : ""}`), say(v.headline), ...(v.pending ? ["Waiting for the opponent to confirm"] : []), ...(v.where ? [say(v.where)] : [])] }];
-    case "table": return v.groups.map(g => ({ heading: g.title ?? "Standings", lines: g.rows.map((r, i) =>
-      `${i + 1}. ${say(r.team.name)}: ${r.points} pts, played ${r.played}, won ${r.won}, lost ${r.lost}${r.tied ? `, tied ${r.tied}` : ""}${r.drawn ? `, drawn ${r.drawn}` : ""}${r.noResult ? `, no result ${r.noResult}` : ""}, ${v.rateName} ${r.rate}${r.withdrawn ? ", withdrawn" : r.level ? ", level" : ""}`) }));
+    case "table": return [...v.groups.map(g => ({ heading: g.title ?? "Standings", lines: g.rows.map((r, i) =>
+      `${i + 1}. ${say(r.team.name)}: ${r.points} pts, played ${r.played}, won ${r.won}, lost ${r.lost}${r.tied ? `, tied ${r.tied}` : ""}${r.drawn ? `, drawn ${r.drawn}` : ""}${r.noResult ? `, no result ${r.noResult}` : ""}, ${v.rateName} ${r.rate}${r.withdrawn ? ", withdrawn" : r.level ? ", level" : ""}`) })), ...(v.note ? [{ lines: ["", say(v.note)] }] : [])];
     case "bracket": return [...v.rounds.map(r => ({ heading: r.title, lines: r.matches.map(m => (m ? matchText(m, say) : "To be decided")) })), ...(v.third ? [{ heading: "Third-place match", lines: [matchText(v.third, say)] }] : [])];
     case "winner": return [{ lines: [`Champions: ${who(v.champion, say)}`, say(v.how), ...(v.runnerUp ? [`Runner-up: ${who(v.runnerUp, say)}`] : [])] }];
     case "cabinet": return [{ lines: [say(v.team.name), v.record.map(([k, n]) => `${k} ${n}`).join(", ")] },
       { heading: "Honours", lines: v.items.length ? v.items.map(i => `${i.place === 1 ? "Champions" : "Runner-up"}: ${say(i.tournament)}, ${i.format}, ${i.date}${i.player ? `, ${say(i.player)}` : ""}`) : ["No trophies yet"] }];
     case "ranking": return [{ lines: v.rows.length ? [...v.rows.map(r => `${r.place === null ? "Sitting out" : `${r.place}.`} ${say(r.team.name)}: ${r.rating} (played ${r.played}, latest ${r.latest})`), ...(v.note ? [v.note] : [])] : ["No finished tournaments yet"] }];
+    case "stats": return v.records.length || v.averages.length ? [...v.records.map(x => ({ heading: x.title, lines: x.rows.map((r, i) => `${i + 1}. ${say(r.team.name)} ${r.score}, ${say(r.detail)}`) })),
+      ...(v.averages.length ? [{ heading: "Average total", lines: v.averages.map(r => `${say(r.team.name)}: batting first ${r.first}, batting second ${r.second}`) }] : []), { lines: ["", ...v.recordNotes, ...v.averageNotes] }] : [{ lines: ["No scores yet"] }];
     case "conditions": { const c = v.conditions; return [{ lines: [`Venue: ${say(c.venue)}`, `Pitch: ${say(c.pitch)}`, `Pitch age: ${say(c.age)}`, `Cracks: ${say(c.cracks)}`, `Hardness: ${say(c.hardness)}`] }]; }
   }
 }

@@ -1,6 +1,24 @@
 /** away is null when home has a bye. Neighbouring slots (0 and 1, 2 and 3...) meet in the next round. */
 export type Pairing = { slot: number; home: number; away: number | null };
 
+/** semis is an ordinary bracket. ipl and steps are for four teams: ipl gives the top two a second chance, steps has each lower team climb past the next. */
+export type Playoffs = "semis" | "ipl" | "steps";
+/** Who plays in a round of the ipl or steps playoffs. seeds are best first, and the results are of the rounds before. */
+export function playoffRound(kind: Exclude<Playoffs, "semis">, round: number, seeds: number[], won: (round: number, slot: number) => number, lost: (round: number, slot: number) => number): Pairing[] {
+  const [first, second, third, fourth] = seeds as [number, number, number, number];
+  const pairs = kind === "ipl"
+    ? [() => [[first, second], [third, fourth]], () => [[lost(1, 0), won(1, 1)]], () => [[won(1, 0), won(2, 0)]]]
+    : [() => [[third, fourth]], () => [[second, won(1, 0)]], () => [[first, won(2, 0)]]];
+  return pairs[round - 1]!().map(([home, away], slot) => ({ slot, home: home!, away: away! }));
+}
+export const PLAYOFF_ROUNDS = 3;
+export const PLAYOFF_NAMES = { ipl: [["Qualifier 1", "Eliminator"], ["Qualifier 2"], ["Final"]], steps: [["Eliminator"], ["Semi-final"], ["Final"]] };
+
+/** The games of a final, taking turns at home. */
+export const finalPairs = (p: Pairing, count: number): Pairing[] => Array.from({ length: count }, (_, slot) => (slot % 2 ? { slot, home: p.away!, away: p.home } : { ...p, slot }));
+/** How many wins take a final of this many games. */
+export const winsNeeded = (games: number) => Math.ceil(games / 2);
+
 /** seeds are best first. Teams that share a group in groupOf are kept apart where possible. */
 export function firstRound(seeds: number[], groupOf?: Map<number, number>): Pairing[] {
   let order = [0];

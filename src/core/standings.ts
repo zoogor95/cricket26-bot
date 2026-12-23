@@ -1,3 +1,4 @@
+import { leagueWinner } from "./score.ts";
 import { oversOf, type Format, type Innings, type Result } from "./model.ts";
 
 export type Points = { win: number; tie: number; draw: number; noResult: number; loss: number };
@@ -23,6 +24,7 @@ const compareRate = (a: Row, b: Row) => {
   return x === y ? 0 : x > y ? -1 : 1;
 };
 
+/** played may include matches against teams that aren't listed. They count for the listed team only. */
 export function table(teams: number[], played: Played[], f: Format, points: Points, manualOrder: number[] = []): Row[] {
   const full = (oversOf(f) ?? 0) * 6;
   const rows = new Map<number, Row>(teams.map(team => [team,
@@ -34,18 +36,19 @@ export function table(teams: number[], played: Played[], f: Format, points: Poin
   };
 
   for (const { home, away, result: r } of played) {
+    const winner = leagueWinner(r);
     for (const [team, side] of [[home, "home"], [away, "away"]] as const) {
-      const row = rows.get(team)!;
+      const row = rows.get(team);
+      if (!row) continue;
       row.played++;
       if (r.outcome === "none") { row.noResult++; row.points += points.noResult; }
+      else if (winner) { if (winner === side) { row.won++; row.points += points.win; } else { row.lost++; row.points += points.loss; } }
       else if (r.outcome === "tie") { row.tied++; row.points += points.tie; }
-      else if (r.outcome === "draw") { row.drawn++; row.points += points.draw; }
-      else if (r.outcome === side) { row.won++; row.points += points.win; }
-      else { row.lost++; row.points += points.loss; }
+      else { row.drawn++; row.points += points.draw; }
     }
     if (!r.score || r.walkover || r.shortened || r.outcome === "none") continue;
-    add(made.get(home)!, r.score.home); add(conceded.get(home)!, r.score.away);
-    add(made.get(away)!, r.score.away); add(conceded.get(away)!, r.score.home);
+    if (rows.has(home)) { add(made.get(home)!, r.score.home); add(conceded.get(home)!, r.score.away); }
+    if (rows.has(away)) { add(made.get(away)!, r.score.away); add(conceded.get(away)!, r.score.home); }
   }
 
   for (const row of rows.values()) {
@@ -80,8 +83,8 @@ function settle(rows: Row[], played: Played[], manual: number[]): Row[] {
     let lead = 0;
     for (const { home, away, result } of played) {
       const direction = home === a.team && away === b.team ? 1 : home === b.team && away === a.team ? -1 : 0;
-      if (result.outcome === "home") lead += direction;
-      if (result.outcome === "away") lead -= direction;
+      const winner = leagueWinner(result);
+      if (winner) lead += winner === "home" ? direction : -direction;
     }
     if (lead) return lead > 0 ? [a, b] : [b, a];
   }

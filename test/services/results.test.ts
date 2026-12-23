@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Format, Structure } from "../../src/core/model.ts";
 import { confirm, decide, dispute, rejectSubmission, reroll, rerollAll, setConditions, settleOrder, standing, submit, tables, voidResult, withdrawTeam } from "../../src/services/results.ts";
+import { levelNow } from "../../src/services/progress.ts";
 import { assign, updateSettings } from "../../src/services/setup.ts";
 import { entryOf, load, type Actor, type State } from "../../src/services/store.ts";
 import { db, newGuild, player, ready, rows, seeded, type Setup } from "../helpers.ts";
@@ -23,10 +24,10 @@ async function playOut(x: Ready, format: Format, seed: number) {
     const s = await at(x), open = openMatches(s);
     if (s.status === "finished") return s;
     if (!open.length) {
-      const level = tables(s).flatMap(t => t.rows.filter(r => r.level).map(r => entryOf(s, r.team)!.team));
-      const stuck = s.matches.find(m => isKnockout(m) && m.result);
+      const level = s.structure === "TWO_RR" ? (levelNow(s) ?? []).map(x => entryOf(s, x)!.team) : tables(s).flatMap(t => t.rows.filter(r => r.level).map(r => entryOf(s, r.team)!.team));
+      const stuck = s.matches.find(m => (isKnockout(m) || m.stage === "playin") && m.result);
       if (level.length) { await settleOrder(db, x.tid, level, x.org, rng); continue; }
-      if (stuck) for (const m of s.matches.filter(m => isKnockout(m) && m.result)) await decide(db, m.id, "home", x.org, rng).catch(() => {});
+      if (stuck) for (const m of s.matches.filter(m => (isKnockout(m) || m.stage === "playin") && m.result)) await decide(db, m.id, "home", x.org, rng).catch(() => {});
       continue;
     }
     const m = open[Math.floor(rng() * open.length)]!;
@@ -39,6 +40,9 @@ const cases: [Structure, Format, number, Setup["settings"]?][] = [
   ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n): [Structure, Format, number, Setup["settings"]?] => ["KO", n % 2 ? "T20" : "TEST", n, n >= 4 ? { thirdPlace: true } : {}]),
   ...[2, 3, 5, 8].map((n): [Structure, Format, number] => ["RR", n % 2 ? "TEST" : "T10", n]),
   ...[4, 6, 9].map((n): [Structure, Format, number, Setup["settings"]?] => ["RR_PLAYOFFS", "FORTY", n, { thirdPlace: n === 6, playoffTeams: n === 9 ? 8 : 4 }]),
+  ...[4, 5, 7].flatMap((n): [Structure, Format, number, Setup["settings"]?][] => [["RR_PLAYOFFS", "T20", n, { playoffs: "ipl" }], ["RR_PLAYOFFS", "TEST", n, { playoffs: "steps", finalGames: 3 }]]),
+  ...(["semis", "ipl", "steps"] as const).map((playoffs, i): [Structure, Format, number, Setup["settings"]?] => ["TWO_RR", "T10", 7 + i, { playoffs, secondTeams: 5, secondDouble: i === 1, secondQualifier: i === 2, carry: (["none", "all", "between"] as const)[i], finalGames: 3, leagueSuperOver: i !== 1 }]),
+  ["KO", "T20", 5, { finalGames: 3 }], ["KO", "TEST", 2, { finalGames: 3 }],
   ...[6, 7, 9, 11, 13, 16].map((n): [Structure, Format, number] => ["GROUPS_KO", "T20", n]),
 ];
 test.concurrent.each(cases)("%s in %s with %i teams reaches a champion", async (structure, format, teams, settings) => {

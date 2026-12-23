@@ -42,7 +42,7 @@ function mustBeChase(lead: number): void {
   if (lead > FURTHEST) throw new RuleError(`A chase stops once the target is passed, so it can't finish ${lead} runs ahead. Check who batted first.`);
 }
 
-export function limitedResult(score: Score, f: Format, knockout: boolean, superOver?: Side): Result {
+export function limitedResult(score: Score, f: Format, mustDecide: boolean, superOver?: Side): Result {
   const [a, b] = single(score), first = score.battedFirst, second = other(first), full = oversOf(f)! * 6;
   const over = (i: Innings) => i.wickets === 10 || i.balls === full;
   const hint = "Correct the score, or ask an organizer to record it as a shortened match.";
@@ -54,13 +54,22 @@ export function limitedResult(score: Score, f: Format, knockout: boolean, superO
   }
   if (!over(b)) throw new RuleError(`The chase stopped before it was finished. ${hint}`);
   if (b.runs < a.runs) return { outcome: first, score };
-  if (knockout && !superOver) throw new RuleError("A tied knockout match needs a Super Over winner.");
-  return { outcome: "tie", score, ...(knockout && superOver ? { superOver } : {}) };
+  if (mustDecide && !superOver) throw new RuleError("The scores are level, so this match needs a Super Over winner.");
+  return { outcome: "tie", score, ...(mustDecide && superOver ? { superOver } : {}) };
 }
 
-export function shortenedResult(score: Score, winner: Side): Result {
+export function shortenedResult(score: Score, winner: Side, by?: string): Result {
   single(score);
-  return { outcome: winner, score, shortened: true };
+  if (by && !/^[1-9]\d{0,2} (runs?|wickets?)$/.test(by)) throw new RuleError("Write the margin like 23 runs or 4 wickets.");
+  return { outcome: winner, score, shortened: true, ...(by ? { by } : {}) };
+}
+
+/** Scores kept as they were told, without checking that the innings were finished. More runs still wins. */
+export function toldResult(score: Score, mustDecide: boolean, superOver?: Side): Result {
+  const [a, b] = single(score), first = score.battedFirst;
+  if (a.runs !== b.runs) return { outcome: a.runs > b.runs ? first : other(first), score, asTold: true };
+  if (mustDecide && !superOver) throw new RuleError("The scores are level, so this match needs a Super Over winner.");
+  return { outcome: "tie", score, asTold: true, ...(mustDecide && superOver ? { superOver } : {}) };
 }
 
 const total = (i: Innings[]) => i.reduce((n, x) => n + x.runs, 0);
@@ -136,6 +145,9 @@ export function knockoutWinner(r: Result): Side | null {
   return h === a ? null : h > a ? "home" : "away";
 }
 
+/** Who won a league match, counting a Super Over where the tournament uses them. */
+export const leagueWinner = (r: Result): Side | null => (r.outcome === "home" || r.outcome === "away" ? r.outcome : r.superOver ?? null);
+
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** What follows "won": "by 30 runs", "in a Super Over". For anything else: "tied", "drawn", "no result". */
@@ -145,7 +157,7 @@ export function margin(r: Result): string {
   if (r.outcome === "draw") return "drawn";
   if (r.outcome === "none") return "no result";
   if (r.walkover) return "by walkover";
-  if (r.shortened) return "in a shortened match";
+  if (r.shortened) return r.by ? `by ${r.by} (DLS)` : "in a shortened match";
   const s = r.score!, won = s[r.outcome], lost = s[other(r.outcome)];
   const lead = total(won) - total(lost);
   if (won.length < lost.length) return `by an innings and ${count(lead, "run")}`;

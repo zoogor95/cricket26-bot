@@ -5,7 +5,7 @@ import { picture } from "./export.js";
 const S = { me: null, server: null, over: null, t: null };
 const api = path => ask(`/api/guilds/${S.server.id}${path}`);
 const main = () => $("main");
-const PAGES = [["", "Tournaments"], ["teams", "Teams"], ["rankings", "Rankings and trophies"], ["grounds", "Grounds and pitches"], ["oneoff", "One-off game"]];
+const PAGES = [["", "Tournaments"], ["teams", "Teams"], ["rankings", "Rankings and trophies"], ["stats", "Statistics"], ["grounds", "Grounds"], ["oneoff", "One-off game"]];
 const STATUS = { setup: "Being set up", active: "Running", finished: "Finished", cancelled: "Cancelled" };
 
 async function send(action, data = {}) {
@@ -28,11 +28,11 @@ let turn = 0;
 async function refresh() {
   const mine = ++turn, { page, id } = place();
   try {
-    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : null]);
+    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : page === "stats" ? api(`/stats${scope()}`) : null]);
     if (mine !== turn) return;
     S.over = over; S.t = page === "t" ? extra : null;
     top();
-    put(main(), problem(), page === "t" ? tournament(extra) : page === "teams" ? teams() : page === "rankings" ? rankings(extra) : page === "grounds" ? grounds() : page === "oneoff" ? oneOff() : home());
+    put(main(), problem(), page === "t" ? tournament(extra) : page === "teams" ? teams() : page === "rankings" ? rankings(extra) : page === "stats" ? stats(extra) : page === "grounds" ? grounds() : page === "oneoff" ? oneOff() : home());
     for (const a of document.querySelectorAll("nav [aria-current]")) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 40;
   } catch (e) {
     if (mine !== turn) return;
@@ -69,10 +69,10 @@ function signIn(note) {
 function home() {
   const all = S.over.tournaments, card = t => h("a", { class: "panel", href: `#/t/${t.id}` }, h("div", { class: "stack" },
     h("div", { class: "row" }, t.image && crest({ id: 1, name: t.name, image: t.image }, "s46"), h("h3", { class: "grow" }, t.name)), h("p", { class: "dim" }, `${t.formatName}, ${t.structureName.toLowerCase()}, ${t.teams} teams`),
-    h("p", { class: t.status === "active" ? "hot" : "dim" }, t.champion ? `Champions: ${t.champion}` : t.status === "active" ? `${t.played} of ${t.matches} matches played` : STATUS[t.status]), t.waiting > 0 && h("p", { class: "gold" }, `${t.waiting} score${t.waiting === 1 ? "" : "s"} waiting`)));
+    t.finished && h("p", { class: "dim small" }, `Finished ${t.finished}`), h("p", { class: t.status === "active" ? "hot" : "dim" }, t.champion ? `Champions: ${t.champion}` : t.status === "active" ? `${t.played} of ${t.matches} matches played` : STATUS[t.status]), t.waiting > 0 && h("p", { class: "gold" }, `${t.waiting} score${t.waiting === 1 ? "" : "s"} waiting`)));
   const list = (name, items) => items.length > 0 && h("section", { class: "stack" }, h("h2", {}, name), h("div", { class: "cards" }, items.map(card)));
   const now = all.filter(t => !t.archived && (t.status === "active" || t.status === "setup")), past = all.filter(t => !t.archived && !now.includes(t)), old = all.filter(t => t.archived);
-  return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Tournaments"), h("div", { class: "row" }, button("New tournament", create, { class: "go" }), button("Import from the tournament page", bringIn))),
+  return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Tournaments"), h("div", { class: "row" }, button("New tournament", create, { class: "go" }), button("Add a past tournament", addPast), button("Import from the tournament page", bringIn))),
     now.length ? list("Now", now) : h("p", { class: "dim" }, "No tournament is running. Start a new one, or import yours from the tournament page."), list("Finished", past), old.length > 0 && h("details", {}, h("summary", {}, `Archived (${old.length})`), h("div", { class: "cards" }, old.map(card))));
 }
 const choicesOf = o => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -91,6 +91,38 @@ function bringIn() {
   dialog("Import from the tournament page", [h("p", { class: "dim" }, "On the page, press \"Copy everything for the bot\", then paste it here."), field("Copied text", text), who],
     { label: "Import", save: async v => { const { id } = await send("tournament.import", { text: v.text, members: chosen }); location.hash = `#/t/${id}/matches`; } });
 }
+const EXAMPLE = `Tournament: Winter Cup
+Format: T20
+Structure: Round robin
+Started: 2023-12-01
+Finished: 2023-12-20
+
+Teams
+AA | Team One | Its owner
+BB | Team Two | Its owner
+
+League
+1 | AA 150/7 (20) | BB 120/10 (18.3)`;
+/** Pastes or opens the text of a finished tournament. It is checked and shown first, and only then added. */
+function addPast() {
+  const text = h("textarea", { name: "text", rows: 10, required: true, spellcheck: "false", placeholder: EXAMPLE }), found = h("div", { class: "stack", "aria-live": "polite" });
+  let checked = null;
+  text.oninput = () => { checked = null; put(found); set(); };
+  const { form, error } = dialog("Add a past tournament", [h("p", { class: "dim" }, "Paste its rules, teams and results, or open the text file. The bot's README shows how to write it. Nothing is posted to Discord."),
+    h("div", { class: "row" }, button("Open a file", async () => { const f = await pickFile(".txt,text/plain"); if (!f) return; if (f.size > 100_000) throw new Refused("That file is too big. Use a text file under 100 KB."); text.value = await f.text(); text.oninput(); }), button("Show an example", () => { if (!text.value.trim()) { text.value = EXAMPLE; text.oninput(); } else toast("Clear the box first to see the example.", true); })),
+    field("The tournament", text), found], { label: "Check it", save: async v => {
+    if (checked !== v.text) {
+      const { check: c } = await send("past.check", { text: v.text });
+      checked = v.text; put(found, preview(c)); set(); found.scrollIntoView({ block: "start" });
+      return false;
+    }
+    const { id } = await send("past.add", { text: v.text }); location.hash = `#/t/${id}/matches`;
+  } });
+  const go = form.querySelector("button.go"), set = () => { go.textContent = checked === null ? "Check it" : "Add it"; error.textContent = ""; };
+}
+const preview = c => [h("h3", {}, c.name), h("p", {}, `${c.format}, ${c.structure.toLowerCase()} · ${c.teams} teams, ${c.results} results · ${c.dates}`), h("p", { class: "gold" }, `Champions: ${c.champion}`), h("p", { class: "dim" }, [c.how, c.runnerUp && `Runner-up: ${c.runnerUp}`].filter(Boolean).join(". ")),
+  c.warnings.length > 0 && h("div", { class: "wait" }, c.warnings.map(w => h("p", { class: "small" }, w))), c.notes.length > 0 && h("div", {}, h("p", { class: "dim small" }, "Kept with the tournament:"), c.notes.map(n => h("p", { class: "small" }, n))),
+  c.table && standings(c.table), h("p", { class: "dim small" }, "Nothing is saved yet. If this is right, press Add it.")];
 /** A search box for people in the server. Calls back with whoever is picked, or null. */
 function finder(picked) {
   let later, latest = 0;
@@ -108,15 +140,15 @@ function finder(picked) {
   return h("div", { class: "stack grow" }, input, results);
 }
 
-const TABS = [["matches", "Matches"], ["table", "Table"], ["knockouts", "Knockouts"], ["teams", "Teams and draw"], ["settings", "Settings"], ["history", "History"]];
+const TABS = [["matches", "Matches"], ["table", "Table"], ["knockouts", "Knockouts"], ["stats", "Statistics"], ["teams", "Teams and draw"], ["settings", "Settings"], ["history", "History"]];
 function tournament(t) {
   const { tab } = place(), games = t.matches.filter(m => m.away && m.counts), tabs = TABS.filter(([k]) => (k !== "table" || t.structure !== "KO") && (k !== "knockouts" || t.structure !== "RR"));
   document.title = `${t.name}, Night Watchman`;
-  const body = { matches, table, knockouts, teams: entries, settings, history }[tab] ?? matches;
+  const body = { matches, table, knockouts, stats: ownStats, teams: entries, settings, history }[tab] ?? matches;
   return [h("div", { class: "hero" }, t.image ? h("img", { class: "art", src: `/i/${t.image}`, alt: "" }) : art(), h("div", { class: "band stack" }, h("h1", {}, t.name),
-    h("p", {}, [t.formatName, t.structureName, STATUS[t.status], games.length > 0 && `${games.filter(m => m.result).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
+    h("p", {}, [t.formatName, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
     h("div", { class: "row" }, button("Export as an image", async b => { b.textContent = "Drawing the image…"; try { await exportImage(t); } finally { b.textContent = "Export as an image"; } })))),
-  h("div", { class: "band" }, h("div", { class: "stack" }, next(t)), h("nav", { class: "tabs", "aria-label": "Tournament" }, tabs.map(([k, name]) => h("a", { href: `#/t/${t.id}/${k}`, "aria-current": k === tab ? "page" : null }, name))), body(t))];
+  h("div", { class: "band" }, h("div", { class: "stack" }, next(t)), t.past?.notes.length > 0 && h("details", { class: "panel notes" }, h("summary", {}, `Notes on this tournament (${t.past.notes.length})`), t.past.notes.map(n => h("p", {}, n))), h("nav", { class: "tabs", "aria-label": "Tournament" }, tabs.map(([k, name]) => h("a", { href: `#/t/${t.id}/${k}`, "aria-current": k === tab ? "page" : null }, name))), body(t))];
 }
 async function exportImage(t) {
   const blob = await picture(t), url = URL.createObjectURL(blob), name = `${t.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
@@ -162,7 +194,7 @@ function matches(t) {
   const list = h("div", { class: "cards" });
   const draw = () => {
     const shown = games.filter(m => (filters.show === "all" || (filters.show === "played") === !!m.result) && (!filters.team || [m.home, m.away].some(x => String(x.seed) === filters.team))), parts = new Map();
-    for (const m of shown) { const name = m.label.replace(/ \d+$/, m.stage === "knockout" ? "s" : "$&"); parts.set(name, [...(parts.get(name) ?? []), m]); }
+    for (const m of shown) { const name = m.section; parts.set(name, [...(parts.get(name) ?? []), m]); }
     put(list, shown.length ? [...parts].map(([name, all]) => h("section", { class: all.length > 1 ? "stack full" : "stack" }, h("div", {}, h("h3", {}, name), t.resting.filter(r => r.title === name).map(r => h("p", { class: "dim small" }, `Resting: ${r.teams.join(", ")}`))), h("div", { class: "cards" }, all.map(m => match(t, m))))) : h("p", { class: "dim" }, "No matches fit that filter."));
   };
   if (!t.seeds.some(s => String(s.seed) === filters.team)) filters.team = "";
@@ -173,7 +205,7 @@ function matches(t) {
 const side = (m, s) => { const q = m[s]; return h("div", { class: "t" }, crest(q), h("b", { class: m.winner === s ? "won" : "" }, q.name, q.player && h("span", { class: "dim" }, q.player)), m.result?.[s] && h("span", { class: `sc${m.winner === s ? " won" : ""}` }, m.result[s])); };
 function match(t, m, brief = false) {
   const drawn = m.home.id !== null && m.away.id !== null, over = t.status === "cancelled";
-  return h("article", { class: `m${m.result ? " fin" : ""}`, "aria-label": `${m.home.name} v ${m.away.name}` }, side(m, "home"), side(m, "away"), m.result && h("p", { class: "hot" }, m.result.text),
+  return h("article", { class: `m${m.result ? " fin" : ""}`, "aria-label": `${m.home.name} v ${m.away.name}` }, (m.label !== m.section || brief) && h("p", { class: "dim small" }, m.label), side(m, "home"), side(m, "away"), m.result && h("p", { class: "hot" }, m.result.text),
     !brief && m.conditions && h("p", { class: "dim small" }, `${m.conditions.venue} · ${conditionsText(m.conditions)}`),
     m.pending && h("div", { class: "wait" }, h("p", { class: "small" }, `${m.pending.status === "disputed" ? "Disputed" : "Waiting to be confirmed"}, entered by ${m.pending.by}: ${m.pending.text}`), h("div", { class: "row" },
       m.pending.own ? h("p", { class: "dim small" }, "You entered this one, so your opponent or another organizer has to confirm it.") : button("Accept", () => act("result.accept", { submission: m.pending.id }), { class: "go" }), button("Throw out", () => act("result.reject", { submission: m.pending.id })))),
@@ -184,22 +216,23 @@ const matchText = (t, m) => [`**${t.name}: ${m.label}** (${t.formatName})`, ...[
   ...(m.conditions ? [`Venue: ${m.conditions.venue}`, `Pitch type: ${m.conditions.pitch}`, `Pitch age: ${m.conditions.age}`, `Cracks: ${m.conditions.cracks}`, `Hardness: ${m.conditions.hardness}`] : []), `Result: ${m.result?.text ?? "not played yet"}`].join("\n");
 
 function score(t, m) {
-  const r = m.result, test = t.format === "TEST", knockout = m.stage === "knockout" || m.stage === "third", who = [{ label: m.home.name, value: "home" }, { label: m.away.name, value: "away" }], choose = { label: "Choose", value: "" };
-  const names = { a: h("span"), b: h("span") }, first = select({ name: "first", required: true }, [choose, ...who], r?.first ?? ""), kind = select({ name: "kind" }, [{ label: "Played in full", value: "played" }, { label: "Shortened match (left out of run rate)", value: "shortened" }, { label: "Walkover", value: "walkover" }, { label: "No result", value: "none" }], r?.kind ?? "played");
+  const r = m.result, test = t.format === "TEST", knockout = m.knockout, who = [{ label: m.home.name, value: "home" }, { label: m.away.name, value: "away" }], choose = { label: "Choose", value: "" };
+  const names = { a: h("span"), b: h("span") }, first = select({ name: "first", required: true }, [choose, ...who], r?.first ?? ""), kind = select({ name: "kind" }, [{ label: "Played in full", value: "played" }, ...(test ? [] : [{ label: "Unusual score, kept as told", value: "told" }]), { label: "Shortened match (left out of run rate)", value: "shortened" }, { label: "Walkover", value: "walkover" }, { label: "No result", value: "none" }], r?.kind ?? "played");
   const second = r?.first === "home" ? "away" : "home", example = test ? "Both innings, like 412, 240/6d" : "Like 180/5 (20) or 150 all out (18.3)";
   const s1 = h("input", { name: "s1", autocomplete: "off", value: r?.first ? r[r.first] ?? "" : "" }), s2 = h("input", { name: "s2", autocomplete: "off", value: r?.first ? r[second] ?? "" : "" });
   const played = h("div", { class: "stack" }, field("Batted first", first), field(names.a, s1, example), field(names.b, s2));
   const winner = field("Winner", select({ name: "winner" }, [choose, ...who], r?.kind === "shortened" || r?.kind === "walkover" ? m.winner : ""));
+  const by = field("Won by, if you know it", h("input", { name: "by", autocomplete: "off", value: r?.by ?? "" }), "Like 23 runs or 4 wickets");
   const superOver = field("Super Over winner", select({ name: "super" }, [{ label: "Not needed", value: "" }, ...who], r?.superOver), "Only if the scores were level");
   const outcome = field("Result", select({ name: "outcome" }, [choose, { label: `${m.home.name} won`, value: "home" }, { label: `${m.away.name} won`, value: "away" }, { label: "Draw", value: "draw" }, { label: "Tie", value: "tie" }], r?.outcome === "none" ? "" : r?.outcome));
   const through = field("Who goes through", select({ name: "through" }, [{ label: "Decide later", value: "" }, ...who], r?.through));
   const show = () => {
-    const k = kind.value, scored = k === "played" || k === "shortened";
-    played.hidden = !scored; first.required = scored; winner.hidden = k !== "shortened" && k !== "walkover"; superOver.hidden = !(k === "played" && knockout && !test); outcome.hidden = !(k === "played" && test); through.hidden = !(k === "none" && knockout);
+    const k = kind.value, scored = k === "played" || k === "told" || k === "shortened";
+    played.hidden = !scored; first.required = scored; winner.hidden = k !== "shortened" && k !== "walkover"; by.hidden = k !== "shortened"; superOver.hidden = !((k === "played" || k === "told") && m.superOver); outcome.hidden = !(k === "played" && test); through.hidden = !(k === "none" && knockout);
     names.a.textContent = first.value ? `${m[first.value].name}, batted first` : "Batted first"; names.b.textContent = first.value ? `${m[first.value === "home" ? "away" : "home"].name}, batted second` : "Batted second";
   };
   kind.onchange = first.onchange = show; show();
-  dialog(`${m.home.name} v ${m.away.name}`, [h("p", { class: "dim" }, m.label), field("Result type", kind), played, winner, superOver, outcome, through, m.mine && check("I'm playing in this match. Count it without asking my opponent", { name: "override" })], {
+  dialog(`${m.home.name} v ${m.away.name}`, [h("p", { class: "dim" }, m.label), field("Result type", kind), played, winner, by, superOver, outcome, through, m.mine && check("I'm playing in this match. Count it without asking my opponent", { name: "override" })], {
     label: "Save score", save: v => act("result", { match: m.id, ...v, override: !!v.override }),
     extra: close => r && button("Remove result", async () => { await act("result.void", { match: m.id }); close(); }, { class: "bad" }) });
 }
@@ -209,27 +242,31 @@ function conditions(t, m) {
     { save: v => act("conditions.set", { match: m.id, ...v }), extra: close => button("Draw again", async () => { await act("conditions.redraw", { match: m.id }); close(); }) });
 }
 
+/** Every table of a tournament, side by side where there is room. */
+function standings(v) {
+  const test = v.rateName === "Ratio", cols = [["P", "Played", "played"], ["W", "Won", "won"], ["L", "Lost", "lost"], test ? ["D", "Drawn", "drawn"] : ["T", "Tied", "tied"], ["NR", "No result", "noResult"], ["Pts", "Points", "points"], [v.rateName, test ? "Runs per wicket ratio" : "Net run rate", "rate"]];
+  return h("div", { class: "stack" }, h("div", { class: "two" }, v.groups.map(g => h("section", { class: "panel" }, g.title && h("h3", {}, g.title), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Team"), cols.map(([s, name]) => h("th", {}, h("abbr", { title: name }, s))))),
+    h("tbody", {}, g.rows.map((r, i) => h("tr", { class: [i < g.through && "q", i === g.through && i > 0 && "cut", r.withdrawn && "out"].filter(Boolean).join(" ") }, h("td", {}, i + 1), h("td", {}, h("div", { class: "row" }, crest(r.team), h("span", {}, r.team.name, r.level && h("span", { class: "gold small" }, " level"), r.withdrawn && h("span", { class: "dim small" }, " withdrew")))), cols.map(([, , k]) => h("td", {}, r[k])))))))))), v.note && h("p", { class: "dim small" }, v.note));
+}
 function table(t) {
   if (!t.table) return h("p", { class: "dim" }, "The table appears once the fixtures are made.");
-  const cols = [["P", "Played", "played"], ["W", "Won", "won"], ["L", "Lost", "lost"], t.format === "TEST" ? ["D", "Drawn", "drawn"] : ["T", "Tied", "tied"], ["NR", "No result", "noResult"], ["Pts", "Points", "points"], [t.table.rateName, t.table.rateName === "NRR" ? "Net run rate" : "Runs per wicket ratio", "rate"]];
-  return h("div", { class: "stack" }, h("div", { class: "two" }, t.table.groups.map(g => h("section", { class: "panel" }, g.title && h("h3", {}, g.title), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Team"), cols.map(([s, name]) => h("th", {}, h("abbr", { title: name }, s))))),
-    h("tbody", {}, g.rows.map((r, i) => h("tr", { class: [i < g.through && "q", i === g.through && i > 0 && "cut", r.withdrawn && "out"].filter(Boolean).join(" ") }, h("td", {}, i + 1), h("td", {}, h("div", { class: "row" }, crest(r.team), h("span", {}, r.team.name, r.level && h("span", { class: "gold small" }, " level"), r.withdrawn && h("span", { class: "dim small" }, " withdrew")))), cols.map(([, , k]) => h("td", {}, r[k])))))))))),
-    h("p", { class: "dim small" }, `${t.table.groups[0]?.through ? `The top ${t.table.groups[0].through}${t.table.groups.length > 1 ? " in each group" : ""} go through. ` : ""}Level teams are split by ${t.format === "TEST" ? "wins, then runs per wicket" : "net run rate, then wins"}, then head-to-head.`));
+  const { groups } = t.table, [{ through } = {}] = groups, top = t.past ? "" : t.structure === "TWO_RR" ? groups.map(g => `${g.title}: the top ${g.through} go through${g.title === "First stage" && t.secondQualifier ? `, and ${g.through + 1}th plays ${g.through + 2}th for the last place` : ""}. `).join("") : through ? `The top ${through}${groups.length > 1 ? " in each group" : ""} go through. ` : "";
+  return h("div", { class: "stack" }, standings(t.table), h("p", { class: "dim small" }, `${top}Level teams are split by ${t.format === "TEST" ? "wins, then runs per wicket" : "net run rate, then wins"}, then head-to-head.`));
 }
 function knockouts(t) {
   if (!t.bracket) return h("p", { class: "dim" }, "The knockouts appear when the matches before them are finished.");
   const rounds = new Map();
   for (const m of t.matches.filter(m => m.stage === "knockout")) rounds.set(m.round, [...(rounds.get(m.round) ?? []), m]);
   const third = t.matches.find(m => m.stage === "third"), bye = m => h("article", { class: "m" }, h("div", { class: "t" }, crest(m.home), h("b", {}, m.home.name)), h("p", { class: "dim small" }, "Straight to the next round"));
-  return h("div", { class: "stack wide" }, h("div", { class: "bracket", tabindex: "0", "aria-label": "Knockout bracket" }, t.bracket.rounds.map((r, i) => h("div", {}, h("h3", {}, r.title), h("div", { class: "slots" }, r.matches.map((x, slot) => { const m = rounds.get(i + 1)?.[slot]; return !m ? h("article", { class: "m" }, h("p", { class: "dim" }, "To be decided")) : m.away ? match(t, m, true) : bye(m); }))))),
+  return h("div", { class: "stack wide" }, h("div", { class: "bracket", tabindex: "0", "aria-label": "Knockout bracket" }, t.bracket.rounds.map((r, i) => h("div", {}, h("h3", {}, r.title), h("div", { class: "slots" }, r.matches.map((x, slot) => { const m = rounds.get(i + 1)?.find(q => q.slot === slot); return !m ? h("article", { class: "m" }, h("p", { class: "dim" }, "To be decided")) : m.away ? match(t, m, true) : bye(m); }))))),
     third && h("section", { class: "stack" }, h("h3", {}, "Third-place match"), h("div", { class: "cards" }, match(t, third, true))), h("p", { class: "dim small" }, "Enter scores on the Matches tab."));
 }
 
 function entries(t) {
-  const on = { tournament: t.id }, row = e => h("div", { class: "row" }, crest({ ...e, id: e.team }, "s46"), h("div", { class: "grow" }, h("p", {}, h("b", {}, e.name), e.withdrawn && h("span", { class: "dim" }, " withdrew")), h("p", { class: "dim small" }, [e.player ?? "No owner yet", e.seed ? `Seed ${e.seed}` : t.seeds.length > 0 && "Not drawn"].filter(Boolean).join(" · "))),
+  const on = { tournament: t.id }, row = e => h("div", { class: "row" }, crest({ ...e, id: e.team }, "s46"), h("div", { class: "grow" }, h("p", {}, h("b", {}, e.name), e.withdrawn && h("span", { class: "dim" }, " withdrew")), h("p", { class: "dim small" }, [e.player ?? "No owner yet", t.past ? null : e.seed ? `Seed ${e.seed}` : t.seeds.length > 0 && "Not drawn"].filter(Boolean).join(" · "))),
     button(e.player ? "Change owner" : "Set owner", () => owner(e.team, e.name, e.player)), e.seed === null ? button("Take out", () => act("team.remove", { ...on, team: e.team })) : t.status === "active" && !e.withdrawn && button("Withdraw", () => sure(`Withdraw ${e.name}?`, "This can't be undone. If the team has played fewer than half its matches, its results stop counting. Otherwise its other opponents get walkovers.", "Withdraw", () => act("team.withdraw", { ...on, team: e.team })), { class: "bad" }));
-  return h("div", { class: "two" }, h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, `Teams (${t.entries.length})`), t.status !== "cancelled" && button("Add teams", () => addTeams(t))), h("div", { class: "panel list" }, t.entries.length ? t.entries.map(row) : h("p", { class: "dim" }, "No teams yet."))),
-    t.seeds.length > 0 && h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, "The draw"), !t.started && t.seeds.some(s => s.id !== null) && button("Reset the draw", () => sure("Empty every seed?", "Every team goes back into the draw.", "Reset the draw", () => act("draw.reset", on)))),
+  return h("div", { class: "two" }, h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, `Teams (${t.entries.length})`), t.status !== "cancelled" && !t.past && button("Add teams", () => addTeams(t))), h("div", { class: "panel list" }, t.entries.length ? t.entries.map(row) : h("p", { class: "dim" }, "No teams yet."))),
+    t.seeds.length > 0 && !t.past && h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, "The draw"), !t.started && t.seeds.some(s => s.id !== null) && button("Reset the draw", () => sure("Empty every seed?", "Every team goes back into the draw.", "Reset the draw", () => act("draw.reset", on)))),
       h("div", { class: "panel list" }, t.seeds.map(s => h("div", { class: "row" }, h("span", { class: "dim" }, `Seed ${s.seed}`), s.group !== null && h("span", { class: "dim small" }, `Group ${"ABCDE"[s.group]}`), s.id === null ? h("span", { class: "dim grow" }, "Not drawn yet") : h("span", { class: "row grow" }, crest(s), h("b", {}, s.name)))))));
 }
 function addTeams(t) {
@@ -286,6 +323,23 @@ function teams() {
     button(x.image ? "Change logo" : "Add logo", () => upload(`team=${x.id}`, 512)), x.image && button("Remove logo", () => act("image.remove", { of: "team", team: x.id })),
     button("Rename", () => dialog(`Rename ${x.name}`, field("New name", h("input", { name: "name", required: true, maxlength: 40, value: x.name })), { save: v => act("team.rename", { team: x.id, name: v.name }) })),
     all.length > 1 && button("Merge", () => dialog(`Merge ${x.name}`, [h("p", {}, "Use this when one team was entered under two names. Its matches and trophies move to the other team. This can't be undone."), field("Merge it into", select({ name: "into" }, all.filter(y => y !== x).map(y => ({ label: y.name, value: y.id }))))], { label: "Merge", danger: true, save: v => act("team.merge", { team: x.id, into: Number(v.into) }) })))))) : h("p", { class: "dim" }, "Teams appear here when you add them to a tournament."));
+}
+/** What the statistics page shows: nothing for everything, or a format or tournament. */
+let chosen = "";
+const scope = () => (S.over && chosen.startsWith("tournament=") && !S.over.tournaments.some(t => chosen === `tournament=${t.id}`) ? "" : chosen && `?${chosen}`);
+function stats(v) {
+  const some = S.over.tournaments.filter(t => t.played > 0 && t.status !== "cancelled"), formats = Object.entries(S.over.formats).filter(([k]) => some.some(t => t.format === k));
+  return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Statistics"), some.length > 0 && select({ "aria-label": "Which matches", onchange: e => { chosen = e.target.value; refresh(); } },
+    [{ label: "Every match", value: "" }, ...formats.map(([k, name]) => ({ label: `${name} matches`, value: `format=${k}` })), ...some.map(t => ({ label: t.name, value: `tournament=${t.id}` }))], chosen)), numbers(v));
+}
+const notes = all => all.map(n => h("p", { class: "dim small" }, n));
+const numbers = v => !v.records.length ? h("p", { class: "dim" }, "Statistics appear once a score is entered.") : h("div", { class: "stack wide" },
+  h("div", { class: "stack" }, h("div", { class: "two" }, v.records.map(x => h("section", { class: "stack" }, h("h2", {}, x.title), h("div", { class: "panel list" }, x.rows.length ? x.rows.map(r => h("div", { class: "row score" }, crest(r.team, "s46"), h("div", {}, h("p", {}, h("b", {}, r.team.name)), h("p", { class: "dim small" }, r.detail)), h("b", { class: "hot" }, r.score))) : h("p", { class: "dim" }, "None yet."))))), notes(v.recordNotes)),
+  v.averages.length > 0 && h("section", { class: "stack" }, h("h2", {}, "Average total"), h("div", { class: "panel scroll" }, h("table", { class: "plain" }, h("thead", {}, h("tr", {}, ["Team", "Batting first", "Batting second"].map(x => h("th", {}, x)))), h("tbody", {}, v.averages.map(r => h("tr", {}, h("td", {}, h("div", { class: "row" }, crest(r.team), h("span", {}, r.team.name))), h("td", {}, r.first), h("td", {}, r.second)))))), notes(v.averageNotes)));
+function ownStats(t) {
+  const box = h("div", {}, h("p", { class: "dim" }, "Adding up the scores…"));
+  api(`/stats?tournament=${t.id}`).then(v => put(box, numbers(v))).catch(e => put(box, h("p", { class: "err" }, e.message)));
+  return box;
 }
 let shownRanking = 0;
 function rankings({ cabinets, rankings: lists }) {

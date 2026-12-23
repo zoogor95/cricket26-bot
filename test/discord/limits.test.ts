@@ -20,6 +20,14 @@ test("entering any score, up to one that finishes a tournament", async () => {
   console.log("most queries for one score", most);
   expect(most).toBeLessThanOrEqual(LIMIT);
 });
+test("the result that opens a second stage", async () => {
+  const x = await server({ teams: 16, structure: "TWO_RR", settings: { secondTeams: 8, secondDouble: true } }), last = (await x.state()).matches.at(-1)!;
+  // The better seed wins every other match, so nobody is level.
+  await db.prepare("UPDATE matches SET result = json_object('outcome', iif(home < away, 'home', 'away'), 'walkover', json('true')) WHERE tournament_id = ? AND id != ?").bind(x.tid, last.id).run();
+  await x.fill(boss, `res:${last.id}:played`, { first: "home", s1: "180/5 (20)", s2: "100/9 (20)", super: "" });
+  expect((await x.state()).matches.filter(m => m.stage === "second")).toHaveLength(56);
+  expect(queries.reply).toBeLessThanOrEqual(LIMIT);
+});
 test("the biggest organizer actions", async () => {
   const x = await server({ teams: 16, structure: "GROUPS_KO" });
   for (const c of ["fixtures generate", "conditions reroll-all", "draw reset"]) {
