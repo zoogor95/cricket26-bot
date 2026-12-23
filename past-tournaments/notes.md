@@ -94,7 +94,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 ## 10. T10, Season 2
 - T10, played after Season 6. From the organizer's screenshots of their scoring app ("T10 S2", The League, Vancouver)
 - Champion: Rajasthan Raptors. Runner-up: Seattle Strikers. Player of the tournament: Kagiso Rabada (the bot has no place for this yet)
-- Still needed: teams and final table, how it was played, results, dates
+- 8 teams in one table: Seattle Strikers, Calgary Titans, Deccan Dynamite, Rajasthan Raptors, Houston Hitters, Punjab Stars, Coventry Crusaders, DC Chargers. The table is in t10-2-table.txt
+- It fits a double round robin of 56 with 52 played, one of them a tie between Coventry and DC Chargers (1 point each, no Super Over). Four were not played: DC Chargers miss 3, Rajasthan 2, Punjab 2, Coventry 1
+- Top four went through (marked Q)
+- Still needed: how the playoffs worked, results, dates, what happened with the four matches not played
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
