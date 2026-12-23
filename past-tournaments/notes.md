@@ -47,6 +47,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Bay Area's abandoned matches were forfeits: they gave away the points, so the opponent gets the win (organizer, 2026-12-24). With that, round two is Beast Bashers 8 points, Surrey 8, Coventry 6, Karachi 4, Calgary 2, Bay Area 2, and the semi-finals (Beast Bashers v Karachi, Surrey v Coventry) are exactly 1st v 4th and 2nd v 3rd
 - The same is taken for round one, Bay Area v Punjab: a win for Punjab. It changes nobody's place
 - Complete: ready to add to the bot
+- Player of the tournament: Lockie Ferguson. Most runs: Harry Brook, 246 (Coventry). Most wickets: Lockie Ferguson, 26 (Beast Bashers). From MD PS's post on 2024-02-18, which confirms the champion, runner-up and the date of the final
 
 ## 5. Super 40, Season 1
 - 40 overs. 7 teams in one group: Seattle Strikers, Bay Area Battalions, Rajasthan Raptors, Surrey Knight Riders, Coventry Crusaders, Punjab Stars, Calgary Titans. Single round robin (21 matches), then semi-finals and final
