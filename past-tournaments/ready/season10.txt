@@ -1,0 +1,29 @@
+Tournament: The League, Season 10 (IPLxPSL edition)
+Format: T20
+Season: 10
+Trophy: IPLxPSL edition
+Structure: Knockout
+Started: 2026-11-26
+Finished: 2026-12-11
+Note: Everyone played as an IPL or PSL side: AK as Delhi Capitals, Siuuuu-ball as Mumbai Indians, Bewda Sammy as Rajasthan Royals, Zoogoker as Karachi Kings, MD PS as Punjab Kings, Karthik as Kolkata Knight Riders, Madblazer2 as Gujarat Titans, Loki as Chennai Super Kings.
+Note: Karthik dropped out, so MD PS had a walkover.
+Note: Player of the match in the final: Adam Zampa.
+
+Teams
+DC | Bay Area Battalions | AK
+MI | Houston Hitters | Siuuuu-ball
+RR | Coventry Crusaders | Bewda Sammy
+KK | Karachi Karazies | Zoogoker
+PBKS | Punjab Stars | MD PS
+KKR | Deccan Dynamite | Karthik
+GT | Mumbai Mahayoddhas | Madblazer2
+CSK | Rajasthan Raptors | Loki
+
+Knockouts
+1 | DC 99/10 (?) | MI 70/10 (?)
+2 | RR 82/10 (?) | KK 85/5 (10.2)
+3 | PBKS | KKR | WALKOVER PBKS
+4 | GT 86/7 (20) | CSK 89/9 (13.2)
+5 | KK | DC | WON KK
+6 | PBKS | CSK | WON PBKS
+7 | KK 122/10 (13.4) | PBKS 47/10 (8)

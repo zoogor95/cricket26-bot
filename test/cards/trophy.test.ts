@@ -5,35 +5,27 @@ import { cabinetView, pages, type CabinetView } from "../../src/cards/views.ts";
 import type { Trophy } from "../../src/services/cabinet.ts";
 
 const kinds = Object.keys(TROPHIES) as TrophyKind[];
-const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map(m => m[1]!);
 const plate = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
 
 describe("a trophy", () => {
   test("has its own design for every format and edition, with the season on the plate", () => {
     expect(kinds.sort()).toEqual(["FORTY", "IPL", "T10", "T20", "TEST", "WORLD"]);
     expect(kinds.map(kind => plate(trophy({ kind, season: 4, place: 1 })))).toEqual([["40 OVER", "SEASON 4"], ["IPLxPSL EDITION", "SEASON 4"], ["T10", "SEASON 4"], ["T20", "SEASON 4"], ["TEST", "SEASON 4"], ["WORLD CUP", "SEASON 4"]]);
-    expect(new Set(kinds.map(kind => trophy({ kind, season: null, place: 1 }).replace(/<text.*|t\d+-/g, ""))).size).toBe(6);
+    expect(new Set(kinds.map(kind => trophy({ kind, season: null, place: 1 }).replace(/<text.*/g, ""))).size).toBe(6);
   });
   test("without a season, names only the format or edition", () => {
     expect(plate(trophy({ kind: "T20", season: null, place: 1 }))).toEqual(["T20"]);
     expect(trophy({ kind: "IPL", season: null, place: 1 })).not.toMatch(/season/i);
     expect(plate(trophy({ kind: "IPL", season: null, place: 1 }))).toEqual(["IPLxPSL EDITION"]);
-    // At the usual 15 the long name is 102 wide, on a plate of 100.
+    // At the usual 15 the long name is wider than the plate.
     const size = (kind: TrophyKind) => /font-size="(\d+)"/.exec(trophy({ kind, season: null, place: 1 }))![1];
-    expect([size("T20"), size("IPL")]).toEqual(["15", "13"]);
+    expect([size("T20"), size("IPL")]).toEqual(["15", "12"]);
   });
-  test("is all silver for a runner-up", () => {
-    for (const kind of kinds) {
-      const colours = (place: 1 | 2) => [...trophy({ kind, season: 1, place }).matchAll(/"#([0-9a-f]{6})"/gi)].map(m => m[1]!);
-      expect(colours(2).length).toBeGreaterThan(5);
-      expect(colours(2).filter(c => c.slice(0, 2) !== c.slice(2, 4) || c.slice(2, 4) !== c.slice(4))).toEqual([]);
-      expect(colours(1).some(c => c.slice(0, 2) !== c.slice(4))).toBe(true);
-    }
-  });
-  test("never shares a gradient with another on the page, and defines all it uses", () => {
-    const all = [...kinds, ...kinds].map(kind => trophy({ kind, season: 1, place: 1 }));
-    expect(new Set(all.flatMap(ids)).size).toBe(all.flatMap(ids).length);
-    for (const svg of all) expect([...new Set([...svg.matchAll(/url\(#([^)]+)\)/g)].map(m => m[1]!))].sort()).toEqual(ids(svg).sort());
+  test("has a picture in colour, and one in silver for a runner-up", () => {
+    const picture = (place: 1 | 2, site?: string) => kinds.map(kind => /<image href="([^"]+)"/.exec(trophy({ kind, season: 1, place, ...(site ? { site } : {}) }))![1]!);
+    expect(new Set([...picture(1), ...picture(2)]).size).toBe(12);
+    expect(new Set([...picture(1), ...picture(2)])).toEqual(new Set(Object.keys((import.meta as any).glob("../../public/trophies/*.webp", { query: "?url" })).map(f => f.replace("../../public", ""))));
+    expect(picture(2, "https://bot.example")[0]).toMatch(/^https:\/\/bot\.example\/trophies\/[a-z0-9]+-2\.webp$/);
   });
   test("escapes the plate, and has no style the panel's security rules would block", () => {
     const svg = trophy({ kind: "T20", season: `<b>"&'` as any, place: 1 });

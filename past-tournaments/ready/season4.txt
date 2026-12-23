@@ -1,0 +1,9 @@
+Tournament: The League, Season 4 (IPLxPSL edition)
+Format: T20
+Season: 4
+Trophy: IPLxPSL edition
+Finished: between 2024-03-17 and 2024-06-11
+Champion: SS
+
+Teams
+SS | Seattle Strikers | Provoked AJ

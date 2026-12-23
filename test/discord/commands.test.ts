@@ -141,6 +141,32 @@ test("anyone can ask for cards, which go where they asked", async () => {
   for (const name of ["ranking", "cabinet all", "matches mine", "result history", "help"]) expect((await x.run(fan, name)).text + (sent.at(-1)?.body?.embeds ? "card" : "")).not.toBe("");
 });
 
+describe("a player's cabinet", () => {
+  test("anyone can ask for theirs, or for someone else's", async () => {
+    const x = await server(), title = (r: Awaited<ReturnType<typeof x.run>>) => JSON.stringify(r.cards[0]!.body);
+    expect(title(await x.run({ id: "p1" }, "cabinet player"))).toContain("Team 1");
+    expect(title(await x.run({ id: "fan" }, "cabinet player", { player: { user: "p2" } }))).toContain("Team 2");
+  });
+  test("owners known only by name are matched to the names people go by", async () => {
+    const x = await server(), owners: [number, string][] = [[0, "Bewda Sammy"], [1, "Loki"], [2, "Loki 007"], [3, "AK"]];
+    for (const [i, name] of owners) await db.prepare("UPDATE teams SET owner_id = NULL, owner_name = ? WHERE id = ?").bind(name, x.teams[i]!.id).run();
+    const found = async (name: string) => { const r = await x.run({ id: "someone", name }, "cabinet player"); return r.cards.length ? /Team \d/.exec(JSON.stringify(r.cards[0]!.body))![0] : r.text; };
+    expect([await found("Bewda Sammy(CC)FC"), await found("bewdasammy"), await found("Loki"), await found("Loki 007"), await found("AK (BAB)")]).toEqual(["Team 1", "Team 1", "Team 2", "Team 3", "Team 4"]);
+    expect(await found("Akshay")).toMatch(/don't know which team you have/);
+  });
+  test("a team linked to someone else is never given by name", async () => {
+    const x = await server();
+    await db.prepare("UPDATE teams SET owner_name = 'Loki' WHERE id = ?").bind(x.teams[0]!.id).run();
+    expect((await x.run({ id: "other", name: "Loki" }, "cabinet player")).text).toMatch(/don't know which team/);
+  });
+});
+
+test("looking things up needs no role, and only setup is hidden from anyone", () => {
+  const open = ["help", "fixtures view", "table show", "bracket", "tournament show", "matches mine", "result history", "cabinet player", "cabinet team", "cabinet all", "stats", "ranking"];
+  for (const name of open) expect([name, HANDLERS[name]!.who]).toEqual([name, "all"]);
+  expect(COMMANDS.filter(c => c.default_member_permissions).map(c => c.name)).toEqual(["setup"]);
+});
+
 describe("conditions", () => {
   test("a one-off game needs no tournament, and can be drawn again", async () => {
     const c = client(newGuild()), r = await c.run({ id: "fan" }, "conditions generate", { region: "England", no_small: true });

@@ -1,0 +1,144 @@
+Tournament: The League, Season 7
+Format: T20
+Season: 7
+Trophy: T20
+Structure: Round robin, then playoffs
+Teams meet: Twice
+Playoff style: Qualifiers and Eliminator (IPL)
+Not counted: SKR
+Started: 2025-01-11
+Finished: 2025-02-28
+Note: Surrey Knight Riders played 11 matches, then Coventry Crusaders were given a walkover over them. Surrey probably dropped out. They aren't in the organizer's table, so none of their matches count.
+Note: Deccan Dynamite dropped out after winning Qualifier 2, because of a busy schedule. Calgary Titans took their place by beating Punjab Stars.
+Note: Match 36: Deccan Dynamite's innings ended at 160/9 after 17.2 overs. Net run rate counts the 17.2 overs, as the organizer's table does.
+
+Teams
+DD | Deccan Dynamite | Karthik
+RR | Rajasthan Raptors | Loki
+PS | Punjab Stars | MD PS
+CT | Calgary Titans | the OG Maniac
+CC | Coventry Crusaders | Bewda Sammy
+HH | Houston Hitters | Siuuuu-ball
+BAB | Bay Area Battalions | AK
+SKR | Surrey Knight Riders | Brar
+
+League
+# T20 Season 7, league (double round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# 2025-01-11, Durban
+1 | RR 112/10 (16.3) | DD 74/10 (15.4)
+# 2025-01-12, Providence Stadium
+45 | SKR 140/9 (20) | RR 134/9 (20)
+# 2025-01-12
+46 | SKR 112/10 (17.4) | DD 115/7 (16.5)
+# 2025-01-12, Darren Sammy
+2 | CC 101/10 (17.2) | DD 105/7 (11.3)
+# 2025-01-13, Queen's Park
+47 | SKR 172/10 (19.5) | PS 63/10 (14.3)
+# 2025-01-14, Darren Sammy
+48 | BAB 94/10 (18) | SKR 96/2 (6)
+# 2025-01-14
+3 | PS 130/5 (20) | DD 72/10 (13.2)
+# 2025-01-14, South Africa (as shown in the app)
+49 | CT 155/9 (20) | SKR 142/10 (18.3)
+# 2025-01-14, Kensington Oval
+4 | PS 199/10 (19.5) | CT 85/10 (11.1)
+# 2025-01-14, Cape Town
+5 | CC 140/10 (17.1) | DD 142/9 (15.2)
+# 2025-01-15, Providence Stadium
+6 | CC 170/7 (20) | CT 173/6 (17.5)
+# 2025-01-16, Kensington Oval
+7 | CC 155/8 (20) | RR 158/5 (14.2)
+# 2025-01-16, Brian Lara
+8 | CT 162/10 (19.4) | DD 114/10 (15.3)
+# 2025-01-19, Cape Town
+9 | BAB 145/7 (20) | HH 149/9 (20)
+# 2025-01-19, Queen's Park
+10 | PS 188/6 (20) | BAB 144/10 (17)
+# 2025-01-19, Brian Lara
+50 | SKR 125/10 (18.2) | HH 126/9 (19.4)
+# 2025-01-19, Providence Stadium
+11 | BAB 157/8 (20) | RR 161/4 (11.5)
+# 2025-01-20, Providence Stadium
+51 | RR 72/10 (12.1) | SKR 75/4 (10.1)
+# 2025-01-20, Durban
+12 | PS 133/7 (20) | DD 136/9 (19.4)
+# 2025-01-20, Brian Lara
+52 | CC 126/8 (20) | SKR 132/7 (15.3)
+# 2025-01-20, Durban
+13 | CC 132/7 (20) | HH 54/10 (10.5)
+# 2025-01-20, Darren Sammy
+53 | SKR 185/6 (20) | HH 41/10 (5.4)
+# 2025-01-20, Queen's Park
+14 | HH 100/10 (19.4) | CT 103/9 (19.3)
+# 2025-01-21, Providence Stadium
+15 | CC 191/5 (20) | PS 143/10 (15.4)
+# 2025-01-21, Providence Stadium
+16 | PS 115/10 (20) | HH 116/9 (19.4)
+# 2025-01-21, Durban
+54 | SKR 142/10 (17.3) | CT 118/10 (17.3)
+# 2025-01-22, Darren Sammy
+17 | CT 73/10 (10.5) | RR 74/8 (15.1)
+# 2025-01-22, Durban
+18 | HH 122/9 (20) | CT 125/7 (17.4)
+# 2025-01-22, Queen's Park
+19 | RR 105/10 (18.1) | DD 63/10 (10.5)
+# 2025-01-24, Cape Town
+20 | CT 137/8 (20) | DD 141/4 (17.4)
+# 2025-01-24, Darren Sammy
+21 | CT 144/8 (20) | PS 58/10 (12.3)
+# 2025-01-24, Kensington Oval
+22 | RR 192/9 (20) | HH 128/10 (15.4)
+# 2025-01-24
+23 | DD 184/7 (20) | HH 51/10 (7.3)
+# 2025-01-24, Queen's Park
+24 | CT 123/10 (16.5) | CC 79/10 (15)
+# 2025-01-25, Providence Stadium
+55 | SKR 46/10 (9) | DD 47/0 (2.5)
+# 2025-01-26, Brian Lara
+25 | PS 134/10 (15.1) | RR 129/10 (14.4)
+# 2025-01-28, Kensington Oval
+26 | HH 90/10 (11.2) | DD 92/2 (10.3)
+# 2025-01-28, Brian Lara (shown as "Lara Dutta" in the app)
+27 | CT 162/7 (20) | RR 156/6 (20)
+# 2025-01-29, Kensington Oval
+28 | DD 213/9 (20) | BAB 36/10 (7.2)
+# 2025-01-29, Cape Town
+29 | CC 180/6 (20) | HH 94/10 (11.3)
+# 2025-01-29, Cape Town
+30 | RR 156/9 (20) | PS 157/8 (18.1)
+# 2025-01-31, Darren Sammy
+31 | CC 164/6 (20) | RR 165/9 (18.3)
+# 2025-02-01, Providence Stadium
+32 | RR 196/6 (20) | HH 143/10 (17.1)
+# 2025-02-01, Kensington Oval
+33 | RR 184/8 (20) | BAB 185/9 (20)
+# 2025-02-02, Providence Stadium
+34 | PS 185/8 (20) | BAB 12/10 (4.2)
+# 2025-02-03: Coventry v Surrey, no scores, "Coventry Crusaders won the match" (a walkover). Outside the table, like Surrey's other matches
+# 2025-02-06, Brian Lara
+35 | BAB 144/10 (19.2) | HH 145/9 (19.5)
+# 2025-02-07. The app shows Deccan 9 down after 17.2 overs, but winning by runs
+36 | DD 160/9 (17.2) | BAB 125/10 (19) | AS TOLD
+# 2025-02-07, Queen's Park
+37 | PS 173/4 (20) | HH 69/10 (12.3)
+# 2025-02-11, Kensington Oval
+38 | PS 188/9 (20) | CC 189/3 (15.4)
+# 2025-02-14, Queen's Park
+39 | CT 112/7 (20) | BAB 115/9 (19.2)
+56 | CC | SKR | WALKOVER CC
+57 | BAB | CC | NOT PLAYED
+58 | CC | BAB | NOT PLAYED
+59 | BAB | CT | NOT PLAYED
+Playoffs
+# T20 Season 7, playoffs. From the organizer's screenshots. The first side batted first.
+# Qualifier, 1st v 2nd. 2025-02-14, Durban
+40 | RR 199/7 (20) | DD 141/10 (18.2)
+# Eliminator, 3rd v 4th. 2025-02-15, Kensington Oval
+41 | PS 188/10 (19) | CT 112/10 (11.3)
+# "Qualifier": loser of the first Qualifier v winner of the Eliminator. 2025-02-15, Brian Lara
+42 | PS 75/10 (12.5) | DD 78/2 (6.2)
+# "Qualifier" again: Calgary v Punjab. Deccan had won the match before, but Calgary went to the final.. 2025-02-21, Brian Lara
+43 | CT 152/9 (20) | PS 116/10 (18) | REPLACEMENT
+# Final. 2025-02-28, Darren Sammy
+44 | CT 141/10 (18.2) | RR 66/10 (8.3)

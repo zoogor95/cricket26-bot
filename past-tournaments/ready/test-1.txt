@@ -1,0 +1,9 @@
+Tournament: The Test Triumph
+Format: Test
+Season: 1
+Trophy: Test
+Finished: before 2023-10-02
+Champion: BAB
+
+Teams
+BAB | Bay Area Battalions | AK

@@ -1,0 +1,76 @@
+Tournament: The League, Season 9
+Format: T20
+Season: 9
+Trophy: T20
+Structure: Round robin, then playoffs
+Playoff style: Qualifiers and Eliminator (IPL)
+Started: 2026-01-12
+Finished: 2026-03-11
+Note: Surrey Knight Riders are in the organizer's table but never played. They probably dropped out before the start, so they are left out here.
+Note: Match 20: the app shows Punjab Stars 89/9 (11), but its table counts them as all out. It is recorded as 89 all out, which gives both teams' net run rates.
+Note: Punjab Stars finished fourth and played the Eliminator, though the app marks them as out.
+Note: Player of the tournament: Matt Henry.
+
+Teams
+CT | Calgary Titans | the OG Maniac
+MM | Mumbai Mahayoddhas | Madblazer2
+HH | Houston Hitters | Siuuuu-ball
+PS | Punjab Stars | MD PS
+CC | Coventry Crusaders | Bewda Sammy
+BAB | Bay Area Battalions | AK
+SRF | San Remo Facebook Party | 47twentyseven
+
+League
+# T20 Season 9, league (round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them. SRF is San Remo Facebook Party.
+# 2026-01-12, Headingley
+1 | PS 63/10 (11.1) | SRF 64/8 (15)
+# 2026-01-12, Old Trafford
+2 | CT 104/9 (20) | HH 42/10 (11.2)
+# 2026-01-13, Edgbaston
+3 | CT 152/8 (20) | SRF 30/10 (6.1)
+# 2026-01-14, Headingley
+4 | CC 36/10 (9.2) | CT 39/0 (3.4)
+# 2026-01-15, Trent Bridge
+5 | MM 126/9 (20) | BAB 42/10 (13.3)
+# 2026-01-16, The Oval
+6 | CC 54/10 (13.3) | HH 55/8 (9)
+# 2026-01-17, The Oval
+7 | BAB 41/10 (12.1) | CT 42/1 (4.1)
+# 2026-01-17, Sophia Gardens
+8 | MM 83/10 (15.1) | HH 19/10 (6.5)
+# 2026-01-18, Trent Bridge
+9 | MM 103/10 (19.3) | PS 43/10 (9.5)
+# 2026-01-18
+10 | MM 166/8 (20) | SRF 54/10 (8.4)
+# 2026-01-20, Headingley
+11 | PS 22/10 (8) | CT 24/1 (1.3)
+# 2026-01-21, Sophia Gardens
+12 | MM 113/10 (19.3) | CC 116/5 (10.1)
+# 2026-01-22, Old Trafford
+13 | HH 137/10 (15) | SRF 92/10 (11.5)
+# 2026-01-23, Lord's
+14 | BAB 72/10 (15.1) | HH 74/5 (9.5)
+# 2026-01-25, Old Trafford
+15 | SRF 96/10 (14.2) | BAB 100/3 (12.2)
+# 2026-01-26, Lord's
+16 | PS 108/10 (16) | HH 59/10 (8.2)
+# 2026-01-27, Edgbaston
+17 | CC 209/10 (20) | SRF 96/10 (11.5)
+# 2026-01-29, Lord's
+18 | CC 11/10 (5.2) | PS 12/2 (1.2)
+# 2026-02-05, The Oval
+19 | CT 148/10 (19) | MM 121/10 (17.2)
+# 2026-02-08. The app shows Punjab as 89/9 (11), but its table counts them as all out: only that gives both teams' net run rates. So it is written as 89/10
+20 | PS 89/10 (11) | BAB 93/5 (11.1)
+25 | CC | BAB | NOT PLAYED
+Playoffs
+# T20 Season 9, playoffs (IPL style). From the organizer's screenshots. The first side batted first.
+# Qualifier 1, 1st v 2nd. 2026-02-09, Old Trafford
+21 | CT 44/10 (11.4) | MM 48/3 (6.1)
+# Eliminator, 3rd v 4th. 2026-02-10, The Oval
+22 | HH 103/10 (13.3) | PS 104/8 (16.5)
+# Qualifier 2. 2026-02-13, Edgbaston
+23 | CT 200/9 (20) | PS 63/10 (8.2)
+# Final. 2026-03-11, Lord's
+24 | MM 92/10 (12.1) | CT 46/10 (10.2)

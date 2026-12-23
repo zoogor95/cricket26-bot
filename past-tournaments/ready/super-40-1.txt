@@ -1,0 +1,48 @@
+Tournament: Super 40, Season 1
+Format: 40 Over
+Season: 1
+Trophy: 40 Over
+Structure: Round robin, then playoffs
+Points: win 2, tie 1, no result 1
+Started: 2024-03-04
+Finished: 2024-03-17
+Note: Match 13: Coventry Crusaders made 254 all out (38), then Calgary Titans never batted. It was marked as a draw, so each side gets a point.
+
+Teams
+SS | Seattle Strikers | Provoked AJ
+BAB | Bay Area Battalions | AK
+RR | Rajasthan Raptors | Loki
+SKR | Surrey Knight Riders | Brar
+CC | Coventry Crusaders | Bewda Sammy
+PS | Punjab Stars | MD PS
+CT | Calgary Titans | the OG Maniac
+
+League
+# Super 40, Season 1, group stage (40 overs). Listed in the order told. The first side is the one that batted first.
+1 | PS 176/10 (33.5) | SKR 154/10 (15.5)
+2 | SS 178/10 (36.2) | BAB 128/10 (34.5)
+3 | CC 158/10 (20) | SKR 162/9 (17.4)
+4 | SKR 65/10 (11.5) | SS 66/5 (12.2)
+5 | SKR 225/10 (36.4) | RR 113/10 (15.4)
+6 | CT 123/10 (23.2) | BAB 115/9 (40)
+7 | SKR 96/10 (21.1) | CT 64/10 (9.4)
+8 | CC 188/10 (35.5) | BAB 189/5 (33.3)
+9 | SS 180/10 (32.4) | CT 127/10 (23)
+10 | RR 165/10 (36) | CT 149/10 (28.2)
+11 | CC 163/10 (22.3) | PS 137/10 (28.4)
+12 | PS 86/10 (20.2) | SS 87/8 (14)
+# 13: CC 254/10 (38), then CT never batted. Marked as a draw, so no winner. Not counted in net run rate.
+14 | BAB 278/8 (40) | SKR 158/10 (26.2)
+15 | RR 245/10 (32.3) | PS 179/10 (26.5)
+16 | RR 121/10 (21.1) | SS 124/3 (14.3)
+17 | BAB 285/10 (37.3) | PS 119/10 (19.5)
+18 | RR 335/10 (40) | CC 82/10 (16)
+19 | CC 161/10 (30.3) | SS 152/10 (24.4)
+20 | RR 86/10 (14.1) | BAB 92/6 (19.1)
+21 | PS 183/10 (39) | CT 108/10 (21.4)
+13 | CC | CT | NO RESULT
+Playoffs
+# Super 40, Season 1: semi-finals and final. The first side batted first.
+22 | SKR 147/10 (20.5) | SS 104/10 (20.1)
+23 | BAB 154/10 (30.2) | RR 98/10 (16.2)
+24 | SKR 106/10 (19.2) | BAB 107/8 (30.2)

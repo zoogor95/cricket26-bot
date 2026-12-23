@@ -6,7 +6,7 @@ import { formatInnings } from "../core/score.ts";
 import { validate, type Settings } from "../core/settings.ts";
 import { toEmbeds } from "../cards/embed.ts";
 import { cryptoRng } from "../rng.ts";
-import { cabinet, ranking } from "../services/cabinet.ts";
+import { cabinet, ranking, teamOf } from "../services/cabinet.ts";
 import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, removeOption } from "../services/options.ts";
 import { matchLabel, needsWinner, sideName } from "../services/progress.ts";
@@ -109,7 +109,7 @@ export const HANDLERS: Record<string, Handler> = {
     return `Ready. Cards go to <#${channel}>, and <@&${role}> can run tournaments.${added ? ` ${added} teams are ready with their logos.` : ""} Next: \`/tournament create\`.\nSo I can call the organizers when something needs them, open Server Settings, Roles, <@&${role}>, and turn on **Allow anyone to @mention this role**.`;
   } },
   help: { who: "all", run: async c => [
-    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/stats`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
+    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/stats`, `/cabinet player`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
     "**If you have a team**", "`/matches mine` shows your matches. `/result submit` enters a score and `/result edit` corrects one. Your opponent confirms.",
     ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "Old tournaments: `/tournament past` adds one with its real dates", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
 
@@ -214,6 +214,11 @@ export const HANDLERS: Record<string, Handler> = {
   "conditions remove": { who: "organizer", run: async c => { await removeOption(c.db, c.opts.need("kind"), c.opts.need("value"), c.actor); return "Removed. Existing fixtures keep it."; } },
 
   "cabinet team": { who: "all", run: async c => { await show(c, cabinetView(await cabinet(c.db, c.guild.id, c.opts.id("team")))); return ON_ITS_WAY; } },
+  "cabinet player": { who: "all", run: async c => {
+    const who = c.opts.user("player") ?? c.actor, team = await teamOf(c.db, c.guild.id, who.id, c.opts.names("player"));
+    if (!team) throw new RuleError(`I don't know which team ${who.id === c.actor.id ? "you have" : `${who.name} has`}. Try \`/cabinet team\`. An organizer can link a player to a team in the control panel, under Teams.`);
+    await show(c, cabinetView(await cabinet(c.db, c.guild.id, team))); return ON_ITS_WAY;
+  } },
   "cabinet all": { who: "all", run: async c => {
     const all = await ranking(c.db, c.guild.id);
     if (!all.length) return "No team has played in a tournament yet.";

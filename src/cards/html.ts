@@ -77,11 +77,11 @@ function bracket(v: BracketView, site: string): string {
 }
 
 /** One place's trophies on shelves, most recent first, with the tournament and month under each. */
-function shelves(v: CabinetView, place: 1 | 2, title: string, across: number, width: number): string {
+function shelves(v: CabinetView, place: 1 | 2, title: string, across: number, width: number, site: string): string {
   const all = v.items.filter(i => i.place === place), rows = Array.from({ length: Math.ceil(all.length / across) }, (_, i) => all.slice(i * across, (i + 1) * across));
   return all.length ? `<h2 class="${place === 1 ? "gold" : "mute"}">${title}</h2>` + rows.map(r => {
     const columns = `display:grid;grid-template-columns:repeat(${r.length},minmax(0,1fr));gap:24px;padding:0 12px;text-align:center`;
-    return `<div class="shelf" style="${columns}">${r.map(i => `<div>${trophy({ ...i, width })}</div>`).join("")}</div>
+    return `<div class="shelf" style="${columns}">${r.map(i => `<div>${trophy({ ...i, width, site })}</div>`).join("")}</div>
       <div style="${columns};margin:18px 0 32px">${r.map(i => `<div><p class="n" style="font-size:${place === 1 ? 38 : 32}px;overflow-wrap:anywhere;text-wrap:balance">${e(i.tournament)}</p><p class="mute" style="font-size:28px">${e(i.month)}</p></div>`).join("")}</div>`;
   }).join("") : "";
 }
@@ -105,7 +105,7 @@ function body(v: View, style: Style, site: string): string {
       ${v.runnerUp ? `<div class="panel row" style="margin-top:22px">${crest(v.runnerUp, 72, site)}<div class="grow"><p class="mute">Runner-up</p><p class="n cut">${e(v.runnerUp.name)}</p></div>${v.runnerUp.player ? `<p class="mute">${e(v.runnerUp.player)}</p>` : ""}</div>` : ""}`;
     case "cabinet": return `<header>${crest(v.team, 128, site)}<div><p class="mute">Trophy cabinet</p><h1 class="cut">${e(v.team.name)}</h1></div>${v.head.page ? `<p class="mute">${v.head.page[0]} of ${v.head.page[1]}</p>` : ""}</header>
       <div class="row" style="gap:0;justify-content:space-between;margin-bottom:30px">${v.record.map(([k, n], i) => `<div><p class="big${i ? "" : " lime"}" style="font-size:60px">${n}</p><p class="mute" style="font-size:28px">${k}</p></div>`).join("")}</div>
-      ${v.items.length ? shelves(v, 1, "Champions", 3, 236) + shelves(v, 2, "Runner-up", 4, 150) : `<div class="panel mute">No trophies yet</div>`}`;
+      ${v.items.length ? shelves(v, 1, "Champions", 3, 270, site) + shelves(v, 2, "Runner-up", 4, 180, site) : `<div class="panel mute">No trophies yet</div>`}`;
     case "ranking": { const columns = "64px minmax(0,1fr) 130px 130px 140px", right = `style="text-align:right"`;
       return header(v, site) + (v.rows.length ? `<div class="panel" style="padding:14px 24px"><div class="mute" style="display:grid;grid-template-columns:${columns};font-size:28px;padding:8px 0"><span></span><span>Team</span><span ${right}>Played</span><span ${right}>Latest</span><span ${right}>Rating</span></div>
       ${v.rows.map(r => `<div style="display:grid;grid-template-columns:${columns};align-items:center;height:72px;border-top:2px solid #ffffff1c${r.place === null ? ";opacity:.6" : ""}"><span class="n${r.place === 1 ? " lime" : ""}">${r.place ?? "–"}</span><span class="row" style="gap:14px;min-width:0">${crest(r.team, 50, site)}<span class="n cut">${e(r.team.name)}</span></span><span ${right}>${r.played}</span><span ${right}>${r.latest}</span><span class="n lime" ${right}>${r.rating}</span></div>`).join("")}</div>${v.note ? `<p class="mute" style="margin-top:20px;font-size:28px">${e(v.note)}</p>` : ""}` : `<div class="panel mute">No finished tournaments yet</div>`); }
