@@ -5,6 +5,7 @@ T = {t: [0, 0, 0, 0] for g in groups.values() for t in g}; met = set()
 for line in open(sys.argv[1]):
     if not line[0].isdigit(): continue
     n, g, *sides = [x.strip() for x in line.split('|')]
+    if sides[-1] == 'f/o': sides.pop()
     (a, ai), (b, bi) = [(s.split()[0], [(int(r), int(w)) for r, w in re.findall(r'(\d+)/(\d+)', s)]) for s in sides]
     assert g not in groups or {a, b} <= set(groups[g]), line
     at, bt = sum(r for r, _ in ai), sum(r for r, _ in bi)
