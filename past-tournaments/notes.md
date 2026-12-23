@@ -35,8 +35,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot
 
 ## 4. T10 Smash, Season 1
-- T10. 14 teams in two groups: 8 in Group A, 6 in Group B
-- Still needed: the teams, how it was played, results, dates, owners of new teams
+- T10. 8 teams, one list (not two groups)
+- Round one: all 8, round robin. Top 6 go to round two: another round robin between those 6. Then semi-finals and final
+- Still needed: the 8 teams, whether round one was single, whether points carried over, results, dates, owners of new teams
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
