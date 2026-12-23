@@ -84,8 +84,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - The final table is in season-6-table.txt. It fits a single round robin of 55 with 53 played. The two not played must be Bay Area v Coventry and Bay Area v DC Chargers
 - Top five went through (marked Q)
 - All 53 league results are in season-6.txt, with dates and grounds. The league ran from 2024-08-26 to 2024-09-11. Playoffs are in season-6-playoffs.txt
-- Playoffs so far: Qualifier (1st v 2nd) and Eliminator (4th v 5th). The bot has no five-team playoffs yet
-- Still needed: owners of Deccan Dynamite and DC Chargers, the rest of the playoffs, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
+- Five-team playoffs: Qualifier (1st v 2nd, winner to the final), Eliminator (4th v 5th), Eliminator 2 (3rd v the Eliminator's winner), Qualifier 2 (the Qualifier's loser v Eliminator 2's winner), final. The bot has no five-team playoffs yet
+- Played from 2024-08-26 to 2024-09-14
+- Champion: Surrey Knight Riders. Runner-up: Seattle Strikers
+- Still needed: owners of Deccan Dynamite and DC Chargers, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.

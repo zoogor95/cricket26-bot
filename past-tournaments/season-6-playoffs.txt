@@ -3,3 +3,9 @@
 54 | PS 129/10 (17.3) | RR 132/8 (20)
 # Qualifier, 1st v 2nd. 2024-09-13, Mumbai
 55 | SS 146/9 (20) | SKR 96/10 (16.2)
+# Eliminator 2, 3rd v the Eliminator's winner. 2024-09-14
+56 | RR 122/9 (20) | DD 110/10 (18.3)
+# Qualifier 2, the Qualifier's loser v Eliminator 2's winner. 2024-09-14, Delhi
+57 | SKR 132/9 (20) | RR 120/10 (19.4)
+# Final. 2024-09-14, Ahmedabad
+58 | SKR 103/10 (16.2) | SS 88/10 (17.3)
