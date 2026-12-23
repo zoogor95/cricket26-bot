@@ -91,6 +91,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Surrey Knight Riders. Runner-up: Seattle Strikers
 - Complete: ready to add to the bot. Asked and not answered: why Bay Area v DC Chargers stopped, and whether match 43 was shortened by rain
 
+## 10. T10, Season 2
+- T10, played after Season 6. From the organizer's screenshots of their scoring app ("T10 S2", The League, Vancouver)
+- Champion: Rajasthan Raptors. Runner-up: Seattle Strikers. Player of the tournament: Kagiso Rabada (the bot has no place for this yet)
+- Still needed: teams and final table, how it was played, results, dates
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
