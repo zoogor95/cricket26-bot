@@ -153,6 +153,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Playoffs were IPL style (t10-3-playoffs.txt). The app says Mumbai won the final by 13; the scores make it 12, and the scores are kept
 - Complete
 
+## 15. 40 Over, Season 3
+- From the organizer's scoring app: "40over Season 3", The League, Vancouver, tour ID cewi1155. No dates shown (take them from the first match and the final)
+- The third 40-over tournament, after Super 40 Season 1 and League Cup Season 2
+- Champion: Coventry Crusaders. Runner-up: Rajasthan Raptors
+- Player of the tournament: none set
+- Still needed: format, table, results, playoffs
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
