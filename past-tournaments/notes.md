@@ -130,6 +130,14 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Double round robin taken from the table and results. Bay Area's 3 unplayed matches are taken as a dropout, with no points
 - Complete
 
+## 13. T20 Season 8
+- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05 (take the dates from the first match and the final)
+- Champion: Mumbai Mahayoddhas (their first title). Runner-up: Surrey Knight Riders
+- Player of the tournament: none set
+- 9 teams, final table in season-8-table.txt; top four went through
+- The table fits a single round robin (36 matches) with 33 played. The 3 missing must be Punjab v Houston, Punjab v Bay Area and Punjab v Karachi, with no points given: Punjab probably dropped out
+- Still needed: results, playoffs
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
@@ -137,5 +145,5 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
 
-- Trophy designs: drafts in brand/trophies-preview.png and brand/cabinet-preview.png, drawn by brand/trophies.cjs (T20, T10, 40 Over, Test, IPL edition, World Cup edition; silver for runners-up; season on the plate). Not in the bot until the organizer approves them
+- Trophy designs: drafts in brand/trophies-preview.png and brand/cabinet-preview.png, drawn by brand/trophies.cjs (T20, T10, 40 Over, Test, IPL edition, World Cup edition; silver for runners-up; season on the plate). The organizer approved all six on 2026-12-24 ("Yes, the trophies look good"), as drawn
 - Stumps tournament links open only its home page on the web. Its free API needs a key from support and covers a club's latest 20 matches, or one match by its ID; no tournament or table is offered

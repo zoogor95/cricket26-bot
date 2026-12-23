@@ -1,0 +1,11 @@
+# T20 Season 8: the organizer's final league table, from their scoring app. Used to check the results.
+# team | played | won | lost | points | NRR | Q through, E out
+MM | 8 | 7 | 1 | 14 | 2.67 | Q
+RR | 8 | 6 | 2 | 12 | 0.77 | Q
+SKR | 8 | 5 | 3 | 10 | 2.03 | Q
+CT | 8 | 5 | 3 | 10 | 0.06 | Q
+CC | 8 | 4 | 4 | 8 | 0.83 | E
+HH | 7 | 3 | 4 | 6 | -1.29 | E
+BAB | 7 | 2 | 5 | 4 | -1.42 | E
+KK | 7 | 1 | 6 | 2 | -3.98 | E
+PS | 5 | 0 | 5 | 0 | -1.29 | E
