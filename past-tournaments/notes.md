@@ -130,6 +130,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Double round robin taken from the table and results. Bay Area's 3 unplayed matches are taken as a dropout, with no points
 - Complete
 
+## 13. T20 Season 8
+- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05 (take the dates from the first match and the final)
+- Champion: Mumbai Mahayoddhas (their first title). Runner-up: Surrey Knight Riders
+- Player of the tournament: none set
+- Still needed: format, table, results, playoffs
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
