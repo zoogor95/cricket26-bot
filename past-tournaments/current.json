@@ -1,0 +1,671 @@
+{
+ "version": 1,
+ "name": "Cricket 26 Tournament",
+ "structure": "groups_knockout",
+ "overs": 40,
+ "double": false,
+ "regions": [
+  "Australia"
+ ],
+ "noSmall": true,
+ "locked": true,
+ "season": 4,
+ "players": [
+  {
+   "id": "p1",
+   "name": "Bewda Sammy",
+   "team": "CC"
+  },
+  {
+   "id": "p2",
+   "name": "AK",
+   "team": "BAB"
+  },
+  {
+   "id": "p3",
+   "name": "Siuuuu-ball",
+   "team": "HH"
+  },
+  {
+   "id": "p4",
+   "name": "Madblazer2",
+   "team": "MM"
+  },
+  {
+   "id": "p5",
+   "name": "Zoogoker",
+   "team": "KK"
+  },
+  {
+   "id": "p6",
+   "name": "MD PS",
+   "team": "PS"
+  }
+ ],
+ "pool": [],
+ "groups": {
+  "A": [
+   "p1",
+   "p4",
+   "p5"
+  ],
+  "B": [
+   "p2",
+   "p3",
+   "p6"
+  ]
+ },
+ "order": null,
+ "log": [
+  {
+   "at": "2026-12-23T11:18:16.216Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "AK",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:18:19.311Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "draw reset"
+  },
+  {
+   "at": "2026-12-23T11:18:32.697Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Zoogoker",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:18:34.063Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "draw reset"
+  },
+  {
+   "at": "2026-12-23T11:18:34.612Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "MD PS",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:18:36.296Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "draw reset"
+  },
+  {
+   "at": "2026-12-23T11:31:38.896Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Zoogoker",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:31:54.663Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "draw reset"
+  },
+  {
+   "at": "2026-12-23T11:31:55.480Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Madblazer2",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:31:59.696Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "MD PS",
+   "what": "Seed 2 drawn"
+  },
+  {
+   "at": "2026-12-23T11:32:12.280Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "draw reset"
+  },
+  {
+   "at": "2026-12-23T11:33:30.514Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "Australia, without smaller grounds",
+   "what": "grounds changed"
+  },
+  {
+   "at": "2026-12-23T11:33:57.830Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Bewda Sammy",
+   "what": "Seed 1 drawn"
+  },
+  {
+   "at": "2026-12-23T11:34:00.713Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "AK",
+   "what": "Seed 2 drawn"
+  },
+  {
+   "at": "2026-12-23T11:34:03.063Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Siuuuu-ball",
+   "what": "Seed 3 drawn"
+  },
+  {
+   "at": "2026-12-23T11:34:05.080Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Madblazer2",
+   "what": "Seed 4 drawn"
+  },
+  {
+   "at": "2026-12-23T11:34:06.913Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "Zoogoker",
+   "what": "Seed 5 drawn"
+  },
+  {
+   "at": "2026-12-23T11:34:08.680Z",
+   "by": "Random draw",
+   "from": "",
+   "to": "MD PS",
+   "what": "Seed 6 drawn"
+  },
+  {
+   "at": "2026-12-23T11:36:22.788Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "",
+   "what": "venues and conditions locked"
+  },
+  {
+   "at": "2026-12-23T11:40:54.233Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "Madblazer2 team: not set \u2192 MM; MD PS team: not set \u2192 PS; Venue or pitch list changed",
+   "what": "settings changed"
+  },
+  {
+   "at": "2026-12-23T11:41:07.397Z",
+   "by": "Organizer",
+   "from": "",
+   "to": "Overs: 20 \u2192 40",
+   "what": "settings changed"
+  }
+ ],
+ "matches": [
+  {
+   "id": "A1",
+   "stage": "Group A",
+   "round": 1,
+   "home": "p1",
+   "away": "p4",
+   "conditions": {
+    "age": "Day 2",
+    "cracks": "Light",
+    "hard": "Medium",
+    "pitch": "Standard",
+    "venue": "The Gabba"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:31:18.713Z",
+     "by": "Organizer",
+     "from": "Lord's \u00b7 Grassy/Dry pitch, Day 2 \u00b7 No cracks \u00b7 Medium surface",
+     "to": "The WACA \u00b7 Dusty pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:31.280Z",
+     "by": "Organizer",
+     "from": "The WACA \u00b7 Dusty pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Lord's \u00b7 Grassy pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:19.314Z",
+     "by": "Organizer",
+     "from": "Lord's \u00b7 Grassy pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Warner Park \u00b7 Dry pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:30.946Z",
+     "by": "Organizer",
+     "from": "Warner Park \u00b7 Dry pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "to": "The Gabba \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "stage": "Group A",
+   "round": 2,
+   "home": "p5",
+   "away": "p1",
+   "conditions": {
+    "age": "Day 2",
+    "cracks": "Heavy",
+    "hard": "Medium",
+    "pitch": "Dry",
+    "venue": "GMHBA Stadium"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:33.413Z",
+     "by": "Organizer",
+     "from": "Providence Stadium \u00b7 Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "to": "Manuka Oval \u00b7 Grassy pitch, Day 1 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:19.546Z",
+     "by": "Organizer",
+     "from": "Manuka Oval \u00b7 Grassy pitch, Day 1 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "to": "ACA-VDCA Cricket Stadium \u00b7 Dry pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:32.187Z",
+     "by": "Organizer",
+     "from": "ACA-VDCA Cricket Stadium \u00b7 Dry pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "TIO Stadium \u00b7 Grassy pitch, Day 2 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:20.048Z",
+     "by": "Organizer",
+     "from": "TIO Stadium \u00b7 Grassy pitch, Day 2 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "to": "Hagley Oval \u00b7 Grassy pitch, Day 2 \u00b7 No cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:31.651Z",
+     "by": "Organizer",
+     "from": "Hagley Oval \u00b7 Grassy pitch, Day 2 \u00b7 No cracks \u00b7 Medium surface",
+     "to": "GMHBA Stadium \u00b7 Dry pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "stage": "Group A",
+   "round": 3,
+   "home": "p4",
+   "away": "p5",
+   "conditions": {
+    "age": "Day 1",
+    "cracks": "Heavy",
+    "hard": "Hard",
+    "pitch": "Grassy",
+    "venue": "Sydney Cricket Ground"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:36.778Z",
+     "by": "Organizer",
+     "from": "The Gabba \u00b7 Grassy/Dry pitch, Day 1 \u00b7 No cracks \u00b7 Medium surface",
+     "to": "Warner Park \u00b7 Grassy/Dry pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:20.207Z",
+     "by": "Organizer",
+     "from": "Warner Park \u00b7 Grassy/Dry pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Northampton County Ground \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:32.844Z",
+     "by": "Organizer",
+     "from": "Northampton County Ground \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "Providence Stadium \u00b7 Dry pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:20.694Z",
+     "by": "Organizer",
+     "from": "Providence Stadium \u00b7 Dry pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Bristol County Ground \u00b7 Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:32.356Z",
+     "by": "Organizer",
+     "from": "Bristol County Ground \u00b7 Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "Sydney Cricket Ground \u00b7 Grassy pitch, Day 1 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "stage": "Group B",
+   "round": 1,
+   "home": "p2",
+   "away": "p3",
+   "conditions": {
+    "age": "Day 2",
+    "cracks": "None",
+    "hard": "Soft",
+    "pitch": "Grassy/Dry",
+    "venue": "Perth Stadium"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:27.147Z",
+     "by": "Organizer",
+     "from": "Iqbal Stadium \u00b7 Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "Eden Park \u00b7 Dusty pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:19.070Z",
+     "by": "Organizer",
+     "from": "Eden Park \u00b7 Dusty pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Iqbal Stadium \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:31.794Z",
+     "by": "Organizer",
+     "from": "Iqbal Stadium \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "University of Otago Oval \u00b7 Grassy pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:19.649Z",
+     "by": "Organizer",
+     "from": "University of Otago Oval \u00b7 Grassy pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Daren Sammy Cricket Ground \u00b7 Standard pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:31.303Z",
+     "by": "Organizer",
+     "from": "Daren Sammy Cricket Ground \u00b7 Standard pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Perth Stadium \u00b7 Grassy/Dry pitch, Day 2 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "stage": "Group B",
+   "round": 2,
+   "home": "p6",
+   "away": "p2",
+   "conditions": {
+    "age": "Day 1",
+    "cracks": "Light",
+    "hard": "Soft",
+    "pitch": "Dry",
+    "venue": "TIO Stadium"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:30.428Z",
+     "by": "Organizer",
+     "from": "UTAS Stadium \u00b7 Dusty pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "to": "Sylhet Stadium \u00b7 Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:19.885Z",
+     "by": "Organizer",
+     "from": "Sylhet Stadium \u00b7 Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "Bristol County Ground \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:32.509Z",
+     "by": "Organizer",
+     "from": "Bristol County Ground \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "to": "Multan Cricket Stadium \u00b7 Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:20.362Z",
+     "by": "Organizer",
+     "from": "Multan Cricket Stadium \u00b7 Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "to": "Eden Park \u00b7 Grassy pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:32.007Z",
+     "by": "Organizer",
+     "from": "Eden Park \u00b7 Grassy pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "to": "TIO Stadium \u00b7 Dry pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "stage": "Group B",
+   "round": 3,
+   "home": "p3",
+   "away": "p6",
+   "conditions": {
+    "age": "Day 2",
+    "cracks": "Heavy",
+    "hard": "Soft",
+    "pitch": "Grassy/Dry",
+    "venue": "Manuka Oval"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:39.512Z",
+     "by": "Organizer",
+     "from": "Headingley \u00b7 Grassy/Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Soft surface",
+     "to": "North Sydney Oval \u00b7 Grassy/Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:20.563Z",
+     "by": "Organizer",
+     "from": "North Sydney Oval \u00b7 Grassy/Dry pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Seddon Park \u00b7 Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:33.202Z",
+     "by": "Organizer",
+     "from": "Seddon Park \u00b7 Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "to": "BRSABV Ekana Cricket Stadium \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:21.036Z",
+     "by": "Organizer",
+     "from": "BRSABV Ekana Cricket Stadium \u00b7 Standard pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Wankhede Stadium \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:32.691Z",
+     "by": "Organizer",
+     "from": "Wankhede Stadium \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Manuka Oval \u00b7 Grassy/Dry pitch, Day 2 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "stage": "Semi-final 1",
+   "round": 4,
+   "home": null,
+   "away": null,
+   "conditions": {
+    "age": "Day 1",
+    "cracks": "None",
+    "hard": "Hard",
+    "pitch": "Grassy/Dusty",
+    "venue": "Docklands Stadium"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:46.195Z",
+     "by": "Organizer",
+     "from": "Rajiv Gandhi International Stadium \u00b7 Dry pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Basin Reserve \u00b7 Dusty pitch, Day 1 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:20.937Z",
+     "by": "Organizer",
+     "from": "Basin Reserve \u00b7 Dusty pitch, Day 1 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "to": "Melbourne Cricket Ground \u00b7 Standard pitch, Day 1 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:33.544Z",
+     "by": "Organizer",
+     "from": "Melbourne Cricket Ground \u00b7 Standard pitch, Day 1 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "to": "Warner Park \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:21.370Z",
+     "by": "Organizer",
+     "from": "Warner Park \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "Basin Reserve \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:33.011Z",
+     "by": "Organizer",
+     "from": "Basin Reserve \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Hard surface",
+     "to": "Docklands Stadium \u00b7 Grassy/Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "stage": "Semi-final 2",
+   "round": 4,
+   "home": null,
+   "away": null,
+   "conditions": {
+    "age": "Day 2",
+    "cracks": "Light",
+    "hard": "Hard",
+    "pitch": "Grassy",
+    "venue": "Great Barrier Reef Arena"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:51.628Z",
+     "by": "Organizer",
+     "from": "Daren Sammy Cricket Ground \u00b7 Grassy pitch, Day 2 \u00b7 Heavy cracks \u00b7 Soft surface",
+     "to": "Providence Stadium \u00b7 Standard pitch, Day 1 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:21.254Z",
+     "by": "Organizer",
+     "from": "Providence Stadium \u00b7 Standard pitch, Day 1 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "to": "The Gabba \u00b7 Dusty pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:33.863Z",
+     "by": "Organizer",
+     "from": "The Gabba \u00b7 Dusty pitch, Day 2 \u00b7 Light cracks \u00b7 Medium surface",
+     "to": "Kia Oval \u00b7 Dry pitch, Day 1 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:21.710Z",
+     "by": "Organizer",
+     "from": "Kia Oval \u00b7 Dry pitch, Day 1 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "to": "Great Barrier Reef Arena \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:33.342Z",
+     "by": "Organizer",
+     "from": "Great Barrier Reef Arena \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Soft surface",
+     "to": "Great Barrier Reef Arena \u00b7 Grassy pitch, Day 2 \u00b7 Light cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  },
+  {
+   "id": "f",
+   "stage": "Final",
+   "round": 5,
+   "home": null,
+   "away": null,
+   "conditions": {
+    "age": "Day 1",
+    "cracks": "Light",
+    "hard": "Medium",
+    "pitch": "Standard",
+    "venue": "Bellerive Oval"
+   },
+   "result": null,
+   "history": [
+    {
+     "at": "2026-12-23T11:23:48.845Z",
+     "by": "Organizer",
+     "from": "MA Chidambaram Stadium \u00b7 Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "to": "Allan Border Field \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "what": "conditions changed"
+    },
+    {
+     "at": "2026-12-23T11:31:21.625Z",
+     "by": "Organizer",
+     "from": "Allan Border Field \u00b7 Grassy/Dusty pitch, Day 2 \u00b7 Heavy cracks \u00b7 Medium surface",
+     "to": "Coffs Harbour \u00b7 Grassy/Dry pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:31:34.192Z",
+     "by": "Organizer",
+     "from": "Coffs Harbour \u00b7 Grassy/Dry pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "to": "Karen Rolton Oval \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:32:22.030Z",
+     "by": "Organizer",
+     "from": "Karen Rolton Oval \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Hard surface",
+     "to": "Coffs Harbour \u00b7 Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "what": "conditions redrawn"
+    },
+    {
+     "at": "2026-12-23T11:33:33.664Z",
+     "by": "Organizer",
+     "from": "Coffs Harbour \u00b7 Dusty pitch, Day 1 \u00b7 No cracks \u00b7 Hard surface",
+     "to": "Bellerive Oval \u00b7 Standard pitch, Day 1 \u00b7 Light cracks \u00b7 Medium surface",
+     "what": "conditions redrawn"
+    }
+   ]
+  }
+ ]
+}

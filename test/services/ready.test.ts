@@ -4,7 +4,7 @@ import { addPast, checkPast } from "../../src/services/past.ts";
 import { db, newGuild, organizer } from "../helpers.ts";
 
 const files = Object.values((import.meta as any).glob("../../past-tournaments/ready/*.txt", { query: "?raw", import: "default", eager: true })) as string[];
-const over = (t: string) => /between \S+ and (\S+)|^Finished: (?:before |after )?(\S+)/m.exec(t)!.slice(1).find(Boolean)!;
+const over = (t: string) => /^Finished: .*?(\S+)$/m.exec(t)![1]!;
 
 test("the server's 19 past tournaments load, and give every team its known titles", async () => {
   const boss = organizer(newGuild()), season = (l: { format: string; season: number | null }[]) => l.map(t => `${t.format}${t.season}`).sort();
