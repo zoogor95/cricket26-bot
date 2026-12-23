@@ -159,7 +159,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Coventry Crusaders. Runner-up: Rajasthan Raptors
 - Player of the tournament: none set
 - 8 teams, table in 40-over-3-table.txt (no marks for who went through). Punjabi Patanders (PP) are new and not the same team as Punjab Stars: both are in the table. Owner not known yet
-- The table fits 4 matches a team (16) with 13 played. The 3 missing would all be Calgary's: v Rajasthan, Punjab Stars and Surrey, so Calgary probably dropped out after one match
+- The table fits 4 matches a team (16) with 13 played. The 3 missing would all be Calgary's: v Rajasthan, Punjab Stars and Surrey, so Calgary probably dropped out: they beat Coventry, and their match with Surrey stopped at 17/4 after 3.4 overs
 - Still needed: Patanders' owner, format, results, playoffs
 
 ## Rule for gaps
