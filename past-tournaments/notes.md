@@ -207,6 +207,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
 - Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, rough dates (the title goes in the player's usual cabinet, as the organizer's tally counts it)
 
+## Special editions
+- "For the IPL/PSL or World Cup editions, they are all T20 season. They just are also special edition, so we play with different teams rather than our same teams, like franchise teams or international teams for World Cup" (organizer, 2026-12-24)
+- So Season 4 (IPLxPSL), Season 5 (World Cup) and Season 10 (IPLxPSL) are ordinary T20 seasons in the numbering, titles, rankings and statistics. Only the sides and the trophy are special: each player's results belong to their usual team
+
 ## Titles tally from the organizer (picture, 2026-12-24)
 - Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
 - All 15 recorded champions agree with it (14 usual tournaments and the second IPLxPSL edition), out of 19 titles. Zoogor's IPLxPSL title is counted under T20
