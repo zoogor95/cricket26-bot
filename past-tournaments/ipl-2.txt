@@ -1,5 +1,5 @@
-# T20, second IPL edition (posters headed "T20 S9"): a knockout of 8. From the organizer's progress poster, 2026-12-24. No dates shown.
-# Codes here are the IPL sides, not the usual teams: DC Delhi (AK), MI Mumbai Indians (Siut), RR Rajasthan Royals (Sammy), KK Karachi Kings (Zoogor),
+# T20, second IPLxPSL edition (posters headed "T20 S9"): a knockout of 8. From the organizer's progress poster, 2026-12-24. No dates shown.
+# Codes here are the IPL and PSL sides, not the usual teams: DC Delhi (AK), MI Mumbai Indians (Siut), RR Rajasthan Royals (Sammy), KK Karachi Kings (Zoogor),
 # PBKS Punjab Kings (MD), KKR Kolkata (Karthik), GT Gujarat (Madblazer), CSK Chennai (Loki). "?" = overs not shown on the poster.
 # First round. Eden Gardens
 1 | DC 99/10 (?) | MI 70/10 (?)

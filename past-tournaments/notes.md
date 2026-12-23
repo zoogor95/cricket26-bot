@@ -57,7 +57,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Semi-finals were 1st v 4th and 2nd v 3rd, which fits the table
 - Complete: ready to add to the bot
 
-## 6. IPL, Season 4 (skipped for now)
+## 6. IPLxPSL, Season 4 (skipped for now)
+- "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24): sides come from both leagues
 - T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
 - The organizer will fill this in later, once they remember who owned which franchise
 - Champion: "MD", taken as MD PS (owner of Punjab Stars). Which franchise is not known yet
@@ -179,12 +180,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
 - Still needed: San Remo's owner
 
-## 18. T20, second IPL edition
+## 18. T20, second IPLxPSL edition
+- "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24). The trophy and the edition name should say IPLxPSL
 - "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
 - Gets the IPL trophy
 - From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
 - Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
-- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (taken to be Siuuuu-ball of Houston, to confirm), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (as on the poster, though not an IPL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
+- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (taken to be Siuuuu-ball of Houston, to confirm), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
 - First round:
   - AK v Siut, Eden Gardens. Grassy, heavy cracks, hard. AK went through
   - Sammy v Zoogor, Wankhede. Standard, heavy cracks, soft. Zoogor went through
