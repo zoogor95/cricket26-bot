@@ -241,8 +241,9 @@ test("Super 40 as it was played, with a match nobody won", async () => {
   expect((await load(db, org.guild, await addPast(db, super40, org))).status).toBe("finished");
 });
 
-test("the README's example works as written", async () => {
-  const c = await checkPast(db, /```text\n([\s\S]*?)```/.exec(readme)![1]!, organizer(newGuild()));
+test("the README's examples work as written", async () => {
+  const [whole, only] = [...readme.matchAll(/```text\n([\s\S]*?)```/g)].map(m => m[1]!), org = organizer(newGuild()), c = await checkPast(db, whole!, org);
+  expect(await checkPast(db, only!, org)).toMatchObject({ champion: "Team One", results: 0, dates: "Finished before 11 Sep 2023" });
   expect([c.champion, c.runnerUp, c.results]).toEqual(["Team One", "Team Three", 7]);
 });
 

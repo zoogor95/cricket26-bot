@@ -2,7 +2,8 @@ import { RuleError, other, oversOf, type Format, type Innings, type Outcome, typ
 
 const FORM = /^(\d{1,4})(?:\s*[/-]\s*(\d{1,2})|\s+all\s*out)?\s*(d|dec|declared)?(?:(?:\s*\(\s*|\s+)(\d{1,3})(?:\.(\d))?\s*(?:overs?|ov)?\s*\)?)?$/i;
 
-export function parseInnings(text: string, f: Format): Innings {
+/** past lets a side that was all out go without its overs, because old records don't always have them. */
+export function parseInnings(text: string, f: Format, past = false): Innings {
   const limit = oversOf(f);
   const example = limit === null ? "402/6d or 250 all out" : `180/5 (${limit}) or 150 all out (${limit - 2}.3)`;
   const fail = (why: string): never => { throw new RuleError(`${why} Write it like ${example}.`); };
@@ -17,8 +18,8 @@ export function parseInnings(text: string, f: Format): Innings {
     balls = Number(m[4]) * 6 + extra;
   }
   if (limit !== null) {
-    if (balls === null) return fail("The overs are missing.");
-    if (balls > limit * 6) return fail(`This format is ${limit} overs a side.`);
+    if (balls === null && !(past && wickets === 10)) return fail("The overs are missing.");
+    if (balls !== null && balls > limit * 6) return fail(`This format is ${limit} overs a side.`);
     if (m[3]) return fail("Innings are only declared in Tests.");
   }
   if (m[3] && wickets === 10) return fail("A side that is all out can't declare.");

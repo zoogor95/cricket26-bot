@@ -1,4 +1,4 @@
-import { FORMAT_NAMES, PLAYOFF_STYLES, STRUCTURE_NAMES, TROPHY_CHOICES } from "../cards/views.ts";
+import { FORMAT_NAMES, PLAYOFF_STYLES, TROPHY_CHOICES, structureText } from "../cards/views.ts";
 import { RuleError } from "../core/model.ts";
 import { FIXTURE_KEYS, gamesEach, type Settings } from "../core/settings.ts";
 import type { Points } from "../core/standings.ts";
@@ -40,7 +40,7 @@ const SETTINGS: Setting[] = [
   { key: "noSmall", label: "Leave out smaller grounds", choices: onOff("Yes", "No") },
   { key: "conditionsLocked", label: "Venues and conditions locked", choices: onOff("Yes", "No") },
 ];
-const shown = (s: State) => SETTINGS.filter(x => !x.when || x.when(s));
+const shown = (s: State) => SETTINGS.filter(x => (s.past?.champion ? x.key === "trophy" || x.key === "season" : !x.when || x.when(s)));
 const POINTS: [keyof Points, string][] = [["win", "Win"], ["tie", "Tie"], ["draw", "Draw (Tests)"], ["noResult", "No result"], ["loss", "Loss"]];
 
 function current(s: State, x: Setting): string {
@@ -59,7 +59,7 @@ export const describeSettings = (s: State) => shown(s).map(x => ({ key: x.key, l
 export function panel(s: State, choosing?: string, redraw = false): Reply {
   const list = shown(s), x = list.find(q => q.key === choosing);
   const values = x?.choices(s) ?? [];
-  return { embeds: [{ title: `Settings: ${s.name}`.slice(0, 256), color: 0xc6f24e, description: [`${FORMAT_NAMES[s.format]}, ${STRUCTURE_NAMES[s.structure].toLowerCase()}`, "", ...list.map(q => `**${q.label}:** ${current(s, q)}`)].join("\n") }],
+  return { embeds: [{ title: `Settings: ${s.name}`.slice(0, 256), color: 0xc6f24e, description: [`${FORMAT_NAMES[s.format]}, ${structureText(s).toLowerCase()}`, "", ...list.map(q => `**${q.label}:** ${current(s, q)}`)].join("\n") }],
     content: redraw ? "Redraw the matches not played yet with the new filter?" : "", components: [
       row(menu(`set:${s.id}`, list.map(q => ({ label: q.label, value: q.key, default: q === x })), { placeholder: "Choose what to change" })),
       ...(x && values.length ? [row(menu(`set:${s.id}:${x.key}`, values, { placeholder: x.label, ...(x.many ? { max_values: values.length } : {}) }))] : []),

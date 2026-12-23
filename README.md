@@ -112,15 +112,35 @@ Playoffs
 | `DLS AA by 23 runs` or `SHORTENED AA` | A shortened match AA won. It is left out of net run rate |
 | `AS TOLD` | The score is right but breaks the usual rules, like an innings that ended early |
 | `F/O`, `DRAW`, `TIE` | A Test's follow-on, draw or tie |
+| `WON AA` | Only the winner is known: `5 | AA | BB | WON AA`. It counts as a win, and stays out of run rate and statistics |
 | `WALKOVER AA`, `NO RESULT` | No scores: `5 | AA | BB | NO RESULT` |
 | `NOT PLAYED`, `NOT FINISHED` | A league match that never happened, or was started and left. It isn't in the table and nobody gets points. `NO RESULT` counts as played, for the points you give a no result |
 | `REPLACEMENT` | In IPL playoffs, when the winner of Qualifier 2 left: the side it beat plays the side that lost the Eliminator, and the winner goes to the final. List it after Qualifier 2 |
 | `THROUGH AA` | After `NO RESULT` in a knockout: who went on |
 
+- A side that was all out can go without its overs if nobody knows them: `AA 99/10` or `AA 99/10 (?)`.
+- **Finished** can be rough: `before 2023-10-02`, `after 2023-10-02` or `between 2023-10-02 and 2023-11-05`. It is shown in those words. Leave out Started then.
 - `Not in the table: CC` leaves out a team that had no match with a result, such as one whose matches were all abandoned. It stays in the list of teams, without a place or a rating, and its opponents keep their points.
 - `Not counted: CC` is for a team that left and whose results were cancelled. Its league matches stay in view under their own heading, but count for nobody: not in the table, the statistics or the ratings.
 - `Level teams: BB, AA` gives the order, best first, of teams that no tie-break splits. `Note: ...` keeps a remark with the tournament. Lines starting with `#` are ignored.
 - If the playoffs didn't follow from the table, they are kept as they were played, with a note saying so.
+
+### If only the champion is known
+
+```text
+Tournament: Old Cup
+Format: T20
+Season: 1
+Finished: before 2023-09-11
+Champion: AA
+
+Teams
+AA | Team One | Its owner
+```
+
+The team gets its title and trophy. The tournament is listed as having no scores, and changes no statistics, wins, losses or ratings. Leave out the Finished line if you have no idea when it was. If you know who came second, add them to Teams with a line like `Runner-up: BB`.
+
+If you find the results later, add the whole tournament under the same name. It takes the place of this one, with the same page and logo. A wrong champion is put right the same way.
 
 ## Backups
 

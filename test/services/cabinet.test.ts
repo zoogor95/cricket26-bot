@@ -29,7 +29,7 @@ test("the champion gets a trophy naming whoever held the team at the time", asyn
   await submit(db, x.match, win("home"), x.org, x.rng);
   await assign(db, x.tid, x.home.team, { id: "p99", name: "Newcomer" }, x.org);
   const c = await cabinet(db, x.guild, x.home.team);
-  expect(c.trophies).toEqual([{ tournament: "Winter Cup", image: null, format: "T20", kind: "T20", season: null, player: x.home.playerName, at: expect.any(Number) }]);
+  expect(c.trophies).toEqual([{ tournament: "Winter Cup", image: null, format: "T20", kind: "T20", season: null, player: x.home.playerName, at: expect.any(Number), when: null }]);
   expect(c).toMatchObject({ tournaments: 1, won: 1, lost: 0, tied: 0, drawn: 0 });
   expect((await cabinet(db, x.guild, x.away.team)).runnerUps).toMatchObject([{ tournament: "Winter Cup", player: x.away.playerName }]);
   expect(await what(x)).toContain("trophy awarded");

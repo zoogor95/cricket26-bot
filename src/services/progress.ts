@@ -145,7 +145,8 @@ export function sectionName(s: State, m: Match): string {
 
 /** Who won, once it is certain. */
 export function standing(s: State): { champion: number | null; runnerUp: number | null } {
-  const none = { champion: null, runnerUp: null };
+  const none = { champion: null, runnerUp: null }, only = s.past?.champion;
+  if (only) return { champion: only.first, runnerUp: only.second };
   if (s.structure === "RR") {
     const t = tables(s)[0];
     if (!t?.complete) return none;

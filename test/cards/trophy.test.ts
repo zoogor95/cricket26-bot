@@ -44,7 +44,7 @@ describe("a trophy", () => {
 });
 
 describe("the cabinet card", () => {
-  const won = (n: number, more: Partial<Trophy> = {}): Trophy => ({ tournament: `Cup ${n}`, image: null, format: "T20", kind: "T20", season: n, player: "Owner", at: Date.UTC(2023, 9, 2), ...more });
+  const won = (n: number, more: Partial<Trophy> = {}): Trophy => ({ tournament: `Cup ${n}`, image: null, format: "T20", kind: "T20", season: n, player: "Owner", at: Date.UTC(2023, 9, 2), when: null, ...more });
   const view = (trophies: Trophy[], runnerUps: Trophy[] = []) => cabinetView({ id: 1, name: "Strikers", image: null, trophies, runnerUps, tournaments: 9, won: 5, lost: 4, tied: 0, drawn: 0 });
   const html = (v: ReturnType<typeof pages>[number]) => toHtml(v, "night").html;
   const drawn = (s: string) => s.split("<svg").length - 1;

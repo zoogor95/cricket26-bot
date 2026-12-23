@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { rows } from "../helpers.ts";
-import { season3 } from "../past.ts";
+import { season3, test1 } from "../past.ts";
 import { boss, discord, queries, server } from "./bot.ts";
 
-const URL = "https://cdn.discordapp.com/season-3.txt", BAD = "https://cdn.discordapp.com/bad.txt";
-beforeEach(() => discord(undefined, { [URL]: season3, [BAD]: "hello" }));
+const URL = "https://cdn.discordapp.com/season-3.txt", BAD = "https://cdn.discordapp.com/bad.txt", ONLY = "https://cdn.discordapp.com/test-1.txt";
+beforeEach(() => discord(undefined, { [URL]: season3, [BAD]: "hello", [ONLY]: test1 }));
 afterEach(() => { vi.unstubAllGlobals(); });
 const file = (url = URL) => ({ file: { file: { url, size: 3000 } } });
 
@@ -26,6 +26,14 @@ test("a past tournament's card gives its dates", async () => {
   const [t] = await rows("SELECT id FROM tournaments WHERE guild = ? AND past IS NOT NULL", x.guild), r = await x.run({ id: "fan" }, "tournament show", { tournament: String(t.id) });
   expect(r.cards).toHaveLength(1);
   expect(JSON.stringify(r.cards[0]!.body)).toContain("5 Dec 2023 to 28 Dec 2023");
+});
+test("one with only its champion says so, before and after it is added", async () => {
+  const x = await server();
+  expect((await x.run(boss, "tournament past", file(ONLY))).text).toContain("**Test 1**: no scores recorded, Finished before 31 Dec 2023. Trophy: Test, Season 1");
+  expect((await x.run(boss, "tournament past", { ...file(ONLY), save: true })).text).toMatch(/is in, with its trophy\.\nChampions: Bay Area Battalions\. The scores aren't known\./);
+  const [t] = await rows("SELECT id FROM tournaments WHERE guild = ? AND past IS NOT NULL", x.guild), tournament = String(t.id);
+  expect(JSON.stringify((await x.run({ id: "fan" }, "tournament show", { tournament })).cards[0]!.body)).toContain("No scores recorded");
+  for (const command of ["fixtures view", "bracket", "table show"]) expect((await x.run({ id: "fan" }, command, { tournament })).text).toContain("only has its champion");
 });
 test("anyone can see statistics", async () => {
   const x = await server(), fan = { id: "fan" };

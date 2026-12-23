@@ -55,6 +55,9 @@ async function image(file: File | undefined): Promise<Image | null> {
   return { type: "", bytes: new Uint8Array(b) };
 }
 
+/** Why a tournament has nothing to show: nobody knows its scores, or it isn't there yet. */
+const missing = (s: State, yet: string) => new RuleError(s.past?.champion ? `The bot only has its champion for ${say(s.name)}, so there are no matches to show.` : yet);
+
 // Scores
 
 const HOW = { played: "Enter score", shortened: "Shortened match" } as const;
@@ -79,7 +82,7 @@ async function scoreSent(c: Call, i: Interaction, id: number, how: string, overr
   const { text, file } = formFields(i), { s, m } = await matchOf(c, id), a = text("s1"), b = text("s2");
   let reply: string;
   try {
-    reply = await record(c, id, s.id, readScore(s.format, how, text), override);
+    reply = await record(c, id, s.id, readScore(s, how, text), override);
   } catch (e) {
     if (!(e instanceof RuleError)) throw e;
     throw new RuleError(`${e.message}\nYou entered: \`${a.replace(/`/g, "")}\` and \`${b.replace(/`/g, "")}\`. Nothing was saved.`);
@@ -132,7 +135,7 @@ export const HANDLERS: Record<string, Handler> = {
     if (!b) throw new RuleError("I couldn't read that file. Attach a text file under 100 KB.");
     const text = new TextDecoder().decode(b), p = await checkPast(c.db, text, c.actor), save = c.opts.yes("save"), odd = [...p.warnings, ...p.notes].map(n => `- ${say(n)}`);
     if (save) await addPast(c.db, text, c.actor);
-    const content = clip([save ? `${say(p.name)} is in, with its trophy and ratings.` : `**${say(p.name)}**: ${p.teams} teams, ${p.results} results, ${p.dates}. Trophy: ${p.trophy}`, `Champions: ${say(p.champion)}. ${say(p.how)}.${p.runnerUp ? ` Runner-up: ${say(p.runnerUp)}.` : ""}`,
+    const content = clip([save ? `${say(p.name)} is in, with its trophy${p.results ? " and ratings" : ""}.` : `**${say(p.name)}**: ${p.results ? `${p.teams} teams, ${p.results} results` : p.structure.toLowerCase()}, ${p.dates}. Trophy: ${p.trophy}`, `Champions: ${say(p.champion)}. ${say(p.how)}.${p.runnerUp ? ` Runner-up: ${say(p.runnerUp)}.` : ""}`,
       ...(save ? [] : ["Nothing is saved yet. If this is right, run it again with `save` set to True."]), ...odd]);
     return { content, ...(p.table && !save ? { embeds: toEmbeds(p.table) } : {}) };
   } },
@@ -156,7 +159,7 @@ export const HANDLERS: Record<string, Handler> = {
   } },
   "fixtures view": { who: "all", run: async c => {
     const s = await tournament(c, true), round = c.opts.whole("round"), v = fixturesView(s, m => round === undefined || m.round === round);
-    if (!v.sections.length) throw new RuleError(s.matches.length ? "There is no such round yet." : "There are no fixtures yet.");
+    if (!v.sections.length) throw missing(s, s.matches.length ? "There is no such round yet." : "There are no fixtures yet.");
     await show(c, v); return ON_ITS_WAY;
   } },
   "draw next": { who: "organizer", run: async c => { const s = await tournament(c), d = await drawNext(c.db, s.id, c.actor, c.rng); return (await announceDraw(c, s.id, d.seed)).text; } },
@@ -165,7 +168,7 @@ export const HANDLERS: Record<string, Handler> = {
 
   "table show": { who: "all", run: async c => {
     const s = await tournament(c, true);
-    if (s.structure === "KO") throw new RuleError("A knockout has no table. Try /bracket.");
+    if (s.structure === "KO") throw missing(s, "A knockout has no table. Try /bracket.");
     if (!s.matches.length) throw new RuleError("There are no fixtures yet.");
     await show(c, tableView(s)); return ON_ITS_WAY;
   } },
@@ -173,7 +176,7 @@ export const HANDLERS: Record<string, Handler> = {
     const s = await tournament(c), order = c.opts.need("order").split(",").filter(x => tidy(x)).map(n => { const e = s.entries.find(x => keyOf(x.name) === keyOf(n)); if (!e) throw new RuleError(`${tidy(n).slice(0, 40)} isn't in this tournament.`); return e.team; });
     return after(c, s.id, settleOrder(c.db, s.id, order, c.actor, c.rng), "Order saved.");
   } },
-  bracket: { who: "all", run: async c => { const v = bracketView(await tournament(c, true)); if (!v) throw new RuleError("There are no knockout matches yet."); await show(c, v); return ON_ITS_WAY; } },
+  bracket: { who: "all", run: async c => { const s = await tournament(c, true), v = bracketView(s); if (!v) throw missing(s, "There are no knockout matches yet."); await show(c, v); return ON_ITS_WAY; } },
   "matches mine": { who: "all", run: async c => {
     const all = await Promise.all((await running(c.db, c.guild.id)).map(id => load(c.db, c.guild.id, id)));
     const lines = all.flatMap(s => s.matches.filter(m => m.away !== null && [m.home, m.away].some(x => entryOf(s, x!)?.playerId === c.actor.id))

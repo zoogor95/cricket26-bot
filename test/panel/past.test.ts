@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { db, rows, type Setup } from "../helpers.ts";
 import { openMatches } from "../play.ts";
 import { queries, sent, server } from "../discord/bot.ts";
-import { season2, season3, test2 } from "../past.ts";
+import { ipl2, season2, season3, season4, test1, test2 } from "../past.ts";
 import { browser, discordSite, people, signIn } from "./panel.ts";
 
 beforeEach(() => discordSite());
@@ -22,7 +22,20 @@ describe("past tournaments", () => {
     const x = await open();
     for (const text of [test2, season2, season3]) expect((await x.web.act("past.add", { text })).status).toBe(200);
     const list = (await x.web.get()).body.tournaments;
-    expect(list.map((t: any) => [t.name, t.finished])).toEqual([["Cup", null], ["Test 2", "21 Jan 2024"], ["The League, Season 3", "28 Dec 2023"], ["The League, Season 2", "2 Oct 2023"]]);
+    expect(list.map((t: any) => [t.name, t.finished])).toEqual([["Cup", null], ["Test 2", "Finished 21 Jan 2024"], ["The League, Season 3", "Finished 28 Dec 2023"], ["The League, Season 2", "Finished 2 Oct 2023"]]);
+  });
+  test("one with only its champion is listed without scores or an invented date", async () => {
+    const x = await open(), { body } = await x.web.act("past.add", { text: season4 }); await x.web.act("past.add", { text: test1.replace(/^Finished.*\n/m, "") });
+    expect((await x.web.get()).body.tournaments.slice(1).map((t: any) => [t.name, t.scoreless, t.structureName, t.finished, t.champion, "past" in t])).toEqual([
+      ["The League, Season 4 (IPLxPSL edition)", true, "No scores recorded", "Finished between 17 Mar 2024 and 11 Jun 2024", "Seattle Strikers", false], ["Test 1", true, "No scores recorded", "Date not known", "Bay Area Battalions", false]]);
+    expect((await x.web.get(`/t/${body.id}`)).body).toMatchObject({ structureName: "No scores recorded", past: { scoreless: true, dates: "Finished between 17 Mar 2024 and 11 Jun 2024" }, matches: [], bracket: null, table: null, winner: { how: "The scores aren't known" } });
+    expect((await x.web.get("/cabinets")).body.cabinets.find((c: any) => c.name === "Seattle Strikers").trophies[0].when).toBe("Finished between 17 Mar 2024 and 11 Jun 2024");
+  });
+  test("a score without its overs can be corrected in a past tournament, but not entered in a new one", async () => {
+    const x = await open(), { body } = await x.web.act("past.add", { text: ipl2 }), v = (await x.web.get(`/t/${body.id}`)).body, m = v.matches.find((q: any) => q.result.home === "99 all out" || q.result.away === "99 all out"), scores = { kind: "played", first: m.result.first, s1: "98 all out", s2: "70 all out" };
+    expect((await x.web.act("result", { match: m.id, ...scores })).status).toBe(200);
+    const live = (await x.web.get(`/t/${x.tid}`)).body.matches.find((q: any) => q.away && !q.result);
+    expect((await x.web.act("result", { match: live.id, ...scores, first: "home" })).body.error).toMatch(/overs are missing/);
   });
   test("a mistake is explained with its line, and stays under the free limits", async () => {
     const x = await open();
