@@ -146,7 +146,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - The third T10 season, after T10 Smash Season 1 and T10 Season 2
 - Champion: Mumbai Mahayoddhas. Runner-up: Surrey Knight Riders
 - Player of the tournament: none set
-- Still needed: format, table, results, playoffs
+- 6 teams, final table in t10-3-table.txt; top four went through
+- The table fits a double round robin (30 matches) with 28 played. The 2 missing must be Mumbai v Surrey (once) and Mumbai v Bay Area (once), with no points given
+- Still needed: results, playoffs
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
