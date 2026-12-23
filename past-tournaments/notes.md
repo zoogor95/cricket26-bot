@@ -35,9 +35,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot
 
 ## 4. T10 Smash, Season 1
-- T10. 8 teams, one list (not two groups)
+- T10. 8 teams, one list (not two groups): Beast Bashers, Coventry Crusaders, Surrey Knight Riders, Calgary Titans, Punjab Stars, Karachi Karazies, Bay Area Battalions, Rajasthan Raptors
 - Round one: all 8, round robin. Top 6 go to round two: another round robin between those 6. Then semi-finals and a best-of-three final
-- Still needed: the 8 teams, whether round one was single, whether points carried over, results, dates, owners of new teams
+- Still needed: whether round one was single, whether points carried over, results, dates
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
