@@ -40,7 +40,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Both rounds were single round robins. No points carried over
 - Round one is in t10-1-round-1.txt, the qualifier (Karachi beat Rajasthan) in t10-1-qualifier.txt
 - Round one, Bay Area v Punjab was abandoned. The results put Bay Area above Rajasthan either way (on net run rate, -1.641 to -1.653, if it gave no points; by a point if it gave one each), but Rajasthan played the qualifier. Reason to be confirmed. Record what happened
-- Still needed: the rest of the results, dates
+- Round two (t10-1-round-2.txt) was played by Beast Bashers, Coventry, Surrey, Calgary, Karachi and BAY AREA, not Punjab, although Punjab's recorded results were better. Did Punjab pull out? That would also explain the qualifier. To be confirmed. Three Bay Area matches were abandoned
+- Champion: Surrey Knight Riders. Runner-up: Beast Bashers (final 2-0, the second game in a Super Over). See t10-1-playoffs.txt
+- Still needed: round two Surrey v Karachi, what happened to Punjab, dates
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
