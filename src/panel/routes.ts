@@ -1,5 +1,5 @@
 import { runCardJobs, type Clock } from "../cards/jobs.ts";
-import { FORMAT_NAMES, STRUCTURE_NAMES, conditionsView, rankingView } from "../cards/views.ts";
+import { FORMAT_NAMES, STRUCTURE_NAMES, conditionsView, day, rankingView, statsView } from "../cards/views.ts";
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Rng, type Structure } from "../core/model.ts";
 import { validate } from "../core/settings.ts";
@@ -10,9 +10,11 @@ import { cryptoRng } from "../rng.ts";
 import { ranking } from "../services/cabinet.ts";
 import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, optionsOf, removeOption } from "../services/options.ts";
+import { addPast, checkPast } from "../services/past.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, rejectSubmission, settleOrder, voidResult, withdrawTeam } from "../services/results.ts";
 import { MAX_IMAGE_BYTES, addTeams, archiveTournament, cancelTournament, copyTournament, createTournament, mergeTeams, removeTeam, renameTeam, setImage, setOwner, updateSettings } from "../services/setup.ts";
+import { statistics } from "../services/stats.ts";
 import { load } from "../services/store.ts";
 import { importTournament, type Members } from "../services/transfer.ts";
 import { DiscordDown, admit, callback, login, logout, look, memberOf, serverOf, signedIn, type Member, type User } from "./auth.ts";
@@ -48,6 +50,8 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
     for (const [key, id] of i.pairs("members")) members[key] = await person(c, id);
     return { message: "Tournament imported, with its results and history.", id: await importTournament(c.db, text, members, c.actor, c.rng) };
   },
+  "past.check": async (c, i) => ({ message: "", check: await checkPast(c.db, i.need("text"), c.actor) }),
+  "past.add": async (c, i) => ({ message: "Added, with its trophy and ratings.", id: await addPast(c.db, i.need("text"), c.actor) }),
   "tournament.cancel": async (c, i) => { await cancelTournament(c.db, i.id("tournament"), c.actor); return "Tournament cancelled."; },
   "tournament.archive": async (c, i) => { await archiveTournament(c.db, i.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; },
   settings: async (c, i) => {
@@ -79,7 +83,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "draw.reset": async (c, i) => { await resetDraw(c.db, i.id("tournament"), c.actor); return "Every seed is empty again."; },
 
   result: async (c, i) => {
-    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", shortened: "", walkover: "", none: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
+    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
     if (kind === "walkover" && !winner) throw new RuleError("Choose who gets the win.");
     return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
   },
@@ -119,10 +123,10 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
     const [list, teams] = await c.db.batch<any>([
       c.db.prepare(`SELECT t.id, t.name, t.format, t.structure, t.status, t.archived, t.image, (SELECT count(*) FROM pool p WHERE p.tournament_id = t.id) AS teams,
         (SELECT count(*) FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL) AS matches, (SELECT count(*) FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL AND m.result IS NOT NULL) AS played,
-        (SELECT count(*) FROM submissions x WHERE x.tournament_id = t.id AND x.status IN ('pending', 'disputed')) AS waiting, w.name AS champion
-        FROM tournaments t LEFT JOIN trophies r ON r.tournament_id = t.id LEFT JOIN teams w ON w.id = r.team_id WHERE t.guild = ? ORDER BY t.id DESC LIMIT 100`).bind(c.guild.id),
+        (SELECT count(*) FROM submissions x WHERE x.tournament_id = t.id AND x.status IN ('pending', 'disputed')) AS waiting, w.name AS champion, t.finished_at
+        FROM tournaments t LEFT JOIN trophies r ON r.tournament_id = t.id LEFT JOIN teams w ON w.id = r.team_id WHERE t.guild = ? ORDER BY t.status IN ('setup', 'active') DESC, coalesce(t.finished_at, t.created_at) DESC, t.id DESC LIMIT 100`).bind(c.guild.id),
       c.db.prepare("SELECT id, name, image, owner_name AS owner FROM teams WHERE guild = ? ORDER BY name LIMIT 500").bind(c.guild.id)]);
-    return json({ tournaments: list!.results.map(t => ({ ...t, archived: !!t.archived, formatName: FORMAT_NAMES[t.format as Format], structureName: STRUCTURE_NAMES[t.structure as Structure] })),
+    return json({ tournaments: list!.results.map(t => ({ ...t, archived: !!t.archived, finished: t.finished_at ? day(t.finished_at) : null, formatName: FORMAT_NAMES[t.format as Format], structureName: STRUCTURE_NAMES[t.structure as Structure] })),
       teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, channel: !!c.guild.channel, problem: !!c.guild.post_problem });
   }
   if (path === "/history") {
@@ -135,6 +139,12 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
     const formats = Object.keys(FORMAT_NAMES) as Format[], [cabinets, all, ...own] = await Promise.all([ranking(c.db, c.guild.id), runningRanking(c.db, c.guild.id), ...formats.map(f => runningRanking(c.db, c.guild.id, f))]);
     const played = own.filter(r => r.length).length;
     return json({ cabinets, rankings: [rankingView(all), ...(played > 1 ? own.flatMap((r, i) => (r.length ? [rankingView(r, formats[i])] : [])) : [])].map(v => ({ title: v.head.title, note: v.note, rows: v.rows })) });
+  }
+  if (path === "/stats") {
+    const t = q.get("tournament"), f = q.get("format");
+    if ((t && !/^\d{1,15}$/.test(t)) || (f && !Object.hasOwn(FORMAT_NAMES, f))) throw new RuleError("Choose a tournament or a match format.");
+    const name = t ? (await c.db.prepare("SELECT name FROM tournaments WHERE id = ? AND guild = ?").bind(Number(t), c.guild.id).first<string>("name")) ?? (() => { throw new RuleError("I couldn't find that tournament in this server."); })() : null;
+    return json(statsView(await statistics(c.db, c.guild.id, t ? { tournament: Number(t) } : f ? { format: f as Format } : {}), name));
   }
   if (path === "/members") {
     const query = (q.get("q") ?? "").trim().slice(0, 80);

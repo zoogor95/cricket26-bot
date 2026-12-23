@@ -32,6 +32,7 @@ export const COMMANDS: Command[] = [
     image: ["Set the banner, or leave it out to remove it", file("image", "PNG, JPG, GIF or WebP, up to 1 MB"), which],
     copy: ["Start a new tournament with the same settings", text("name", "The new tournament's name", required), pick("from", "Copy this one")],
     import: ["Bring in a tournament from the tournament page", file("file", "The text from \"Copy everything for the bot\", saved as a file", true)],
+    past: ["Add a tournament that is already over, from a text file", file("file", "Its rules, teams and results. The README shows how to write it", true), yes("save", "Leave out to check the file first. True adds it")],
     cancel: ["Cancel a tournament", which],
     archive: ["Hide a finished tournament from the lists", pick("tournament", "Finished or cancelled")],
   }),
@@ -76,5 +77,6 @@ export const COMMANDS: Command[] = [
     remove: ["Remove an option. Existing fixtures keep it", kind, pick("value", "Pick from the list")],
   }),
   group("cabinet", "Trophies", { team: ["A team's trophies and record", team], all: ["Every team by trophies"] }),
+  command("stats", "Highest and lowest scores, and each team's averages", [pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) })]),
   command("ranking", "Teams ranked across all tournaments, or in one format", [text("format", "Leave out for every format together", { choices: names(FORMAT_NAMES) })]),
 ];

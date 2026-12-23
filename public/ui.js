@@ -51,7 +51,7 @@ export const select = (props, options, value) => h("select", props, options.map(
 export const field = (label, control, note) => h("label", {}, label, control, note && h("span", { class: "small" }, note));
 export const check = (label, props) => h("label", { class: "ck" }, h("input", { type: "checkbox", ...props }), label);
 
-/** Opens a pop-up form. save gets the form's values and may throw a message to show inside it. */
+/** Opens a pop-up form. save gets the form's values. It may throw a message to show inside the pop-up, or return false to keep it open. */
 export function dialog(title, body, { save, label = "Save", danger = false, extra } = {}) {
   const box = $("box"), error = h("p", { class: "err", role: "alert" }), close = () => box.close();
   const go = save && h("button", { class: danger ? "bad" : "go" }, label);
@@ -59,7 +59,7 @@ export function dialog(title, body, { save, label = "Save", danger = false, extr
     e.preventDefault();
     if (!save || go.disabled) return;
     go.disabled = true; error.textContent = "";
-    try { await save(Object.fromEntries(new FormData(form)), form); close(); } catch (x) { error.textContent = x.message; if (!(x instanceof Refused)) console.error(x); }
+    try { if (await save(Object.fromEntries(new FormData(form)), form) !== false) close(); } catch (x) { error.textContent = x.message; if (!(x instanceof Refused)) console.error(x); }
     go.disabled = false;
   } }, h("h3", { id: "box-title" }, title), body, error, h("div", { class: "row apart" }, h("div", { class: "row" }, go, h("button", { type: "button", onclick: close }, save ? "Cancel" : "Close")), extra?.(close)));
   box.setAttribute("aria-labelledby", "box-title");

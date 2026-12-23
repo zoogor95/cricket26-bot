@@ -376,3 +376,8 @@ describe("a qualifier for the last place in the second stage", () => {
     await expect(withdrawTeam(db, x.tid, await team(x, 8), x.org, x.rng)).rejects.toThrow(/already out/);
   });
 });
+
+test("with a qualifier for the last place, the first table marks only the places that are certain", async () => {
+  const setup = (secondQualifier: boolean): Setup => ({ teams: 8, structure: "TWO_RR", settings: { secondTeams: 6, secondQualifier } });
+  for (const [on, top] of [[true, 5], [false, 6]] as const) expect(tableView(await at(await ready(setup(on)))).groups.at(-1)!.through).toBe(top);
+});

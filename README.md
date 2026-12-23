@@ -64,6 +64,57 @@ The control panel is at the bot's address.
 - **Scores:** `180/5 (20)`, `150 all out (18.3)`, or `412, 240/6d` for a Test. Enter each side's innings in order; the bot works out a follow-on by itself. A player's score waits for the opponent to confirm it. An organizer's counts straight away.
 - **Mistakes:** correct or remove any result. The history keeps every version.
 
+- **Statistics:** `/stats`, or the Statistics page: highest and lowest scores, and each team's average batting first and second. Choose a tournament, a match format or everything.
+
+## Add a past tournament
+
+Write it as text, then use **Add a past tournament** in the control panel, or `/tournament past` with a text file. It is checked and shown first. Nothing is saved until you add it, and nothing is posted to Discord. The trophy, the rankings and the statistics use the real finish date.
+
+```text
+Tournament: Winter Cup
+Format: T20
+Structure: Round robin, then playoffs
+Playoff teams: 2
+Tied league matches: Super Over decides
+Started: 2023-12-01
+Finished: 2023-12-20
+
+Teams
+AA | Team One | Its owner
+BB | Team Two | Its owner
+CC | Team Three | Its owner
+DD | Team Four
+
+League
+1 | AA 150/7 (20) | BB 120/10 (18.3)
+2 | CC 99/10 (15) | AA 100/2 (11.4)
+3 | BB 140/6 (20) | CC 140/9 (20) | SO CC
+4 | DD 110/9 (20) | AA 111/3 (15.2)
+5 | CC 160/7 (20) | DD 130/10 (19)
+6 | BB 145/8 (20) | DD 120/9 (20)
+
+Playoffs
+7 | AA 180/4 (20) | CC 150/8 (20)
+```
+
+- **Format** is T10, T20, 40 Over or Test. **Structure** is Round robin; Round robin, then playoffs; Two round robins, then playoffs; Groups, then knockouts; or Knockout.
+- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Playoff style: Step by step`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
+- **Teams:** short name, full name, owner. Leave the owner out if you don't know. A team that already has an owner here keeps them.
+- **Results:** a number, then the side that batted first, then the other. For groups, put the letter first: `1 | A | AA 412/10 & 200/5d | BB 300/10 & 250/10`. Use the headings `Qualifier` and `Second stage` for two round robins.
+- **At the end of a result**, if needed:
+
+| Write | When |
+| --- | --- |
+| `SO AA` | AA won the Super Over |
+| `DLS AA by 23 runs` or `SHORTENED AA` | A shortened match AA won. It is left out of net run rate |
+| `AS TOLD` | The score is right but breaks the usual rules, like an innings that ended early |
+| `F/O`, `DRAW`, `TIE` | A Test's follow-on, draw or tie |
+| `WALKOVER AA`, `NO RESULT` | No scores: `5 | AA | BB | NO RESULT` |
+| `THROUGH AA` | After `NO RESULT` in a knockout: who went on |
+
+- `Level teams: BB, AA` gives the order, best first, of teams that no tie-break splits. `Note: ...` keeps a remark with the tournament. Lines starting with `#` are ignored.
+- If the playoffs didn't follow from the table, they are kept as they were played, with a note saying so.
+
 ## Backups
 
 This saves everything, images included, to one file on your computer:
@@ -84,6 +135,16 @@ Keep it private: it holds members' names and Discord IDs. Cloudflare can also ta
 | 500 MB of storage | New results are refused. Scores take almost nothing; images are capped at 1 MB each |
 
 Nothing is ever charged: on the free plan, Cloudflare stops at a limit instead of billing.
+
+## Updating it
+
+After getting a new version of these files, back up first (above), then run these in order. The first one updates the database and keeps everything in it.
+
+```bash
+npm install
+npx wrangler d1 migrations apply cricket26 --remote
+npx wrangler deploy
+```
 
 ## Changing it
 

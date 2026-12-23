@@ -1,3 +1,4 @@
+import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
 import { bracketView, tableView, winnerView } from "../../src/cards/views.ts";
 import { cabinet } from "../../src/services/cabinet.ts";
@@ -9,7 +10,7 @@ import { addTeams, copyTournament, createTournament, setOwner } from "../../src/
 import { load, seedName, type State } from "../../src/services/store.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { season2, season3, t10Smash, teamsOf, test2 } from "../past.ts";
+import { t10Real, season2, season3, t10Smash, teamsOf, test2 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -207,4 +208,26 @@ describe("checking", () => {
     const { s } = await add(small("Level teams: KK, SS, BB\nNote: Decided by a coin toss", ["SS BB", "BB KK", "KK SS"].map((p, i) => `${i + 1} | ${p.replace(" ", " 150/5 (20) | ")} 140/9 (20)`).join("\n")));
     expect([ends(s), s.past!.notes]).toEqual([["Karachi Karazies", "Seattle Strikers"], ["Decided by a coin toss"]]);
   });
+});
+
+test("T10 Smash as it was played, with a team left out after round one", async () => {
+  const org = organizer(newGuild());
+  for (const nr of [0, 1] as const) {
+    const c = await checkPast(db, t10Real(nr), org), [two, one] = c.table!.groups, line = (g: typeof one) => g!.rows.map(r => `${r.team.name} ${r.won} ${r.rate}`);
+    expect([c.champion, c.runnerUp, c.dates, c.results]).toEqual(["Surrey Knight Riders", "Beast Bashers", "29 Jan 2024 to 18 Feb 2024", 48]);
+    expect(line(one).slice(0, 4)).toEqual(["Beast Bashers 7 +3.732", "Coventry Crusaders 4 +0.536", "Surrey Knight Riders 4 +0.144", "Calgary Titans 4 -1.394"]);
+    expect(line(two).sort()).toEqual(["Bay Area Battalions 1 -1.473", "Beast Bashers 4 +5.985", "Calgary Titans 0 -3.477", "Coventry Crusaders 2 -1.539", "Karachi Karazies 2 -0.856", "Surrey Knight Riders 3 -0.581"]);
+    const notes = c.notes.join("\n");
+    expect(notes).toContain("The qualifier was Rajasthan Raptors v Karachi Karazies.");
+    expect(notes).toMatch(/Punjab Stars didn't play the second stage/);
+    // Beast Bashers v Karachi and Surrey v Coventry don't follow from the table, however abandoned matches were scored.
+    expect(notes).toContain(`would have been Beast Bashers v Coventry Crusaders and Surrey Knight Riders v ${nr ? "Bay Area Battalions" : "Karachi Karazies"}.`);
+  }
+  const s = await load(db, org.guild, await addPast(db, t10Real(1), org));
+  expect(s.matches.filter(m => m.stage === "knockout" && m.away !== null)).toHaveLength(4);
+});
+
+test("the README's example works as written", async () => {
+  const c = await checkPast(db, /```text\n([\s\S]*?)```/.exec(readme)![1]!, organizer(newGuild()));
+  expect([c.champion, c.runnerUp, c.results]).toEqual(["Team One", "Team Three", 7]);
 });

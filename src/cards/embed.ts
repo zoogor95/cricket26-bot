@@ -25,6 +25,8 @@ function describe(v: View, say: Say): { heading?: string; lines: string[] }[] {
     case "cabinet": return [{ lines: [say(v.team.name), v.record.map(([k, n]) => `${k} ${n}`).join(", ")] },
       { heading: "Honours", lines: v.items.length ? v.items.map(i => `${i.place === 1 ? "Champions" : "Runner-up"}: ${say(i.tournament)}, ${i.format}, ${i.date}${i.player ? `, ${say(i.player)}` : ""}`) : ["No trophies yet"] }];
     case "ranking": return [{ lines: v.rows.length ? [...v.rows.map(r => `${r.place === null ? "Sitting out" : `${r.place}.`} ${say(r.team.name)}: ${r.rating} (played ${r.played}, latest ${r.latest})`), ...(v.note ? [v.note] : [])] : ["No finished tournaments yet"] }];
+    case "stats": return v.records.length || v.averages.length ? [...v.records.map(x => ({ heading: x.title, lines: x.rows.map((r, i) => `${i + 1}. ${say(r.team.name)} ${r.score}, ${say(r.detail)}`) })),
+      ...(v.averages.length ? [{ heading: "Average total", lines: v.averages.map(r => `${say(r.team.name)}: batting first ${r.first}, batting second ${r.second}`) }] : []), { lines: ["", ...v.recordNotes, ...v.averageNotes] }] : [{ lines: ["No scores yet"] }];
     case "conditions": { const c = v.conditions; return [{ lines: [`Venue: ${say(c.venue)}`, `Pitch: ${say(c.pitch)}`, `Pitch age: ${say(c.age)}`, `Cracks: ${say(c.cracks)}`, `Hardness: ${say(c.hardness)}`] }]; }
   }
 }

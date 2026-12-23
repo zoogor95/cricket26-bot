@@ -6,7 +6,7 @@ export async function picture(t) {
   const images = new Map(), ids = new Set([t.image, ...t.entries.map(e => e.image)].filter(Boolean));
   await Promise.all([...ids].map(async id => { const i = new Image(); i.src = `/i/${id}`; try { await i.decode(); images.set(id, i); } catch { /* drawn with initials instead */ } }));
 
-  const games = t.matches.filter(m => m.away && m.counts), league = games.filter(m => m.stage === "league" || m.stage === "group"), knockouts = games.filter(m => m.stage === "knockout" || m.stage === "third");
+  const games = t.matches.filter(m => m.away && m.counts), league = games.filter(m => ["league", "group", "second", "playin"].includes(m.stage)), knockouts = games.filter(m => m.stage === "knockout" || m.stage === "third");
   const cols = games.length > 60 ? 4 : games.length > 24 ? 3 : 2, L = 60, G = 30, CW = 720, W = 2 * L + cols * CW + (cols - 1) * G, MH = 216;
   const groups = t.table?.groups ?? [], tableCols = Math.min(cols, Math.max(1, groups.length)), TW = (W - 2 * L - (tableCols - 1) * G) / tableCols, tableRows = [];
   for (let i = 0; i < groups.length; i += tableCols) tableRows.push(groups.slice(i, i + tableCols));
@@ -37,7 +37,7 @@ export async function picture(t) {
   if (banner) { x.save(); x.globalAlpha = 0.35; cover(banner, 0, 0, W, 260); x.restore(); }
   x.fillStyle = "#C6F24E"; x.fillRect(0, 260, W, 6);
   font(84, 600, true); text(t.name, L, 116, "#F2F6FB", "left", W - 2 * L);
-  font(30); text(`${t.formatName} · ${t.structureName} · ${games.filter(m => m.result).length} of ${games.length} matches played`, L, 168, "#D5DFEA", "left", W - 2 * L);
+  font(30); text(`${t.formatName} · ${t.structureName} · ${t.past ? `${t.past.dates} · ` : ""}${games.filter(m => m.result).length} of ${games.length} matches played`, L, 168, "#D5DFEA", "left", W - 2 * L);
   font(30, 600); text(t.winner ? `Champions: ${full(t.winner.champion)}` : `As of ${new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`, L, 216, "#C6F24E", "left", W - 2 * L);
   let y = 300;
   const title = s => { font(46, 600, true); text(s, L, y + 44); y += 80; };

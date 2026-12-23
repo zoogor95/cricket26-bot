@@ -42,8 +42,9 @@ New settings. All lock like the ones beside them.
 | Playoff style | Semi-finals; Qualifiers and Eliminator (IPL); Step by step | Semi-finals | Structures with playoffs, 4 playoff teams |
 | Final | One match; Best of 3 | One match | Anything with a final |
 | Second stage teams | 4 to 8 | 6 | Two round robins |
-| Second stage: teams meet | Once; Twice | Once | Two round robins |
-| Points from the first stage | Start again from zero; All count; Only games between teams that got through | Start again | Two round robins |
+| In the second stage, teams meet | Once; Twice | Once | Two round robins |
+| Last place in the second stage | By the table; A match between 6th and 7th | By the table | Two round robins |
+| First-stage results in the second table | Start again from zero; All count; Only those between teams that got through | Start again | Two round robins |
 | Tied league matches | Count as ties; Super Over decides | Count as ties | League or groups, not Tests |
 
 - **IPL:** Qualifier 1 (1st v 2nd) and Eliminator (3rd v 4th), then Qualifier 2 (loser of Qualifier 1 v winner of the Eliminator), then the final.
@@ -52,6 +53,7 @@ New settings. All lock like the ones beside them.
 - Neither special style has a third-place match.
 - **Best of 3:** games 1 and 2 are made together; game 3 only at 1-1. Every game needs a winner, as in any knockout match.
 - **Two round robins:** the second one's fixtures are made when the first one is settled. Only a tie across the cut-off needs the organizer. Correcting a first-stage result that changes who got through is refused once a second-stage result exists. A team that leaves in the second stage gives away its remaining games there.
+- **Last place by a match:** the numbers follow the size of the second stage. It is made when the first table is settled, needs a winner, and counts in no table. The second stage is made after it.
 - **Super Over in the league:** the winner gets the full win and the loser a loss, in the table, rating and cabinet. The scores stay level, so net run rate is unchanged. The setting locks at the first result, like points.
 - A Super Over in a knockout still counts as "tied" in a team's cabinet record, as before.
 
@@ -60,7 +62,7 @@ New settings. All lock like the ones beside them.
 The organizer pastes or uploads one text: the rules, the teams with their short names and owners, and the results in the order played. **Check it** shows the table, champion, runner-up, new teams and anything odd, and saves nothing. **Add it** saves everything or nothing. In Discord, `/tournament past` does the same with a file. The README describes the text.
 
 - Rules use the same words as the Settings page.
-- **As it happened.** The playoffs are stored as recorded. The table never redraws them, and any difference is written down with the tournament. That covers Season 3, where Seattle went straight to the final from second place on net run rate.
+- **As it happened.** The playoffs are stored as recorded. The table never redraws them, and any difference is written down with the tournament. That covers Season 3, where Seattle went straight to the final from second place on net run rate, and T10 Smash, where Punjab was left out after round one and the semi-finals don't follow from the table however abandoned matches are scored.
 - **Dates.** The finish date is required, because the ranking follows it. It is kept if a result is corrected later. The start date is optional.
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.

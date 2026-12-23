@@ -1,18 +1,21 @@
 import { queueCard, runCardJobs, type Refused } from "../cards/jobs.ts";
-import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, fixturesView, rankingView, tableView, type View } from "../cards/views.ts";
+import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, fixturesView, rankingView, statsView, tableView, type View } from "../cards/views.ts";
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Side, type Structure } from "../core/model.ts";
 import { formatInnings } from "../core/score.ts";
 import { validate } from "../core/settings.ts";
+import { toEmbeds } from "../cards/embed.ts";
 import { cryptoRng } from "../rng.ts";
 import { cabinet, ranking } from "../services/cabinet.ts";
 import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, removeOption } from "../services/options.ts";
 import { matchLabel, needsWinner, sideName } from "../services/progress.ts";
+import { addPast, checkPast } from "../services/past.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, dispute, rejectSubmission, resultText, settleOrder, voidResult, withdrawTeam, type Event, type Input } from "../services/results.ts";
 import { MAX_IMAGE_BYTES, addTeams, archiveTournament, assign, cancelTournament, copyTournament, createTournament, keyOf, mergeTeams, needsRemake, removeTeam, renameTeam, setImage, tidy, updateSettings, type Image } from "../services/setup.ts";
 import { conditionsText, entryOf, load, type State } from "../services/store.ts";
+import { statistics } from "../services/stats.ts";
 import { importTournament } from "../services/transfer.ts";
 import { addStarterTeams } from "../starter/teams.ts";
 import { after, announceDraw, findMatch, makeFixtures, newConditions, oneOffConditions, readScore, record, redrawAll } from "./actions.ts";
@@ -103,9 +106,9 @@ export const HANDLERS: Record<string, Handler> = {
     return `Ready. Cards go to <#${channel}>, and <@&${role}> can run tournaments.${added ? ` ${added} teams are ready with their logos.` : ""} Next: \`/tournament create\`.\nSo I can call the organizers when something needs them, open Server Settings, Roles, <@&${role}>, and turn on **Allow anyone to @mention this role**.`;
   } },
   help: { who: "all", run: async c => [
-    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
+    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/stats`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
     "**If you have a team**", "`/matches mine` shows your matches. `/result submit` enters a score and `/result edit` corrects one. Your opponent confirms.",
-    ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
+    ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "Old tournaments: `/tournament past` adds one with its real dates", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
 
   "tournament create": { who: "organizer", run: async c => {
     const file = await image(c.opts.file("image")), id = await createTournament(c.db, { name: c.opts.need("name"), format: c.opts.need("format") as Format, structure: c.opts.need("structure") as Structure, ...(c.opts.whole("teams") ? { teamCount: c.opts.whole("teams") } : {}) }, c.actor);
@@ -122,6 +125,15 @@ export const HANDLERS: Record<string, Handler> = {
     const s = await load(c.db, c.guild.id, await importTournament(c.db, new TextDecoder().decode(b), {}, c.actor, c.rng));
     const left = s.entries.filter(e => !e.playerId);
     return `${say(s.name)} is in, with ${s.matches.filter(m => m.result).length} results and its history.${left.length ? ` Now set the owners of ${left.map(e => say(e.name)).join(", ")} with \`/team assign\`. They keep their team in every tournament.` : ""}`;
+  } },
+  "tournament past": { who: "organizer", run: async c => {
+    const file = c.opts.file("file"), b = file && (await download(file, 100_000));
+    if (!b) throw new RuleError("I couldn't read that file. Attach a text file under 100 KB.");
+    const text = new TextDecoder().decode(b), p = await checkPast(c.db, text, c.actor), save = c.opts.yes("save"), odd = [...p.warnings, ...p.notes].map(n => `- ${say(n)}`);
+    if (save) await addPast(c.db, text, c.actor);
+    const content = clip([save ? `${say(p.name)} is in, with its trophy and ratings.` : `**${say(p.name)}**: ${p.teams} teams, ${p.results} results, ${p.dates}`, `Champions: ${say(p.champion)}. ${say(p.how)}.${p.runnerUp ? ` Runner-up: ${say(p.runnerUp)}.` : ""}`,
+      ...(save ? [] : ["Nothing is saved yet. If this is right, run it again with `save` set to True."]), ...odd]);
+    return { content, ...(p.table && !save ? { embeds: toEmbeds(p.table) } : {}) };
   } },
   "tournament cancel": { who: "organizer", run: async c => { const s = await tournament(c); return ask(`Cancel ${say(s.name)}? It can't be restarted, and it awards nothing.`, "Cancel the tournament", `cancel:${s.id}`); } },
   "tournament archive": { who: "organizer", run: async c => { await archiveTournament(c.db, c.opts.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; } },
@@ -202,6 +214,13 @@ export const HANDLERS: Record<string, Handler> = {
     const all = await ranking(c.db, c.guild.id);
     if (!all.length) return "No team has played in a tournament yet.";
     return clip(["**Teams by trophies**", ...all.map((t, i) => `${i + 1}. ${say(t.name)}: ${t.trophies.length} title${t.trophies.length === 1 ? "" : "s"}, ${t.runnerUps.length} runner-up, ${t.won} won, ${t.lost} lost`)]);
+  } },
+  stats: { who: "all", run: async c => {
+    const f = c.opts.text("format") as Format | undefined, t = c.opts.text("tournament") ? await tournament(c, true) : null;
+    if (f && t) throw new RuleError("Choose a tournament or a match format, one or the other.");
+    const s = await statistics(c.db, c.guild.id, t ? { tournament: t.id } : f ? { format: f } : {});
+    if (!s.highest.length) return "There are no scores there yet.";
+    await show(c, statsView(s, t?.name ?? null)); return ON_ITS_WAY;
   } },
   ranking: { who: "all", run: async c => { const f = c.opts.text("format") as Format | undefined, all = await runningRanking(c.db, c.guild.id, f); if (!all.length) return `The ranking starts when the first ${f ? `${FORMAT_NAMES[f]} ` : ""}tournament finishes.`; await show(c, rankingView(all, f)); return ON_ITS_WAY; } },
 };

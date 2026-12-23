@@ -1,5 +1,7 @@
 import qualifier from "./fixtures/past/t10-1-qualifier.txt?raw";
+import t10Playoffs from "./fixtures/past/t10-1-playoffs.txt?raw";
 import t10 from "./fixtures/past/t10-1-round-1.txt?raw";
+import t10Second from "./fixtures/past/t10-1-round-2.txt?raw";
 import season2Playoffs from "./fixtures/past/season-2-playoffs.txt?raw";
 import season2League from "./fixtures/past/season-2.txt?raw";
 import season3Playoffs from "./fixtures/past/season-3-playoffs.txt?raw";
@@ -51,15 +53,15 @@ ${teamsOf("SS", "BB", "RR", "CT", "SKR", "BAB", "PS", "CC")}
 Matches
 ${test2Results}`;
 
-/** T10 Smash as far as it is known, with the rest made up: round two, semi-finals and a best-of-three final. */
-export const t10Smash = (second: string, playoffs: string, more = "") => `Tournament: T10 Smash
+/** T10 Smash: round one and the qualifier as they were, with this round two, semi-finals and best-of-three final. */
+export const t10Smash = (second: string, playoffs: string, more = "", points = "win 2, tie 1, no result 0", dates = "Finished: 2024-02-20") => `Tournament: T10 Smash
 Format: T10
 Structure: Two round robins, then playoffs
 Second stage teams: 6
 Last place in the second stage: A match between 6th and 7th
 Final: Best of 3
-Points: win 2, tie 1, no result 0
-Finished: 2024-02-20
+Points: ${points}
+${dates}
 ${more}
 ${teamsOf("BB", "CC", "SKR", "CT", "PS", "KK", "BAB", "RR")}
 League
@@ -70,3 +72,6 @@ Second stage
 ${second}
 Playoffs
 ${playoffs}`;
+
+/** T10 Smash as it was played. How abandoned matches were scored isn't known. */
+export const t10Real = (noResult: 0 | 1) => t10Smash(`${t10Second}46 | BAB | CC | NO RESULT\n47 | BAB | CT | NO RESULT\n48 | BAB | SKR | NO RESULT`, t10Playoffs, "Note: Punjab Stars were left out after round one, and everyone below moved up.", `win 2, tie 1, no result ${noResult}`, "Started: 2024-01-29\nFinished: 2024-02-18");
