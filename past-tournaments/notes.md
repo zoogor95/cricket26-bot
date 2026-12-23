@@ -182,7 +182,19 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 ## 18. T20, second IPL edition
 - "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
 - Gets the IPL trophy
-- Still needed: name and season number, dates, who played which side, format, table, results, playoffs, champion and runner-up
+- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
+- Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
+- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (taken to be Siuuuu-ball of Houston, to confirm), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (as on the poster, though not an IPL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
+- First round:
+  - AK v Siut, Eden Gardens. Grassy, heavy cracks, hard. AK went through
+  - Sammy v Zoogor, Wankhede. Standard, heavy cracks, soft. Zoogor went through
+  - MD v Karthik, Edgbaston. Standard, no cracks, hard. MD went through
+  - Madblazer v Loki, Dharamshala. Dry, no cracks, hard. Loki went through
+- Semi-finals:
+  - Zoogor v AK, Lord's. Standard, heavy cracks, soft
+  - MD v Loki, Arun Jaitley. Grassy, heavy cracks, medium
+- The posters don't show who won: the four who went through are read from the semi-final line-up
+- Still needed: scores of all 7 matches, semi-final winners, the final, champion, dates, season number, whether an IPL title goes in the player's usual cabinet
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
