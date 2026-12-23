@@ -1,6 +1,7 @@
 import { generate, type Conditions } from "../core/conditions.ts";
 import { RuleError, other, type Outcome, type Result, type Rng, type Score, type Side } from "../core/model.ts";
 import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, testResult } from "../core/score.ts";
+import { trophyStatements } from "./cabinet.ts";
 import { venuesUsed } from "./draw.ts";
 import { advance, counts, eventsBetween, finished, isKnockout, levelAt, matchLabel, sideName, tables, type Event } from "./progress.ts";
 import { change, conditionsText, entryOf, history, insertMatches, mustOrganize, seedName, type Actor, type Match, type State, type Submission } from "./store.ts";
@@ -48,7 +49,7 @@ async function owner(db: D1Database, table: "matches" | "submissions", id: numbe
 }
 
 /** Runs the consequences of whatever fn changed in s, and saves the difference. */
-function apply(db: D1Database, s: State, rng: Rng, edit: () => void): { statements: D1PreparedStatement[]; events: Event[] } {
+function apply(db: D1Database, s: State, actor: Actor, rng: Rng, edit: () => void): { statements: D1PreparedStatement[]; events: Event[] } {
   const old = structuredClone(s);
   edit();
   advance(s, rng);
@@ -63,6 +64,7 @@ function apply(db: D1Database, s: State, rng: Rng, edit: () => void): { statemen
   if (rescored.length) statements.push(db.prepare("UPDATE submissions SET status = 'replaced' WHERE status IN ('pending', 'disputed') AND match_id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(rescored)));
   if (fresh.length) statements.push(insertMatches(db, s.id, fresh));
   if (s.status !== status) statements.push(db.prepare("UPDATE tournaments SET status = ?, finished_at = ? WHERE id = ?").bind(status, done ? Date.now() : null, s.id));
+  statements.push(...trophyStatements(db, old, s, actor, Date.now()));
   return { statements, events: eventsBetween(old, s) };
 }
 
@@ -88,7 +90,7 @@ export async function submit(db: D1Database, matchId: number, input: Input, acto
     const direct = actor.organizer && (!side || !!options.override);
     if (direct || !s.settings.opponentConfirms) {
       const what = direct && side ? "organizer override" : m.result ? "score corrected" : "score recorded";
-      const { statements, events } = apply(db, s, rng, () => { m.result = result; });
+      const { statements, events } = apply(db, s, actor, rng, () => { m.result = result; });
       return { value: { status: "recorded", events }, statements: [...statements, history(db, actor, what, note)] };
     }
     // Find out now, not when the opponent confirms, if this correction can't be made.
@@ -123,7 +125,7 @@ export async function confirm(db: D1Database, submission: number, actor: Actor, 
     mustOppose(s, m, x, actor);
     const before = resultText(s, m, m.result), after = resultText(s, m, x.result), name = label(s, m);
     s.submissions = s.submissions.filter(q => q.matchId !== m.id);
-    const { statements, events } = apply(db, s, rng, () => { m.result = x.result; });
+    const { statements, events } = apply(db, s, actor, rng, () => { m.result = x.result; });
     return { value: { events, matchId: m.id }, statements: [
       db.prepare("UPDATE submissions SET status = 'confirmed' WHERE id = ?").bind(submission), ...statements,
       history(db, actor, "score confirmed", { tournament: s.id, match: m.id, label: name, before, after })] };
@@ -158,7 +160,7 @@ export async function voidResult(db: D1Database, matchId: number, actor: Actor, 
     const m = matchIn(s, matchId), before = resultText(s, m, m.result), name = label(s, m);
     if (!m.result) throw new RuleError("That match has no result to void.");
     s.submissions = s.submissions.filter(x => x.matchId !== matchId);
-    const { statements, events } = apply(db, s, rng, () => { m.result = null; });
+    const { statements, events } = apply(db, s, actor, rng, () => { m.result = null; });
     return { value: { events }, statements: [...statements, history(db, actor, "result voided", { tournament: s.id, match: matchId, label: name, before })] };
   });
 }
@@ -171,7 +173,7 @@ export async function decide(db: D1Database, matchId: number, side: Side, actor:
     if (!isKnockout(m) || !m.result) throw new RuleError("Only a knockout match with a result can be decided this way.");
     const { through: _, ...plain } = m.result, before = resultText(s, m, m.result);
     if (knockoutWinner(plain)) throw new RuleError("That match already has a winner.");
-    const { statements, events } = apply(db, s, rng, () => { m.result = { ...plain, through: side }; });
+    const { statements, events } = apply(db, s, actor, rng, () => { m.result = { ...plain, through: side }; });
     return { value: { events }, statements: [...statements, history(db, actor, "winner decided by organizer", { tournament: s.id, match: matchId, label: label(s, m), before, after: resultText(s, m, m.result) })] };
   });
 }
@@ -188,7 +190,7 @@ export async function settleOrder(db: D1Database, id: number, teams: number[], a
     });
     if (wanted.size !== teams.length || !wanted.size || level.size !== wanted.size || seeds.some(x => !level.has(x)))
       throw new RuleError("List every team that is level, and only those, once all their games are in.");
-    const { statements, events } = apply(db, s, rng, () => { s.orders = [...s.orders.filter(o => !o.some(x => wanted.has(x))), seeds]; });
+    const { statements, events } = apply(db, s, actor, rng, () => { s.orders = [...s.orders.filter(o => !o.some(x => wanted.has(x))), seeds]; });
     return { value: { events }, statements: [
       db.prepare("UPDATE tournaments SET orders = ? WHERE id = ?").bind(JSON.stringify(s.orders), id), ...statements,
       history(db, actor, "level teams put in order", { tournament: id, after: seeds.map(x => seedName(s, x)).join(", ") })] };
@@ -211,7 +213,7 @@ export async function withdrawTeam(db: D1Database, id: number, team: number, act
     }
     const games = mine.filter(m => !isKnockout(m)), played = games.filter(m => m.result).length;
     seed.withdrawn = knockouts ? "knockout" : played * 2 < games.length ? "void" : "walkovers";
-    const { statements, events } = apply(db, s, rng, () => {
+    const { statements, events } = apply(db, s, actor, rng, () => {
       s.submissions = s.submissions.filter(x => !mine.some(m => m.id === x.matchId));
       if (seed.withdrawn === "walkovers") for (const m of games) if (!m.result && counts(s, m)) m.result = { outcome: m.home === seed.seed ? "away" : "home", walkover: true };
     });

@@ -1,10 +1,10 @@
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Innings, type Rng, type Side } from "../core/model.ts";
 import { defaultSettings, validate } from "../core/settings.ts";
-import { advance, finished } from "./progress.ts";
+import { advance, finished, standing } from "./progress.ts";
 import { judge, type Input } from "./results.ts";
 import { keyOf, named, tidy } from "./setup.ts";
-import { history, insertMatches, mustOrganize, starterOptions, type Actor, type Match, type State } from "./store.ts";
+import { entryOf, history, insertMatches, mustOrganize, starterOptions, type Actor, type Match, type State } from "./store.ts";
 
 /** Discord members by the page's player id or name. Anyone missing keeps their page name until assigned. */
 export type Members = Record<string, { id: string; name: string } | undefined>;
@@ -100,6 +100,16 @@ function rebuild(data: any, members: Members, guild: string, rng: Rng): { s: Sta
   return { s, log };
 }
 
+/** The rebuilt entries have stand-in team ids, so the real ones are looked up from the seeds just saved. */
+function importedTrophy(db: D1Database, s: State, id: number, actor: Actor): D1PreparedStatement[] {
+  const { champion, runnerUp } = standing(s), first = entryOf(s, champion!)!, second = entryOf(s, runnerUp!)!;
+  return [
+    db.prepare(`INSERT INTO trophies (tournament_id, guild, team_id, player_name, runner_up_id, runner_up_player, won_at)
+      VALUES (?1, ?2, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?3), ?4, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?5), ?6, ?7)`)
+      .bind(id, actor.guild, champion, first.playerName, runnerUp, second.playerName, Date.now()),
+    history(db, actor, "trophy awarded", { tournament: id, after: first.name })];
+}
+
 /** Brings in a tournament from the tournament page. Saves everything or nothing. Returns the new tournament's id. */
 export async function importTournament(db: D1Database, exported: string, members: Members, actor: Actor, rng: Rng): Promise<number> {
   mustOrganize(actor);
@@ -135,6 +145,7 @@ export async function importTournament(db: D1Database, exported: string, members
       SELECT ?1, ?2, (SELECT id FROM matches m WHERE m.tournament_id = ?2 AND m.stage = j.value->>'stage' AND m.round = j.value->>'round' AND ifnull(m.group_no, -1) = j.value->>'group' AND m.slot = j.value->>'slot'),
         j.value->>'label', j.value->>'at', 'import', j.value->>'by', j.value->>'what', j.value->>'from', j.value->>'to' FROM json_each(?3) j ORDER BY j.key`).bind(actor.guild, id, JSON.stringify(rows)),
     history(db, actor, "tournament imported", { tournament: id, after: s.name }),
+    ...(over ? importedTrophy(db, s, id, actor) : []),
   ]);
   return id;
 }
