@@ -58,7 +58,7 @@ function rebuild(data: any, members: Members, guild: string, rng: Rng): { s: Sta
   const byId = new Map(matches.map(m => [m?.id, m])), planned: Record<string, Conditions> = {};
   for (const [id, key] of [["s1", "1:g0"], ["s2", "1:g1"], ["f", "2:0"]] as const) { const c = readConditions(byId.get(id)?.conditions); if (c) planned[key] = c; }
   const s: State = { id: 0, guild, name: named(text(data.name, 80), "tournament", 60), format, structure: "GROUPS_KO", settings, teamCount: 6, status: "active", archived: false, image: null, finishedAt: null,
-    orders: [], planned, options: starterOptions, submissions: [], version: 0, matches: [], entries,
+    orders: [], past: null, planned, options: starterOptions, submissions: [], version: 0, matches: [], entries,
     seeds: players.map((_, i) => ({ seed: i + 1, team: entries.find(e => e.seed === i + 1)?.team ?? null, group: groups[0]!.includes(i + 1) ? 0 : 1, withdrawn: null })) };
   if (data.order) for (const g of ["A", "B"]) if (data.order[g]) s.orders.push(list(data.order[g]).map(p => seedOf.get(p) ?? bad("The order of level teams doesn't match the seeds.")));
 

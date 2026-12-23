@@ -67,7 +67,7 @@ function bracket(v: BracketView, site: string): string {
   const cell = (m: MatchLine | null, narrow: boolean) => {
     const size = narrow ? 34 : 38, score = (x: string) => (narrow ? x.replace(/ \(.*?\)/g, "").replace(" all out", "") : x);
     const side = (t: TeamView | null, i: 0 | 1, won: boolean) => `<div class="row" style="gap:12px;height:56px">${t ? crest(t, 42, site) : ""}<span class="cut grow n${won ? " lime" : ""}${t ? "" : " mute"}" style="font-size:${size}px">${e(t?.name ?? "Bye")}</span>${m?.scores ? `<span class="n${won ? " lime" : ""}" style="font-size:${size - 2}px;white-space:nowrap">${e(score(m.scores[i]))}</span>` : ""}</div>`;
-    return `<div class="panel" style="padding:12px 18px;min-height:136px;display:flex;flex-direction:column;justify-content:center">${m ? side(m.home, 0, m.winner === "home") + side(m.away, 1, m.winner === "away") : `<p class="mute" style="text-align:center">To be decided</p>`}</div>`;
+    return `<div class="panel" style="padding:12px 18px;min-height:136px;display:flex;flex-direction:column;justify-content:center">${m ? (m.name ? `<p class="mute" style="font-size:28px">${e(m.name)}</p>` : "") + side(m.home, 0, m.winner === "home") + side(m.away, 1, m.winner === "away") : `<p class="mute" style="text-align:center">To be decided</p>`}</div>`;
   };
   const third = v.third ? `<h2>Third-place match</h2>${cell(v.third, false)}` : "";
   if (v.rounds.length === 1) return `<h2 style="margin-top:0">${e(v.rounds[0]!.title)}</h2><div class="${v.rounds[0]!.matches.length > 1 ? "two" : ""}">${v.rounds[0]!.matches.map(m => cell(m, false)).join("")}</div>${third}`;

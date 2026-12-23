@@ -8,7 +8,7 @@ import { noteProblem } from "../discord/announce.ts";
 import { readChoice, readPoints } from "../discord/settings.ts";
 import { cryptoRng } from "../rng.ts";
 import { ranking } from "../services/cabinet.ts";
-import { drawNext, fillSeed, plan, resetDraw } from "../services/draw.ts";
+import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, optionsOf, removeOption } from "../services/options.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, rejectSubmission, settleOrder, voidResult, withdrawTeam } from "../services/results.ts";
@@ -71,7 +71,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
     const s = await mine(c, i.id("tournament")), teams = s.teamCount ?? s.entries.length;
     validate(s.settings, s.structure, s.format, teams);
     const list = plan(s, teams).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
-    return `${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${s.structure === "RR" ? "" : ", plus the knockouts that follow"}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`;
+    return `${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${plusLater(s)}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`;
   },
   "fixtures.generate": (c, i) => makeFixtures(c, i.id("tournament")),
   "draw.next": async (c, i) => { const t = i.id("tournament"), d = await drawNext(c.db, t, c.actor, c.rng), { name, left } = await announceDraw(c, t, d.seed); return { message: `Seed ${d.seed} is ${name}.`, seed: d.seed, name, left }; },

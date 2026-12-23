@@ -6,7 +6,7 @@ import { formatInnings } from "../core/score.ts";
 import { validate } from "../core/settings.ts";
 import { cryptoRng } from "../rng.ts";
 import { cabinet, ranking } from "../services/cabinet.ts";
-import { drawNext, fillSeed, plan, resetDraw } from "../services/draw.ts";
+import { drawNext, fillSeed, plan, plusLater, resetDraw } from "../services/draw.ts";
 import { addOption, removeOption } from "../services/options.ts";
 import { isKnockout, matchLabel, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
@@ -68,7 +68,7 @@ async function scoreForm(c: Call, how: keyof typeof HOW): Promise<object> {
     field.text("Batted first", "s1", example, was(first)), field.text("Batted second", "s2", example, was(second)),
     ...(how === "shortened" ? [field.menu("Who won?", menu("winner", who))]
       : test ? [field.menu("Result", menu("outcome", [{ label: `${home} won`, value: "home" }, { label: `${away} won`, value: "away" }, { label: "Draw", value: "draw" }, { label: "Tie", value: "tie" }]))]
-      : isKnockout(m) ? [field.menu("Super Over winner", menu("super", who, { required: false, min_values: 0 }), "Only if the scores were level")] : []),
+      : isKnockout(m) || s.settings.leagueSuperOver ? [field.menu("Super Over winner", menu("super", who, { required: false, min_values: 0 }), "Only if the scores were level")] : []),
     field.upload("Screenshot", "file", "Optional")]);
 }
 
@@ -139,7 +139,7 @@ export const HANDLERS: Record<string, Handler> = {
     const s = await tournament(c), teams = s.teamCount ?? s.entries.length;
     validate(s.settings, s.structure, s.format, teams);
     const list = plan(s, teams).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
-    return ask(`${say(s.name)}: ${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${s.structure === "RR" ? "" : ", plus the knockouts that follow"}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`, "Make the fixtures", `generate:${s.id}`, !!s.matches.length);
+    return ask(`${say(s.name)}: ${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${plusLater(s)}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`, "Make the fixtures", `generate:${s.id}`, !!s.matches.length);
   } },
   "fixtures view": { who: "all", run: async c => {
     const s = await tournament(c, true), round = c.opts.whole("round"), v = fixturesView(s, m => round === undefined || m.round === round);

@@ -42,7 +42,7 @@ function mustBeChase(lead: number): void {
   if (lead > FURTHEST) throw new RuleError(`A chase stops once the target is passed, so it can't finish ${lead} runs ahead. Check who batted first.`);
 }
 
-export function limitedResult(score: Score, f: Format, knockout: boolean, superOver?: Side): Result {
+export function limitedResult(score: Score, f: Format, mustDecide: boolean, superOver?: Side): Result {
   const [a, b] = single(score), first = score.battedFirst, second = other(first), full = oversOf(f)! * 6;
   const over = (i: Innings) => i.wickets === 10 || i.balls === full;
   const hint = "Correct the score, or ask an organizer to record it as a shortened match.";
@@ -54,8 +54,8 @@ export function limitedResult(score: Score, f: Format, knockout: boolean, superO
   }
   if (!over(b)) throw new RuleError(`The chase stopped before it was finished. ${hint}`);
   if (b.runs < a.runs) return { outcome: first, score };
-  if (knockout && !superOver) throw new RuleError("A tied knockout match needs a Super Over winner.");
-  return { outcome: "tie", score, ...(knockout && superOver ? { superOver } : {}) };
+  if (mustDecide && !superOver) throw new RuleError("The scores are level, so this match needs a Super Over winner.");
+  return { outcome: "tie", score, ...(mustDecide && superOver ? { superOver } : {}) };
 }
 
 export function shortenedResult(score: Score, winner: Side): Result {
@@ -135,6 +135,9 @@ export function knockoutWinner(r: Result): Side | null {
   const h = r.score.home[0]?.runs ?? 0, a = r.score.away[0]?.runs ?? 0;
   return h === a ? null : h > a ? "home" : "away";
 }
+
+/** Who won a league match, counting a Super Over where the tournament uses them. */
+export const leagueWinner = (r: Result): Side | null => (r.outcome === "home" || r.outcome === "away" ? r.outcome : r.superOver ?? null);
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 

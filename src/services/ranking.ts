@@ -30,7 +30,7 @@ function spread(tiers: number[][]): Map<number, number> {
 export function finalPlaces(s: State): Map<number, number> {
   const tiers: number[][] = [], placed = new Set<number>();
   const add = (seeds: number[]) => { const t = seeds.filter(x => !placed.has(x)); for (const x of t) placed.add(x); if (t.length) tiers.push(t); };
-  const quit = s.seeds.filter(x => x.withdrawn === "void" || x.withdrawn === "walkovers").map(x => x.seed);
+  const quit = s.seeds.filter(x => x.withdrawn === "void" || x.withdrawn === "walkovers" || x.withdrawn === "second").map(x => x.seed);
   for (const x of quit) placed.add(x);
 
   const { champion, runnerUp } = standing(s);
@@ -41,8 +41,9 @@ export function finalPlaces(s: State): Map<number, number> {
   const knockouts = s.matches.filter(m => m.stage === "knockout" && m.away !== null);
   for (let round = Math.max(0, ...knockouts.map(m => m.round)); round > 0; round--) add(knockouts.filter(m => m.round === round).map(loserOf));
 
-  const groups = tables(s).map(t => t.rows);
-  if (groups.length === 1) groups[0]!.forEach((r, i) => add(levelAt(groups[0]!, i) ?? [r.team]));
+  const all = tables(s), groups = all.map(t => t.rows);
+  // Teams that reached the second stage finish above those that didn't.
+  if (s.structure !== "GROUPS_KO") for (const rows of groups.reverse()) rows.forEach((r, i) => add(levelAt(rows, i) ?? [r.team]));
   else for (let i = 0; i < Math.max(0, ...groups.map(g => g.length)); i++) for (const r of rankAcrossGroups(groups.flatMap(g => g[i] ?? []), s.format)) add([r.team]);
   if (quit.length) tiers.push(quit);
   return spread(tiers);

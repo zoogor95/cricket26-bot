@@ -1,5 +1,6 @@
 export type Format = "T10" | "T20" | "FORTY" | "TEST";
-export type Structure = "RR" | "RR_PLAYOFFS" | "GROUPS_KO" | "KO";
+/** TWO_RR is a round robin whose best teams play a second one before the playoffs. */
+export type Structure = "RR" | "RR_PLAYOFFS" | "TWO_RR" | "GROUPS_KO" | "KO";
 export type Side = "home" | "away";
 export type Outcome = Side | "tie" | "draw" | "none";
 /** balls is null only for a Test innings entered without overs. Ten wickets means all out. */

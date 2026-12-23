@@ -4,8 +4,8 @@ import { formatInnings, knockoutWinner, limitedResult, margin, shortenedResult, 
 import { trophyStatements } from "./cabinet.ts";
 import { ratingStatements } from "./ranking.ts";
 import { venuesUsed } from "./draw.ts";
-import { advance, counts, eventsBetween, finished, isKnockout, levelAt, matchLabel, sideName, tables, type Event } from "./progress.ts";
-import { change, conditionsText, entryOf, history, insertMatches, mustOrganize, seedName, type Actor, type Match, type State, type Submission } from "./store.ts";
+import { advance, counts, eventsBetween, finished, isKnockout, levelAt, matchLabel, sideName, stillIn, tables, type Event } from "./progress.ts";
+import { change, conditionsText, entryOf, SECOND_STAGE, history, insertMatches, mustOrganize, seedName, type Actor, type Match, type State, type Submission } from "./store.ts";
 
 export { standing, tables, type Event } from "./progress.ts";
 
@@ -25,7 +25,7 @@ export function judge(s: State, m: Match, input: Input): Result {
       if (s.format === "TEST") throw new RuleError("A Test can't be recorded as shortened. Record it as a draw.");
       return shortenedResult(input.score, input.winner);
     case "played":
-      if (s.format !== "TEST") return limitedResult(input.score, s.format, isKnockout(m), input.superOver);
+      if (s.format !== "TEST") return limitedResult(input.score, s.format, isKnockout(m) || s.settings.leagueSuperOver, input.superOver);
       if (!input.claimed) throw new RuleError("Say whether the Test was won, drawn or tied.");
       return testResult(input.score, input.claimed);
   }
@@ -190,14 +190,15 @@ export async function settleOrder(db: D1Database, id: number, teams: number[], a
   mustOrganize(actor);
   return change(db, id, actor, s => {
     const seeds = teams.map(t => s.seeds.find(x => x.team === t)?.seed ?? 0), wanted = new Set(seeds);
-    const all = tables(s).filter(t => t.complete), level = new Set<number>();
+    const both = tables(s), second = both.some(t => t.stage === "second"), all = both.filter(t => t.complete && (!second || t.stage === "second")), level = new Set<number>();
+    const saved = seeds.map(x => (second ? x + SECOND_STAGE : x));
     for (const t of all) t.rows.forEach((r, i) => {
       const cluster = levelAt(t.rows, i);
       if (cluster && wanted.has(r.team)) for (const c of cluster) level.add(c);
     });
     if (wanted.size !== teams.length || !wanted.size || level.size !== wanted.size || seeds.some(x => !level.has(x)))
       throw new RuleError("List every team that is level, and only those, once all their games are in.");
-    const { statements, events } = apply(db, s, actor, rng, () => { s.orders = [...s.orders.filter(o => !o.some(x => wanted.has(x))), seeds]; });
+    const { statements, events } = apply(db, s, actor, rng, () => { s.orders = [...s.orders.filter(o => !o.some(x => saved.includes(x))), saved]; });
     return { value: { events }, statements: [
       db.prepare("UPDATE tournaments SET orders = ? WHERE id = ?").bind(JSON.stringify(s.orders), id), ...statements,
       history(db, actor, "level teams put in order", { tournament: id, after: seeds.map(x => seedName(s, x)).join(", ") })] };
@@ -214,18 +215,17 @@ export async function withdrawTeam(db: D1Database, id: number, team: number, act
     if (s.status === "finished") throw new RuleError("That tournament has already finished.");
     if (s.seeds.filter(x => !x.withdrawn).length <= 2) throw new RuleError("That would leave one team. Cancel the tournament instead.");
     const mine = s.matches.filter(m => m.home === seed.seed || m.away === seed.seed), knockouts = s.matches.some(isKnockout);
-    if (knockouts) {
-      const last = mine.filter(isKnockout).at(-1), side = last?.result && knockoutWinner(last.result);
-      if (!last || (side && (side === "home" ? last.home : last.away) !== seed.seed)) throw new RuleError(`${name} is already out of the knockouts.`);
-    }
+    const second = s.matches.some(m => m.stage === "second");
+    if (knockouts && !stillIn(s, seed.seed)) throw new RuleError(`${name} is already out of the knockouts.`);
+    if (!knockouts && second && !mine.some(m => m.stage === "second")) throw new RuleError(`${name} is already out, because it didn't reach the second stage.`);
     const games = mine.filter(m => !isKnockout(m)), played = games.filter(m => m.result).length;
-    const how = knockouts ? "knockout" : played * 2 < games.length ? "void" : "walkovers";
+    const how = knockouts ? "knockout" : second ? "second" : played * 2 < games.length ? "void" : "walkovers";
     const { statements, events } = apply(db, s, actor, rng, () => {
       seed.withdrawn = how;
       s.submissions = s.submissions.filter(x => !mine.some(m => m.id === x.matchId));
-      if (how === "walkovers") for (const m of games) if (!m.result && counts(s, m)) m.result = { outcome: m.home === seed.seed ? "away" : "home", walkover: true };
+      if (how === "walkovers" || how === "second") for (const m of games) if (!m.result && counts(s, m)) m.result = { outcome: m.home === seed.seed ? "away" : "home", walkover: true };
     });
-    const meaning = { void: "its results no longer count", walkovers: "its remaining games are walkovers", knockout: "its opponent goes through" }[how];
+    const meaning = { void: "its results no longer count", walkovers: "its remaining games are walkovers", second: "its remaining games are walkovers", knockout: "its opponent goes through" }[how];
     return { value: { events }, statements: [
       db.prepare("UPDATE seeds SET withdrawn = ? WHERE tournament_id = ? AND seed = ?").bind(how, id, seed.seed),
       db.prepare("UPDATE submissions SET status = 'replaced' WHERE status IN ('pending', 'disputed') AND match_id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(mine.map(m => m.id))),

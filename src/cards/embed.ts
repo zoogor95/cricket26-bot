@@ -8,7 +8,7 @@ const who = (t: TeamView, say: Say) => (t.player ? `${say(t.name)} (${say(t.play
 function matchText(m: MatchLine, say: Say): string {
   if (!m.away) return `${say(m.home.name)} has a bye`;
   const [h, a] = m.scores ?? [null, null], side = (t: TeamView, score: string | null) => say(t.name) + (score ? ` ${score}` : "");
-  return `${side(m.home, h)} v ${side(m.away, a)}` + (m.note ? `: ${say(m.note)}` : m.where ? `\n${say(m.where)}` : "");
+  return `${m.name ? `${m.name}: ` : ""}${side(m.home, h)} v ${side(m.away, a)}` + (m.note ? `: ${say(m.note)}` : m.where ? `\n${say(m.where)}` : "");
 }
 
 /** Everything on a card as headings and lines. Built-in cards and picture descriptions are both made from it. */

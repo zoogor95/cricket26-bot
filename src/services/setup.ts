@@ -117,11 +117,13 @@ export async function removeTeam(db: D1Database, id: number, team: number, actor
 
 /** Gives a team to a participant, or takes it back when who is null. The team's results stay with the team. */
 type Person = { id: string; name: string };
+/** An owner who may be known only by name, because they have no Discord account here. */
+type Owner = { id: string | null; name: string };
 /** Gives teams that have nobody in a tournament their owners. Someone who already has a team there isn't given a second. */
 export const fillOwners = (db: D1Database, tid: number) => db.prepare(`UPDATE OR IGNORE pool SET (player_id, player_name) = (SELECT owner_id, owner_name FROM teams WHERE id = pool.team_id)
-  WHERE tournament_id = ? AND player_id IS NULL AND EXISTS (SELECT 1 FROM teams WHERE id = pool.team_id AND owner_id IS NOT NULL)`).bind(tid);
+  WHERE tournament_id = ? AND player_id IS NULL AND EXISTS (SELECT 1 FROM teams WHERE id = pool.team_id AND owner_name IS NOT NULL)`).bind(tid);
 /** Remembers a team's owner, here and in every tournament still going. Finished ones keep who played. */
-const ownerStatements = (db: D1Database, team: number, who: Person | null) => [
+const ownerStatements = (db: D1Database, team: number, who: Owner | null) => [
   db.prepare("UPDATE teams SET owner_id = ?, owner_name = ? WHERE id = ?").bind(who?.id ?? null, who?.name ?? null, team),
   db.prepare("UPDATE OR IGNORE pool SET player_id = ?, player_name = ? WHERE team_id = ? AND tournament_id IN (SELECT id FROM tournaments WHERE status IN ('setup', 'active'))").bind(who?.id ?? null, who?.name ?? null, team)];
 
@@ -179,8 +181,8 @@ export async function mergeTeams(db: D1Database, from: number, into: number, act
   const a = await ownTeam(db, from, actor), b = await ownTeam(db, into, actor);
   const refuse = () => new RuleError(`${a.name} and ${b.name} are in the same tournament, so they can't be merged.`);
   if (await db.prepare("SELECT 1 FROM pool x JOIN pool y ON y.tournament_id = x.tournament_id WHERE x.team_id = ? AND y.team_id = ?").bind(from, into).first()) throw refuse();
-  const owner = await db.prepare("SELECT owner_id AS id, owner_name AS name FROM teams WHERE id IN (?1, ?2) AND owner_id IS NOT NULL ORDER BY id = ?1 DESC LIMIT 1").bind(into, from).first<Person>();
-  if (owner) await mustBeFree(db, [from, into], owner);
+  const owner = await db.prepare("SELECT owner_id AS id, owner_name AS name FROM teams WHERE id IN (?1, ?2) AND owner_name IS NOT NULL ORDER BY owner_id IS NULL, id = ?1 DESC LIMIT 1").bind(into, from).first<Owner>();
+  if (owner?.id) await mustBeFree(db, [from, into], { id: owner.id, name: owner.name });
   try {
     await db.batch([
       ...["pool", "seeds", "trophies", "team_aliases"].map(t => db.prepare(`UPDATE ${t} SET team_id = ? WHERE team_id = ?`).bind(into, from)),

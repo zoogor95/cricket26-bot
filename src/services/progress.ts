@@ -1,15 +1,17 @@
-import { firstRound, nextRound, type Pairing } from "../core/bracket.ts";
-import { RuleError, type Rng } from "../core/model.ts";
-import { knockoutWinner } from "../core/score.ts";
+import { PLAYOFF_NAMES, PLAYOFF_ROUNDS, finalPairs, firstRound, nextRound, playoffRound, winsNeeded, type Pairing, type Playoffs } from "../core/bracket.ts";
+import { RuleError, type Result, type Rng, type Side } from "../core/model.ts";
+import { roundRobin } from "../core/schedule.ts";
+import { knockoutWinner, leagueWinner } from "../core/score.ts";
 import { rankAcrossGroups, table, type Row } from "../core/standings.ts";
 import { venuesUsed, withConditions, type NewMatch } from "./draw.ts";
-import { seedName, type Match, type Stage, type State } from "./store.ts";
+import { SECOND_STAGE, seedName, type Match, type Stage, type State } from "./store.ts";
 
 /** In these rows, team is a seed number. */
-export type GroupTable = { group: number | null; rows: Row[]; complete: boolean };
+export type GroupTable = { stage: "league" | "second" | "group"; group: number | null; rows: Row[]; complete: boolean };
 export type Event =
   | { type: "result"; matchId: number } | { type: "table" }
   | { type: "round"; stage: Stage; round: number; redrawn: boolean }
+  | { type: "second"; redrawn: boolean }
   | { type: "won"; champion: number; runnerUp: number | null }
   | { type: "needsOrganizer"; reason: "level"; seeds: number[] }
   | { type: "needsOrganizer"; reason: "dispute" | "knockout"; matchId: number };
@@ -20,20 +22,29 @@ const voided = (s: State, seed: number | null) => s.seeds.find(x => x.seed === s
 export const counts = (s: State, m: Match) => m.away !== null && (isKnockout(m) || (!voided(s, m.home) && !voided(s, m.away)));
 const busy = (s: State, m: Match) => !!m.result || s.submissions.some(x => x.matchId === m.id);
 
+const seedsIn = (matches: Match[]) => [...new Set(matches.flatMap(m => [m.home, m.away].filter(x => x !== null)))];
+
+/** Every league table. With two stages the first stage comes first, and the second follows once it has fixtures. */
 export function tables(s: State): GroupTable[] {
   if (s.structure === "KO") return [];
-  const groups = s.structure === "GROUPS_KO" ? [...new Set(s.seeds.map(x => x.group!))].sort((a, b) => a - b) : [null];
-  return groups.map(group => {
-    const seeds = s.seeds.filter(x => x.group === group && x.withdrawn !== "void").map(x => x.seed);
+  const played = (all: Match[]) => all.filter(m => m.result && counts(s, m)).map(m => ({ home: m.home, away: m.away!, result: m.result! }));
+  const make = (stage: GroupTable["stage"], group: number | null, all: number[], carried: Match[] = []): GroupTable => {
+    const seeds = all.filter(x => s.seeds.find(q => q.seed === x)!.withdrawn !== "void"), orders = s.orders.flat();
     // When all but one team has withdrawn, no matches count and the group is over.
-    const made = s.matches.filter(m => !isKnockout(m) && m.group === group), matches = made.filter(m => counts(s, m));
-    const played = matches.filter(m => m.result).map(m => ({ home: m.home, away: m.away!, result: m.result! }));
-    return { group, rows: table(seeds, played, s.format, s.settings.points, s.orders.flat()), complete: made.length > 0 && played.length === matches.length };
-  });
+    const made = s.matches.filter(m => m.stage === stage && m.group === group), matches = made.filter(m => counts(s, m));
+    const manual = stage === "second" ? orders.filter(x => x > SECOND_STAGE).map(x => x - SECOND_STAGE) : orders;
+    return { stage, group, rows: table(seeds, played([...carried, ...made]), s.format, s.settings.points, manual), complete: made.length > 0 && matches.every(m => m.result) };
+  };
+  if (s.structure === "GROUPS_KO") return [...new Set(s.seeds.map(x => x.group!))].sort((a, b) => a - b).map(g => make("group", g, s.seeds.filter(x => x.group === g).map(x => x.seed)));
+  const first = make("league", null, s.seeds.map(x => x.seed)), through = seedsIn(s.matches.filter(m => m.stage === "second")).sort((a, b) => a - b);
+  if (!through.length) return [first];
+  const league = s.matches.filter(m => m.stage === "league"), inIt = (m: Match) => [through.includes(m.home), through.includes(m.away!)];
+  const carried = s.settings.carry === "all" ? league.filter(m => inIt(m).some(Boolean)) : s.settings.carry === "between" ? league.filter(m => inIt(m).every(Boolean)) : [];
+  return [first, make("second", null, through, carried)];
 }
 
 /** Teams that can still qualify or win. */
-const eligible = (s: State, t: GroupTable) => t.rows.filter(r => { const w = s.seeds.find(x => x.seed === r.team)!.withdrawn; return w === null || w === "knockout"; });
+const eligible = (s: State, t: GroupTable) => t.rows.filter(r => { const w = s.seeds.find(x => x.seed === r.team)!.withdrawn; return w === null || w === "knockout" || (w === "second" && t.stage === "league"); });
 
 /** The level teams around a place in the table, or null if that place is settled. */
 export function levelAt(rows: Row[], index: number): number[] | null {
@@ -45,17 +56,28 @@ export function levelAt(rows: Row[], index: number): number[] | null {
 
 /** Seeds for the first knockout round, best first; or the level teams holding it up; or null while games remain. */
 function qualifiers(s: State): { seeds: number[]; groupOf?: Map<number, number> } | { level: number[] } | null {
-  const all = tables(s);
-  if (!all.every(t => t.complete)) return null;
+  if (s.past?.entrants) return { seeds: s.past.entrants };
+  const all = tables(s).filter(t => s.structure !== "TWO_RR" || t.stage === "second");
+  if (!all.length || !all.every(t => t.complete)) return null;
   const places = s.structure === "GROUPS_KO" ? s.settings.qualifiers : s.settings.playoffTeams;
   const lists = all.map(t => eligible(s, t));
   for (const rows of lists) for (let i = 0; i < places; i++) { const level = levelAt(rows, i); if (level) return { level }; }
-  if (s.structure === "RR_PLAYOFFS") return { seeds: lists[0]!.slice(0, places).map(r => r.team) };
+  if (s.structure !== "GROUPS_KO") return { seeds: lists[0]!.slice(0, places).map(r => r.team) };
   const seeds: number[] = [];
   for (let i = 0; i < places; i++) seeds.push(...rankAcrossGroups(lists.flatMap(rows => rows[i] ?? []), s.format).map(r => r.team));
   return { seeds, groupOf: new Map(s.seeds.map(x => [x.seed, x.group!])) };
 }
 
+/** The teams that play the second stage, or the level teams across the cut-off that hold it up, or null while games remain. */
+function secondStage(s: State): { seeds: number[] } | { level: number[] } | null {
+  const t = tables(s)[0]!, cut = s.settings.secondTeams;
+  if (!t.complete) return null;
+  const rows = eligible(s, t), level = levelAt(rows, cut - 1);
+  return level && rows[cut] && level.includes(rows[cut].team) ? { level } : { seeds: rows.slice(0, cut).map(r => r.team) };
+}
+
+/** Which side won a match, or goes through in a knockout. */
+export const wonBy = (m: Pick<Match, "stage">, r: Result): Side | null => (isKnockout(m) ? knockoutWinner(r) : leagueWinner(r));
 export const winnerOf = (m: Match): number | null => {
   if (m.away === null) return m.home;
   const side = m.result && knockoutWinner(m.result);
@@ -67,12 +89,44 @@ const inRound = (s: State, stage: Stage, round: number) => s.matches.filter(m =>
 export function roundName(size: number): string {
   return size === 1 ? "Final" : size === 2 ? "Semi-final" : size === 4 ? "Quarter-final" : `Round of ${size * 2}`;
 }
+
+/** How the playoffs run. The special styles need four teams, so an ordinary bracket takes over if withdrawals leave fewer. */
+export function playoffStyle(s: State): Playoffs {
+  if (s.settings.playoffs === "semis" || (s.structure !== "RR_PLAYOFFS" && s.structure !== "TWO_RR")) return "semis";
+  const second = seedsIn(s.matches.filter(m => m.stage === "second"));
+  const left = s.seeds.filter(x => (x.withdrawn === null || x.withdrawn === "knockout") && (!second.length || second.includes(x.seed)));
+  return left.length < 4 ? "semis" : s.settings.playoffs;
+}
+/** The round the final is in, once the knockouts exist. */
+export const finalRound = (s: State): number =>
+  playoffStyle(s) === "semis" ? Math.max(1, Math.ceil(Math.log2(seedsIn(inRound(s, "knockout", 1)).length || 1))) : PLAYOFF_ROUNDS;
+export const isFinal = (s: State, m: Match) => m.stage === "knockout" && m.round === finalRound(s);
+
+/** The final's games so far, each side's wins, and who has won it. */
+export function finalSeries(s: State): { games: Match[]; wins: Map<number, number>; winner: number | null } {
+  const games = inRound(s, "knockout", finalRound(s)), wins = new Map<number, number>();
+  for (const m of games) { const w = winnerOf(m); if (w !== null) wins.set(w, (wins.get(w) ?? 0) + 1); }
+  return { games, wins, winner: [...wins].find(([, n]) => n >= winsNeeded(s.settings.finalGames))?.[0] ?? null };
+}
+
+const stageName = (s: State, m: Match) => (m.stage === "group" ? `Group ${"ABCDE"[m.group!]}` : m.stage === "second" ? "Second stage" : s.structure === "TWO_RR" ? "First stage" : null);
 export function matchLabel(s: State, m: Match): string {
   if (m.stage === "third") return "Third-place match";
-  if (m.stage === "league") return `Round ${m.round}`;
-  if (m.stage === "group") return `Group ${"ABCDE"[m.group!]}, round ${m.round}`;
-  const size = inRound(s, "knockout", m.round).length;
-  return size === 1 ? "Final" : `${roundName(size)} ${m.slot + 1}`;
+  if (m.stage !== "knockout") {
+    const stage = stageName(s, m), which = s.past ? `match ${m.slot + 1}` : `round ${m.round}`;
+    return stage ? `${stage}, ${which}` : which[0]!.toUpperCase() + which.slice(1);
+  }
+  if (isFinal(s, m)) return s.settings.finalGames > 1 ? `Final, game ${m.slot + 1}` : "Final";
+  const style = playoffStyle(s);
+  return style === "semis" ? `${roundName(inRound(s, "knockout", m.round).length)} ${m.slot + 1}` : PLAYOFF_NAMES[style][m.round - 1]![m.slot]!;
+}
+/** The heading a match is listed under. */
+export function sectionName(s: State, m: Match): string {
+  if (m.stage !== "knockout" && m.stage !== "third" && s.past) return `${stageName(s, m) ?? "League"} matches`;
+  if (m.stage !== "knockout") return matchLabel(s, m);
+  if (isFinal(s, m)) return "Final";
+  const name = roundName(inRound(s, "knockout", m.round).length);
+  return playoffStyle(s) !== "semis" ? matchLabel(s, m) : name.startsWith("Round of") ? name : `${name}s`;
 }
 
 /** Who won, once it is certain. */
@@ -85,13 +139,21 @@ export function standing(s: State): { champion: number | null; runnerUp: number 
     if (!rows.length || levelAt(rows, 0)) return none;
     return { champion: rows[0]!.team, runnerUp: rows[1] && !levelAt(rows, 1) ? rows[1].team : null };
   }
-  const last = Math.max(0, ...s.matches.filter(m => m.stage === "knockout").map(m => m.round)), final = inRound(s, "knockout", last);
-  const champion = final.length === 1 ? winnerOf(final[0]!) : null;
-  return champion === null ? none : { champion, runnerUp: loserOf(final[0]!) };
+  const { games, winner } = finalSeries(s);
+  return winner === null ? none : { champion: winner, runnerUp: games[0]!.home === winner ? games[0]!.away : games[0]!.home };
 }
 export const finished = (s: State) => standing(s).champion !== null && s.matches.every(m => m.stage !== "third" || m.result);
 
-/** Brings the knockouts into line with the results, changing s. Refuses if that would change a match already scored. */
+/** Whether a team in the knockouts can still win them, or has a match left to play. */
+export function stillIn(s: State, seed: number): boolean {
+  const mine = s.matches.filter(m => isKnockout(m) && (m.home === seed || m.away === seed)), last = mine.at(-1), q = last ? null : qualifiers(s);
+  // The best teams in step-by-step playoffs wait for their first match.
+  if (!last) return !!q && "seeds" in q && q.seeds.includes(seed);
+  const winner = winnerOf(last);
+  return mine.some(m => !m.result) || winner === null || winner === seed || (playoffStyle(s) === "ipl" && last.round === 1 && last.slot === 0);
+}
+
+/** Brings the second stage and the knockouts into line with the results, changing s. Refuses if that would change a match already scored. */
 export function advance(s: State, rng: Rng): void {
   let nextId = Math.min(0, ...s.matches.map(m => m.id));
   const refuse = (m: Match): never => {
@@ -109,7 +171,9 @@ export function advance(s: State, rng: Rng): void {
     const planned = m.stage === "knockout" ? s.planned[key] : undefined;
     return planned ?? withConditions(s, [m], rng, venuesUsed(s))[0]!.conditions;
   };
-  const sync = (stage: "knockout" | "third", round: number, pairs: Pairing[] | null) => {
+  const style = playoffStyle(s), most = s.settings.finalGames;
+  /** exact means the slots matter, or are games between the same two teams. Which side is home never does then. */
+  const sync = (stage: "knockout" | "third", round: number, pairs: Pairing[] | null, exact = style !== "semis") => {
     if (!pairs) return remove(s.matches.filter(m => isKnockout(m) && (stage === "third" ? m.stage === "third" : m.round >= round)));
     let now = inRound(s, stage, round);
     if (now.length && now.length !== pairs.length) { remove(s.matches.filter(m => isKnockout(m) && m.round >= round)); now = []; }
@@ -121,8 +185,9 @@ export function advance(s: State, rng: Rng): void {
       return;
     }
     const key = (a: number, b: number | null) => (b === null ? `${a}` : [a, b].sort((x, y) => x - y).join("-"));
+    if (exact && now.every((m, i) => key(m.home, m.away) === key(pairs[i]!.home, pairs[i]!.away))) return;
     // With two matches or fewer the slots don't affect who meets next, so the same pairs are the same round.
-    if (pairs.length <= 2 && new Set([...now.map(m => key(m.home, m.away)), ...pairs.map(p => key(p.home, p.away))]).size === pairs.length) return;
+    if (!exact && pairs.length <= 2 && new Set([...now.map(m => key(m.home, m.away)), ...pairs.map(p => key(p.home, p.away))]).size === pairs.length) return;
     const changed = now.filter((m, i) => m.home !== pairs[i]!.home || m.away !== pairs[i]!.away);
     if (!changed.length) return;
     const blocked = (stage === "knockout" && round === 1 ? s.matches.filter(isKnockout) : changed).find(m => busy(s, m));
@@ -141,19 +206,54 @@ export function advance(s: State, rng: Rng): void {
       m.result = gone(m.home) && gone(m.away) ? { outcome: "none", through: "home" } : { outcome: gone(m.home) ? "away" : "home", walkover: true };
   };
 
+  /** The final's games: as many as there are now, or enough for one side to win it. */
+  const syncFinal = (round: number, pair: Pairing | null) => {
+    if (most === 1 || !pair || pair.away === null) return sync("knockout", round, pair && [pair]);
+    sync("knockout", round, finalPairs(pair, inRound(s, "knockout", round).length || winsNeeded(most)), true);
+  };
+  /** Adds a deciding game while the sides are level, and takes it away when it is no longer needed. */
+  const settleFinal = (round: number) => {
+    const start = inRound(s, "knockout", round);
+    walkovers(start);
+    if (most === 1 || start[0]!.away === null) return;
+    for (let n = winsNeeded(most); ; n++) {
+      const now = inRound(s, "knockout", round), games = now.slice(0, n), wins = games.map(winnerOf);
+      const over = n === most || wins.includes(null) || wins.some(w => wins.filter(x => x === w).length >= winsNeeded(most));
+      if (over) return remove(now.slice(n));
+      if (now.length > n) continue;
+      const p = finalPairs({ slot: 0, home: start[0]!.home, away: start[0]!.away }, n + 1)[n]!, m: NewMatch = { stage: "knockout", group: null, round, slot: n, home: p.home, away: p.away, conditions: null, result: null };
+      s.matches.push({ ...m, conditions: conditions(m), id: --nextId });
+      walkovers(inRound(s, "knockout", round));
+    }
+  };
+  const syncSecond = () => {
+    const q = secondStage(s), now = s.matches.filter(m => m.stage === "second"), seeds = q && "seeds" in q ? q.seeds : null;
+    if (seeds && now.length && seedsIn(now).sort().join() === [...seeds].sort().join()) return;
+    remove(s.matches.filter(m => m.stage === "second" || isKnockout(m)));
+    if (!seeds || seeds.length < 2) return;
+    const fresh: NewMatch[] = roundRobin(seeds, s.settings.secondDouble).flatMap((pairs, r) => pairs.map(([home, away], slot) => ({ stage: "second", group: null, round: r + 1, slot, home, away, conditions: null, result: null })));
+    s.matches.push(...withConditions(s, fresh, rng).map(m => ({ ...m, id: --nextId })));
+  };
+
   if (s.structure === "RR") return;
-  if (s.structure !== "KO") {
-    const q = qualifiers(s);
-    sync("knockout", 1, q && "seeds" in q ? firstRound(q.seeds, q.groupOf) : null);
+  // What was recorded of a past tournament stays as it was, whatever its table says.
+  if (s.structure === "TWO_RR" && !s.past) syncSecond();
+  if (s.structure !== "KO" && !(s.past && style === "semis")) {
+    const q = qualifiers(s), seeds = q && "seeds" in q ? q : null;
+    if (seeds && style !== "semis") sync("knockout", 1, playoffRound(style, 1, seeds.seeds, () => 0, () => 0));
+    else if (seeds?.seeds.length === 2) syncFinal(1, firstRound(seeds.seeds)[0]!);
+    else sync("knockout", 1, seeds && firstRound(seeds.seeds, seeds.groupOf));
   }
   for (let round = 1; ; round++) {
-    const now = inRound(s, "knockout", round);
+    const now = inRound(s, "knockout", round), last = finalRound(s);
     if (!now.length) break;
+    if (round === last) { settleFinal(round); break; }
     walkovers(now);
-    if (now.length === 1) break;
-    const winners = now.map(winnerOf), settled = winners.every(w => w !== null);
-    sync("knockout", round + 1, settled ? nextRound(winners as number[]) : null);
-    if (now.length === 2 && s.settings.thirdPlace && settled) {
+    const winners = now.map(winnerOf), settled = winners.every(w => w !== null), q = style === "semis" ? null : qualifiers(s);
+    const at = (r: number, slot: number) => inRound(s, "knockout", r)[slot]!;
+    const next = !settled ? null : style === "semis" ? nextRound(winners as number[]) : playoffRound(style, round + 1, (q as { seeds: number[] }).seeds, (r, slot) => winnerOf(at(r, slot))!, (r, slot) => loserOf(at(r, slot)));
+    if (round + 1 === last) syncFinal(round + 1, next && next[0]!); else sync("knockout", round + 1, next);
+    if (style === "semis" && now.length === 2 && s.settings.thirdPlace && settled) {
       sync("third", round + 1, now.every(m => m.away !== null) ? [{ slot: 0, home: loserOf(now[0]!), away: loserOf(now[1]!) }] : null);
       walkovers(inRound(s, "third", round + 1));
     }
@@ -175,6 +275,8 @@ export function eventsBetween(old: State, s: State): Event[] {
     seen.add(key);
     events.push({ type: "round", stage: m.stage, round: m.round, redrawn: !!before || old.matches.some(x => x.stage === m.stage && x.round === m.round) });
   }
+  const second = (x: State) => x.matches.filter(m => m.stage === "second").map(m => m.id);
+  if (second(s).some(id => id < 0)) events.push({ type: "second", redrawn: second(old).length > 0 });
   const level = levelNow(s);
   if (level) events.push({ type: "needsOrganizer", reason: "level", seeds: level });
   const a = finished(old) ? standing(old) : null, b = finished(s) ? standing(s) : null;
@@ -185,6 +287,7 @@ export function eventsBetween(old: State, s: State): Event[] {
 /** Level teams the organizer has to put in order before the tournament can move on. */
 export function levelNow(s: State): number[] | null {
   if (s.structure === "KO") return null;
+  if (s.structure === "TWO_RR" && !s.past && !s.matches.some(m => m.stage === "second")) { const q = secondStage(s); return q && "level" in q ? q.level : null; }
   if (s.structure !== "RR") { const q = qualifiers(s); return q && "level" in q ? q.level : null; }
   const t = tables(s)[0];
   if (!t?.complete) return null;

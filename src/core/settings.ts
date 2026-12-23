@@ -1,19 +1,26 @@
 import { RuleError, type Format, type Structure } from "./model.ts";
 import { defaultPoints, type Points } from "./standings.ts";
+import type { Playoffs } from "./bracket.ts";
 import { suggestGroups } from "./schedule.ts";
 
 export type Settings = {
   double: boolean; playoffTeams: number; groupCount: number | null; qualifiers: number; randomDraw: boolean; thirdPlace: boolean;
   points: Points; opponentConfirms: boolean; unconfirmedHours: number; autoConfirm: boolean; broadcastResults: boolean;
   conditions: boolean; regions: string[]; noSmall: boolean; conditionsLocked: boolean;
+  playoffs: Playoffs; /** 1, or 3 for a best of three. */ finalGames: number;
+  /** For two round robins: how many teams play the second, whether they meet twice in it, and which results from the first count in it. */
+  secondTeams: number; secondDouble: boolean; carry: "none" | "all" | "between";
+  /** Level scores in the league go to a Super Over instead of counting as a tie. */
+  leagueSuperOver: boolean;
 };
 
 export const defaultSettings = (f: Format): Settings => ({
   double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
   opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
+  playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, carry: "none", leagueSuperOver: false,
 });
 
-const MINIMUM: Record<Structure, number> = { RR: 2, RR_PLAYOFFS: 4, GROUPS_KO: 6, KO: 2 };
+const MINIMUM: Record<Structure, number> = { RR: 2, RR_PLAYOFFS: 4, TWO_RR: 5, GROUPS_KO: 6, KO: 2 };
 const need = (ok: boolean, message: string) => { if (!ok) throw new RuleError(message); };
 const between = (n: number, low: number, high: number) => Number.isInteger(n) && n >= low && n <= high;
 
@@ -24,10 +31,19 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
 
   let knockout = Infinity;
   if (structure === "KO") knockout = teamCount ?? Infinity;
-  if (structure === "RR_PLAYOFFS") {
+  if (structure === "TWO_RR") {
+    need(between(s.secondTeams, 4, 15), "The second stage can have 4 to 15 teams.");
+    need(teamCount === null || s.secondTeams < teamCount, `With ${teamCount} teams, fewer than ${teamCount} can reach the second stage.`);
+    need(s.playoffTeams <= s.secondTeams, `${s.playoffTeams} playoff teams won't work with ${s.secondTeams} in the second stage.`);
+    need(["none", "all", "between"].includes(s.carry), "Choose which first-stage points count.");
+  }
+  if (structure === "RR_PLAYOFFS" || structure === "TWO_RR") {
     need([2, 4, 8].includes(s.playoffTeams), "Playoffs can have 2, 4 or 8 teams.");
     need(teamCount === null || s.playoffTeams <= teamCount, `${s.playoffTeams} playoff teams won't work with ${teamCount} teams.`);
     knockout = s.playoffTeams;
+    need(["semis", "ipl", "steps"].includes(s.playoffs), "Choose a playoff style.");
+    need(s.playoffs === "semis" || s.playoffTeams === 4, "That playoff style is for 4 playoff teams.");
+    need(s.playoffs === "semis" || !s.thirdPlace, "That playoff style has no third-place match. Turn it off first.");
   }
   if (structure === "GROUPS_KO") {
     need(s.groupCount === null || between(s.groupCount, 2, 5), "Choose 2 to 5 groups.");
@@ -39,6 +55,7 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
       knockout = groups * s.qualifiers;
     }
   }
+  need([1, 3].includes(s.finalGames), "The final can be one match or the best of 3.");
   need(!s.thirdPlace || structure === "RR" || knockout >= 4, "A third-place match needs two semi-finals, so at least 4 teams in the knockouts.");
 
   const p = s.points;
@@ -47,12 +64,12 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
   need(between(s.unconfirmedHours, 1, 72), "Choose 1 to 72 hours for unconfirmed results.");
 }
 
-export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace"];
+export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace", "playoffs", "finalGames", "secondTeams", "secondDouble", "carry"];
 
-/** Which locks a change runs into: fixtures lock when generated, points at the first result. */
+/** Which locks a change runs into: fixtures lock when generated, points and league Super Overs at the first result. */
 export function changedLocks(a: Settings, b: Settings): Set<"fixtures" | "points"> {
   const locks = new Set<"fixtures" | "points">();
   if (FIXTURE_KEYS.some(k => a[k] !== b[k])) locks.add("fixtures");
-  if ((Object.keys(a.points) as (keyof Points)[]).some(k => a.points[k] !== b.points[k])) locks.add("points");
+  if ((Object.keys(a.points) as (keyof Points)[]).some(k => a.points[k] !== b.points[k]) || a.leagueSuperOver !== b.leagueSuperOver) locks.add("points");
   return locks;
 }
