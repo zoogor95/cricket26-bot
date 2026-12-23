@@ -222,6 +222,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A tenth tally, posted by MD PS on 2024-06-11 ("here is Trophy Cabinet of each player", probably the first one), has 8 titles: the ninth's without one T20 trophy for AJ. So AJ won the World Cup edition (T20 Season 5), and Season 4 had finished by 2024-06-11
 - Test 1 was AK's by elimination: Tests 2 and 3 were AJ's and Sammy's, and AK has one Test title
 - MD PS on 2024-03-17, the day of the Super 40 final: "@AK (BAB) is the winner of 40 Over Cup. 3rd tittle for battalions". AK's three titles by then were Test 1, Super 40 and one T20, before Season 4 was played. So AK won T20 Season 1 and AJ won Season 4 (IPLxPSL)
+- MD PS on 2023-10-02, the day of Seattle's final, lists every winner so far: States Super League, AKSHKRABBS (AK); The Test Triumph, AKSHKRABBS (AK); The League S1, PROVOKEDAJ. So the first T20 was called "States Super League" and Test 1 "The Test Triumph", both won by AK and both over by 2023-10-02, probably in that order. This confirms what the later tallies pointed to
+- The League S1, S2 there = T20 Seasons 2 and 3 here. The organizer counts the States Super League as T20 Season 1
 - All 19 champions are now known. For Test 1 and T20 Seasons 1, 4 and 5 there is only the champion
 
 ## Rule for gaps
