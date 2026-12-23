@@ -121,6 +121,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Player of the tournament: David Willey
 - 7 teams: Deccan Dynamite, Rajasthan Raptors, Punjab Stars, Calgary Titans, Coventry Crusaders, Houston Hitters, Bay Area Battalions. Final table in season-7-table.txt; top four went through
 - The table fits a double round robin (42 matches) with 39 played. The 3 missing would be Bay Area v Coventry twice and Bay Area v Calgary once, with no points given. To be confirmed
+- Surrey Knight Riders started too: 5 matches so far (won 3, lost 2), but the app lists them outside Group A and Surrey aren't in the table. Taken as withdrawn, with their results not counting. To be confirmed
 - Still needed: format confirmed, results, playoffs
 
 ## Wanted later: statistics

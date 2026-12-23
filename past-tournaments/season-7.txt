@@ -1,0 +1,27 @@
+# T20 Season 7, league (double round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# "# Surrey:" lines are Surrey's matches. The app has them outside Group A and Surrey aren't in the table, so they don't count towards it. They are kept here in full.
+# 2025-01-11, Durban
+1 | RR 112/10 (16.3) | DD 74/10 (15.4)
+# 2025-01-12, Providence Stadium
+# Surrey: s1 | SKR 140/9 (20) | RR 134/9 (20)
+# 2025-01-12
+# Surrey: s2 | SKR 112/10 (17.4) | DD 115/7 (16.5)
+# 2025-01-12, Darren Sammy
+2 | CC 101/10 (17.2) | DD 105/7 (11.3)
+# 2025-01-13, Queen's Park
+# Surrey: s3 | SKR 172/10 (19.5) | PS 63/10 (14.3)
+# 2025-01-14, Darren Sammy
+# Surrey: s4 | BAB 94/10 (18) | SKR 96/2 (6)
+# 2025-01-14
+3 | PS 130/5 (20) | DD 72/10 (13.2)
+# 2025-01-14, South Africa (as shown in the app)
+# Surrey: s5 | CT 155/9 (20) | SKR 142/10 (18.3)
+# 2025-01-14, Kensington Oval
+4 | PS 199/10 (19.5) | CT 85/10 (11.1)
+# 2025-01-14, Cape Town
+5 | CC 140/10 (17.1) | DD 142/9 (15.2)
+# 2025-01-15, Providence Stadium
+6 | CC 170/7 (20) | CT 173/6 (17.5)
+# 2025-01-16, Kensington Oval
+7 | CC 155/8 (20) | RR 158/5 (14.2)
