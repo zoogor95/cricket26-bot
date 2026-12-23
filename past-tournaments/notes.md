@@ -137,5 +137,5 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
 
-- Trophy designs: drafts in brand/trophies-preview.png and brand/cabinet-preview.png, drawn by brand/trophies.cjs (T20, T10, 40 Over, Test, IPL edition, World Cup edition; silver for runners-up; season on the plate). Not in the bot until the organizer approves them
+- Trophy designs: drafts in brand/trophies-preview.png and brand/cabinet-preview.png, drawn by brand/trophies.cjs (T20, T10, 40 Over, Test, IPL edition, World Cup edition; silver for runners-up; season on the plate). The organizer approved all six on 2026-12-24 ("Yes, the trophies look good"), as drawn
 - Stumps tournament links open only its home page on the web. Its free API needs a key from support and covers a club's latest 20 matches, or one match by its ID; no tournament or table is offered
