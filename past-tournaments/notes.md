@@ -141,6 +141,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Playoffs were IPL style (season-8-playoffs.txt)
 - Complete
 
+## 14. T10 Super Clash, Season 3
+- From the organizer's scoring app: "T10 Super Clash S3", The League, Vancouver, tour ID qceo8073. No dates shown (take them from the first match and the final)
+- The third T10 season, after T10 Smash Season 1 and T10 Season 2
+- Champion: Mumbai Mahayoddhas. Runner-up: Surrey Knight Riders
+- Player of the tournament: none set
+- Still needed: format, table, results, playoffs
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
