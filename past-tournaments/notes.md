@@ -232,6 +232,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - The League S1, S2 there = T20 Seasons 2 and 3 here. The organizer counts the States Super League as T20 Season 1
 - All 19 champions are now known. For Test 1 and T20 Seasons 1, 4 and 5 there is only the champion
 
+## List checked
+- "List is right." (organizer, 2026-12-24), about all 19 tournaments with their names, dates, champions and runners-up, and Test Championship 4 left out. They can go into the live bot once it is updated and /setup has been run. The update itself still needs the organizer's yes
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
