@@ -32,3 +32,32 @@
 15 | CC 162/8 (20) | HH 163/7 (19)
 # 2025-05-13
 16 | CC 136/7 (20) | MM 139/7 (17.4)
+# 2025-05-13, MA Chidambaram Stadium (shown as "Thala Ground" in the app)
+17 | CT 141/10 (18.1) | RR 109/10 (16.5)
+# 2025-05-13, Narendra Modi Stadium
+18 | CT 152/10 (18.2) | CC 156/4 (12.4)
+# 2025-05-14 (the app shows "Parag ka ghar")
+19 | MM 154/9 (20) | HH 160/6 (19.1)
+# 2025-05-15, "Rajiv Modi Stadium" (as shown in the app)
+20 | CC 104/10 (16.4) | RR 106/8 (15)
+# 2025-05-15, Mumbai
+21 | SKR 149/10 (16.5) | PS 145/10 (19.5)
+# 2025-05-15
+22 | CT 188/8 (20) | PS 167/10 (16)
+# 2025-05-15
+23 | RR 142/10 (17.5) | PS 119/10 (14)
+# 2025-05-17
+24 | BAB 136/10 (19.4) | KK 137/9 (18)
+# 2025-05-17, Mullanpur
+25 | MM 179/10 (17.2) | CT 127/10 (17.5)
+# 2025-05-17, ACA Stadium
+26 | BAB 84/10 (14.1) | CT 85/8 (18.1)
+# 2025-05-18, Narendra Modi Stadium
+27 | BAB 148/8 (20) | RR 150/8 (16.1)
+# 2025-05-19, Dharamshala
+28 | CC 163/7 (20) | PS 123/10 (16)
+# 2025-05-22, Mullanpur
+29 | RR 111/10 (18) | SKR 81/10 (15.5)
+# 2025-05-25, Mohali: KK 137/6 (14) v PS, never finished. The app still shows it as live, and it isn't in the table.
+# 2025-05-25, Dharamshala
+30 | SKR 124/10 (19.2) | BAB 125/7 (19)
