@@ -1,4 +1,5 @@
 import t10Season2Table from "../fixtures/past/t10-2-table.txt?raw";
+import leagueCupTable from "../fixtures/past/league-cup-2-table.txt?raw";
 import season6Table from "../fixtures/past/season-6-table.txt?raw";
 import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
@@ -6,13 +7,13 @@ import { announcement, bracketView, tableView, winnerView } from "../../src/card
 import { cabinet } from "../../src/services/cabinet.ts";
 import { addPast, checkPast } from "../../src/services/past.ts";
 import { finalSeries, matchLabel, standing, tables } from "../../src/services/progress.ts";
-import { runningRanking } from "../../src/services/ranking.ts";
+import { rateTournament, runningRanking } from "../../src/services/ranking.ts";
 import { resultText, submit, voidResult } from "../../src/services/results.ts";
 import { addTeams, copyTournament, createTournament, setOwner } from "../../src/services/setup.ts";
 import { entryOf, load, seedName, type State } from "../../src/services/store.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { TEAMS, season2, season3, season6, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
+import { TEAMS, leagueCup2, season2, season3, season6, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -274,7 +275,7 @@ test("T10 Season 2: matches never played give nobody points, and the one stopped
 });
 
 describe("a league limited to some matches per team", () => {
-  // The League Cup's shape, with made-up scores until its results arrive.
+  // Ten teams with six matches each, and made-up scores.
   const names = ["CC", "SS", "SKR", "HH", "CT", "RR", "PS", "BAB", "DD", "DC"];
   const cup = (league: string[], more = "", rule = "Matches per team: 6") => `Tournament: Cup\nFormat: 40 Over\nStructure: Round robin\n${rule}\nFinished: 2025-01-10\n${more}\n${teamsOf(...names)}\nLeague\n${league.join("\n")}`;
   // Six rounds of a circle, so each team has six matches: the lower team in the list wins by more.
@@ -308,9 +309,38 @@ describe("a league limited to some matches per team", () => {
   });
 });
 
+describe("The League Cup, Season 2", () => {
+  test("matches the organizer's table, without the team whose matches were all abandoned", async () => {
+    const { s } = await add(leagueCup2), v = tableView(s), rows = v.groups[0]!.rows, theirs = theirTable(leagueCupTable);
+    expect(rows.map(r => [shortNames.get(r.team.name), r.played, r.won, r.lost, r.noResult, r.points].join(" "))).toEqual(theirs.map(t => t.slice(0, 6).join(" ")));
+    expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![6])) > 0.0051).map(r => `${r.team.name} ${r.rate}`)).toEqual([]);
+    expect(v.note).toBe("Not in the table: Karachi Karazies. None of their matches had a result.");
+    expect(ends(s)).toEqual(["Coventry Crusaders", "Seattle Strikers"]);
+    expect(bracketView(s)!.rounds.map(r => [r.title, r.matches.length])).toEqual([["Semi-finals", 2], ["Final", 1]]);
+    expect([text(s, 29), text(s, 35), text(s, 36)]).toEqual(["No result", "Never finished, not counted", "Never played"]);
+    expect(s.past!.notes.slice(3)).toEqual(["Never finished, so nobody got points: DC Chargers v Deccan Dynamite.", "Never played, so nobody got points: DC Chargers v Bay Area Battalions."]);
+    expect(announcement(s).facts).toEqual(expect.arrayContaining([["Teams", "11"], ["Matches per team", "6"]]));
+  });
+  test("a team without a result gets no place and no rating, but is still in the tournament", async () => {
+    const { s, guild } = await add(leagueCup2), kk = s.seeds.find(x => seedName(s, x.seed) === "Karachi Karazies")!;
+    expect(s.entries.map(e => e.name)).toContain("Karachi Karazies");
+    expect(rateTournament(s).size).toBe(10);
+    expect(rateTournament(s).has(kk.seed)).toBe(false);
+    expect((await runningRanking(db, guild)).map(r => r.name)).not.toContain("Karachi Karazies");
+    expect(await cabinet(db, guild, kk.team!)).toMatchObject({ won: 0, lost: 0, trophies: [], runnerUps: [] });
+  });
+  test("only a team without any result can be left out of the table", async () => {
+    const org = organizer(newGuild()), but = (line: string) => checkPast(db, leagueCup2.replace("Not in the table: KK", line), org);
+    await expect(but("Not in the table: KK, DC")).rejects.toThrow("Not in the table: DC Chargers has a match with a result, so it belongs in the table.");
+    await expect(but("Not in the table: XX")).rejects.toThrow(/names from the Teams list/);
+    expect((await but("")).table!.groups[0]!.rows).toHaveLength(11);
+  });
+});
+
 test("NOT PLAYED takes no scores and is only for the league", async () => {
   const org = organizer(newGuild());
   await expect(checkPast(db, t10Season2.replace("57 | CC | RR |", "57 | CC 91/7 (10) | RR |"), org)).rejects.toThrow(/Match 57: a match that was never played has no scores/);
+  await expect(checkPast(db, leagueCup2.replace("35 | DC | DD |", "35 | DC 15/1 (3.2) | DD |"), org)).rejects.toThrow(/Match 35: .*never finished.*Note/);
   await expect(checkPast(db, t10Season2.replace(/^56 .*$/m, "56 | SS | RR | NOT PLAYED"), org)).rejects.toThrow(/Match 56: .*league/);
 });
 

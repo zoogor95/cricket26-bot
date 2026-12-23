@@ -36,7 +36,7 @@ export function table(teams: number[], played: Played[], f: Format, points: Poin
   };
 
   for (const { home, away, result: r } of played) {
-    if (r.unplayed) continue;
+    if (r.uncounted) continue;
     const winner = leagueWinner(r);
     for (const [team, side] of [[home, "home"], [away, "away"]] as const) {
       const row = rows.get(team);

@@ -84,18 +84,18 @@ function readGame(l: Line, s: State, teams: Team[]): Game {
     const [home, a] = team(rest[0]!), [away, b] = team(rest[1]!), marks = rest.slice(2).filter(Boolean);
     if (home === away) fail(`${teams[home - 1]!.name} can't play itself.`);
     const sideFor = (text: string): Side => { const [seed, more] = team(text); return more ? fail(`I don't understand "${text}".`) : seed === home ? "home" : seed === away ? "away" : fail(`${teams[seed - 1]!.name} wasn't in it.`); };
-    const saw: { told?: true; followOn?: true; claimed?: Exclude<Outcome, "none">; superOver?: Side; through?: Side; short?: { winner: Side; by?: string }; walkover?: Side; none?: true; unplayed?: true } = {};
+    const saw: { told?: true; followOn?: true; claimed?: Exclude<Outcome, "none">; superOver?: Side; through?: Side; short?: { winner: Side; by?: string }; walkover?: Side; none?: true; uncounted?: "unplayed" | "unfinished" } = {};
     for (const mark of marks) {
-      const m = /^(AS TOLD|F\/O|DRAW|TIE|NO RESULT|NOT PLAYED|(?:SO|THROUGH|WALKOVER|SHORTENED|DLS) (.+))$/i.exec(mark), what = m?.[1]!.split(" ")[0]!.toUpperCase();
+      const m = /^(AS TOLD|F\/O|DRAW|TIE|NO RESULT|NOT PLAYED|NOT FINISHED|(?:SO|THROUGH|WALKOVER|SHORTENED|DLS) (.+))$/i.exec(mark), what = m?.[1]!.split(" ")[0]!.toUpperCase();
       if (!m) fail(`I don't understand "${mark.slice(0, 40)}".`);
-      if (what === "AS") saw.told = true; else if (what === "F/O") saw.followOn = true; else if (what === "DRAW" || what === "TIE") saw.claimed = what === "DRAW" ? "draw" : "tie"; else if (what === "NO") saw.none = true; else if (what === "NOT") saw.unplayed = true;
+      if (what === "AS") saw.told = true; else if (what === "F/O") saw.followOn = true; else if (what === "DRAW" || what === "TIE") saw.claimed = what === "DRAW" ? "draw" : "tie"; else if (what === "NO") saw.none = true; else if (what === "NOT") saw.uncounted = /PLAYED$/i.test(mark) ? "unplayed" : "unfinished";
       else if (what === "SO") saw.superOver = sideFor(m![2]!); else if (what === "THROUGH") saw.through = sideFor(m![2]!); else if (what === "WALKOVER") saw.walkover = sideFor(m![2]!);
       else { const by = / by (\d{1,3} (?:runs?|wickets?))$/i.exec(m![2]!); saw.short = { winner: sideFor(by ? m![2]!.slice(0, by.index) : m![2]!), ...(by ? { by: by[1]!.toLowerCase() } : {}) }; }
     }
     const game = (input: Input): Game => ({ n, part, group, home, away, input, superOver: !!saw.superOver });
-    if (saw.unplayed) {
-      if (a || b) fail("a match that was never played has no scores. If it was started, use NO RESULT and keep the score in a Note.");
-      return game({ kind: "unplayed" });
+    if (saw.uncounted) {
+      if (a || b) fail(saw.uncounted === "unplayed" ? "a match that was never played has no scores. If it was started, use NOT FINISHED and keep the score in a Note." : "a match that was never finished doesn't count, so it takes no scores. Keep them in a Note.");
+      return game({ kind: saw.uncounted });
     }
     if (saw.none || saw.walkover) {
       if (a || b) fail("a walkover or a match with no result has no scores. Leave them out, or mark it SHORTENED with its winner.");
@@ -235,11 +235,11 @@ function pairings(s: State): string[] {
   return [...(few.length ? [`Not ${games} matches each: ${few.join(", ")}.`] : []), ...(odd.length ? [`Not listed as often as the rules say: ${odd.slice(0, 10).join(", ")}${odd.length > 10 ? ` and ${odd.length - 10} more` : ""}.`] : [])];
 }
 
-/** Names the planned matches that never happened. */
-function unplayed(s: State): string[] {
+/** Names the matches that count for nobody, because they never happened or never finished. */
+function uncounted(s: State, why: "unplayed" | "unfinished"): string[] {
   const pairs: { text: string; m: Match; n: number }[] = [];
-  for (const m of s.matches.filter(m => m.result?.unplayed)) { const p = pairs.find(x => together(x.m, m)); if (p) p.n++; else pairs.push({ text: versus(s, m.home, m.away!), m, n: 1 }); }
-  return pairs.length ? [`Never played, so nobody got points: ${pairs.map(p => p.text + (p.n > 2 ? ` (${p.n} times)` : p.n > 1 ? " (twice)" : "")).join(", ")}.`] : [];
+  for (const m of s.matches.filter(m => m.result?.uncounted === why)) { const p = pairs.find(x => together(x.m, m)); if (p) p.n++; else pairs.push({ text: versus(s, m.home, m.away!), m, n: 1 }); }
+  return pairs.length ? [`Never ${why === "unplayed" ? "played" : "finished"}, so nobody got points: ${pairs.map(p => p.text + (p.n > 2 ? ` (${p.n} times)` : p.n > 1 ? " (twice)" : "")).join(", ")}.`] : [];
 }
 
 /** Says which matches run rate leaves out, and what counting them the ICC way would change: the side batting first gets the par score over the overs the chase lasted. */
@@ -275,7 +275,7 @@ function build(text: string, guild: string): { s: State; teams: Team[] } {
     orders: [], planned: {}, past: { from, to, entrants: null, notes: [] }, options: starterOptions, submissions: [], version: 0, matches: [],
     entries: teams.map((t, i) => ({ team: i + 1, name: t.name, image: null, playerId: null, playerName: t.owner })), seeds: teams.map((_, i) => ({ seed: i + 1, team: i + 1, group: null, withdrawn: null })) };
   if (labels.has("teams meet") && labels.has("matches per team")) fail("Use either Teams meet or Matches per team, not both.");
-  const rules = new Map([...labels].filter(([k]) => !["tournament", "format", "structure", "finished", "started", "level teams"].includes(k)));
+  const rules = new Map([...labels].filter(([k]) => !["tournament", "format", "structure", "finished", "started", "level teams", "not in the table"].includes(k)));
   // Read in the settings panel's order, because some choices depend on the ones before.
   for (const label of ruleLabels(s)) {
     const value = rules.get(label.toLowerCase()), patch = value === undefined ? null : readWords(s, label, value);
@@ -310,12 +310,19 @@ function build(text: string, guild: string): { s: State; teams: Team[] } {
     s.orders = [order, order.map(x => x + SECOND_STAGE)];
   }
 
+  if (labels.has("not in the table")) {
+    if (structure === "KO") fail("A knockout has no table, so leave out the Not in the table line.");
+    s.past!.unlisted = labels.get("not in the table")!.split(",").map(x => 1 + teams.findIndex(t => [t.short, t.name].some(y => keyOf(x) === keyOf(y))));
+    if (s.past!.unlisted.some(x => !x)) fail("Not in the table: use names from the Teams list, with commas between them.");
+    for (const x of s.past!.unlisted) if (games.some(g => (g.home === x || g.away === x) && !["none", "unplayed", "unfinished"].includes(g.input.kind))) fail(`Not in the table: ${teams[x - 1]!.name} has a match with a result, so it belongs in the table.`);
+  }
+
   const done = structure === "RR" ? s : knockouts(s, of("knockout"));
   const level = structure === "RR" ? levelNow(done) : null;
   if (level) fail(`${list(level.map(x => seedName(s, x)))} are level after every tie-break. Add a line with the order they were given, best first, like "Level teams: ${level.map(x => teams[x - 1]!.short).join(", ")}".`);
   if (!finished(done)) fail("I couldn't work out a champion from those results.");
   const told = done.matches.filter(m => m.result?.asTold).map(m => (isKnockout(m) ? matchLabel(done, m) : `Match ${m.slot + 1}`));
-  done.past!.notes = [...notes, ...differences(done), ...(told.length ? [`${list(told)} ${told.length > 1 ? "are" : "is"} kept as told, though the overs or wickets are unusual.`] : []), ...shortened(done), ...unplayed(done), ...pairings(done)];
+  done.past!.notes = [...notes, ...differences(done), ...(told.length ? [`${list(told)} ${told.length > 1 ? "are" : "is"} kept as told, though the overs or wickets are unusual.`] : []), ...shortened(done), ...uncounted(done, "unfinished"), ...uncounted(done, "unplayed"), ...pairings(done)];
   return { s: done, teams };
 }
 
@@ -345,7 +352,7 @@ export const pastDates = (p: { from: number | null; to: number }) => (p.from ===
 export async function checkPast(db: D1Database, text: string, actor: Actor): Promise<Check> {
   mustOrganize(actor);
   const { s, teams } = build(text, actor.guild), { warnings } = await meet(db, s, teams), w = winnerView(s)!, { runnerUp } = standing(s);
-  return { name: s.name, format: FORMAT_NAMES[s.format], structure: STRUCTURE_NAMES[s.structure], dates: pastDates(s.past!), teams: teams.length, results: s.matches.filter(m => m.result && !m.result.unplayed).length,
+  return { name: s.name, format: FORMAT_NAMES[s.format], structure: STRUCTURE_NAMES[s.structure], dates: pastDates(s.past!), teams: teams.length, results: s.matches.filter(m => m.result && !m.result.uncounted).length,
     champion: w.champion.name, runnerUp: runnerUp === null ? null : entryOf(s, runnerUp)!.name, how: w.how, table: s.structure === "KO" ? null : tableView(s), bracket: bracketView(s), notes: s.past!.notes, warnings };
 }
 

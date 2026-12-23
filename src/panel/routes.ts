@@ -83,9 +83,9 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   "draw.reset": async (c, i) => { await resetDraw(c.db, i.id("tournament"), c.actor); return "Every seed is empty again."; },
 
   result: async (c, i) => {
-    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "", unplayed: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
+    const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "", unplayed: "", unfinished: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
     if (kind === "walkover" && !winner) throw new RuleError("Choose who gets the win.");
-    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "unplayed" ? { kind } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
+    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "unplayed" || kind === "unfinished" ? { kind } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
   },
   "result.accept": async (c, i) => { const id = i.id("submission"), tid = await submissionIn(c, id); return after(c, tid, confirm(c.db, id, c.actor, c.rng), "Score accepted."); },
   "result.reject": async (c, i) => { const id = i.id("submission"); await submissionIn(c, id); await rejectSubmission(c.db, id, c.actor); return "Score thrown out."; },

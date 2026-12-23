@@ -69,7 +69,8 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.
 - **As told.** A score marked `AS TOLD` skips the checks on finished innings. It counts everywhere, including net run rate, and is marked.
-- **Never played.** `NOT PLAYED` keeps a planned league match without counting it: it isn't in anyone's matches and gives no points. `NO RESULT` counts as played and gives the points for a no result. T10 Season 2 has both. The panel's score window offers the same choice for a league match.
+- **Never played or finished.** `NOT PLAYED` and `NOT FINISHED` keep a league match without counting it: it isn't in anyone's matches and gives no points. `NO RESULT` counts as played and gives the points for a no result. T10 Season 2 has both. The panel's score window offers the same choice for a league match.
+- **Not in the table.** A team whose matches all had no result can be left out of the table, as Karachi were in League Cup Season 2. Listed normally, their six abandoned matches would have given them 6 points and a place. They stay in the tournament, get no place or rating, and their opponents' points stand. The table says so.
 - **Never invented:** rounds, seeds, grounds and conditions. Matches are numbered as in the text, and the draw isn't shown. Missing or repeated pairings are pointed out.
 - Nothing is posted to Discord, so adding ten tournaments doesn't fill the channel.
 

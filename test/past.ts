@@ -1,3 +1,5 @@
+import leagueCupPlayoffs from "./fixtures/past/league-cup-2-playoffs.txt?raw";
+import leagueCupLeague from "./fixtures/past/league-cup-2.txt?raw";
 import qualifier from "./fixtures/past/t10-1-qualifier.txt?raw";
 import t10Playoffs from "./fixtures/past/t10-1-playoffs.txt?raw";
 import t10Season2Playoffs from "./fixtures/past/t10-2-playoffs.txt?raw";
@@ -150,3 +152,28 @@ ${t10Season2League}15 | CC | DC | NO RESULT
 60 | DC | RR | NOT PLAYED
 Playoffs
 ${t10Season2Playoffs}`;
+
+export const leagueCup2 = `Tournament: The League Cup, Season 2
+Format: 40 Over
+Structure: Round robin, then playoffs
+Matches per team: 6
+Points: win 2, tie 1, no result 1
+Not in the table: KK
+Started: 2024-11-30
+Finished: 2025-01-03
+Note: All six of Karachi Karazies' matches were abandoned. Each opponent got a point, and Karachi aren't in the organizer's table. The reason isn't recorded.
+Note: DC Chargers v Deccan Dynamite stopped at DC Chargers 15/1 (3.2). Nobody got points for it.
+Note: The app also has a start to Deccan Dynamite v Karachi Karazies, with Deccan 5/0 after 1 over.
+
+${teamsOf("CC", "SS", "SKR", "HH", "CT", "RR", "PS", "BAB", "DD", "DC", "KK")}
+League
+${leagueCupLeague}29 | KK | HH | NO RESULT
+30 | PS | KK | NO RESULT
+31 | DC | KK | NO RESULT
+32 | BAB | KK | NO RESULT
+33 | DD | KK | NO RESULT
+34 | SS | KK | NO RESULT
+35 | DC | DD | NOT FINISHED
+36 | DC | BAB | NOT PLAYED
+Playoffs
+${leagueCupPlayoffs}`;

@@ -56,7 +56,7 @@ export function announcement(s: State): Announcement {
   const played: [string, string][] = s.past ? [["Played", s.past.from === null ? day(s.past.to) : `${day(s.past.from)} to ${day(s.past.to)}`]] : [];
   return { kind: "announcement", head: head(s, s.past ? "Past tournament" : "New tournament"), banner: s.image,
     facts: [...played, ["Match format", FORMAT_NAMES[s.format]], ["Structure", STRUCTURE_NAMES[s.structure]], ["Teams", String(s.seeds.length || s.entries.length)],
-      ...(s.past ? [["Matches", String(s.matches.filter(m => m.away !== null && !m.result?.unplayed).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
+      ...(s.past ? [["Matches", String(s.matches.filter(m => m.away !== null && !m.result?.uncounted).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
       ...(gamesEach(s) === null ? [] : [["Matches per team", String(gamesEach(s))] as [string, string]]), ...(each ? [["Qualify", each] as [string, string]] : []), ...(style !== "semis" ? [["Playoffs", PLAYOFF_STYLES[style]] as [string, string]] : []), ...(s.structure !== "RR" && s.settings.finalGames > 1 ? [["Final", `Best of ${s.settings.finalGames}`] as [string, string]] : [])],
     groups: groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
       : [{ title: null, teams: s.entries.map(e => ({ id: e.team, name: e.name, player: e.playerName, image: e.image })) }] };
@@ -94,8 +94,15 @@ export function resultView(s: State, m: Match, r: Result = m.result!, pending = 
 
 export const signed = (n: number) => { const t = Math.abs(n).toFixed(3); return t === "0.000" ? t : (n < 0 ? "-" : "+") + t; };
 
-/** Says which shortened matches don't count towards net run rate. */
+/** Says which teams the table leaves out, and which shortened matches net run rate does. */
 function leftOut(s: State): string | null {
+  return [unlisted(s), shortenedOut(s)].filter(Boolean).join(" ") || null;
+}
+function unlisted(s: State): string | null {
+  const names = (s.past?.unlisted ?? []).map(x => seedName(s, x));
+  return names.length ? `Not in the table: ${names.join(", ")}. None of their matches had a result.` : null;
+}
+function shortenedOut(s: State): string | null {
   const all = s.matches.filter(m => m.result?.shortened && !needsWinner(m) && counts(s, m));
   if (all.length > 3) return `${all.length} matches were shortened, so they are left out of net run rate.`;
   return all.map(m => `${matchLabel(s, m)}, ${seedName(s, m.home)} v ${seedName(s, m.away!)}, was shortened, so it is left out of net run rate.`).join(" ") || null;

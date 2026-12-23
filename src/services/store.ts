@@ -20,8 +20,9 @@ export type Submission = { id: number; matchId: number; result: Result; byId: st
 /**
  * What is known of a tournament played before it was added here. entrants are the playoff teams in the order they
  * were placed, whatever the table says. from and to are when it was played. notes say what is unusual about the record.
+ * unlisted teams are left out of the table, because none of their matches had a result. Their opponents' matches still count.
  */
-export type Past = { from: number | null; to: number; entrants: number[] | null; notes: string[] };
+export type Past = { from: number | null; to: number; entrants: number[] | null; notes: string[]; unlisted?: number[] };
 export type State = {
   id: number; guild: string; name: string; format: Format; structure: Structure; settings: Settings; teamCount: number | null;
   status: "setup" | "active" | "finished" | "cancelled"; archived: boolean; image: number | null; finishedAt: number | null;

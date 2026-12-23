@@ -110,9 +110,10 @@ Playoffs
 | `AS TOLD` | The score is right but breaks the usual rules, like an innings that ended early |
 | `F/O`, `DRAW`, `TIE` | A Test's follow-on, draw or tie |
 | `WALKOVER AA`, `NO RESULT` | No scores: `5 | AA | BB | NO RESULT` |
-| `NOT PLAYED` | A league match that was planned but never happened. It isn't in the table and nobody gets points. `NO RESULT` counts as played, for the points you give a no result |
+| `NOT PLAYED`, `NOT FINISHED` | A league match that never happened, or was started and left. It isn't in the table and nobody gets points. `NO RESULT` counts as played, for the points you give a no result |
 | `THROUGH AA` | After `NO RESULT` in a knockout: who went on |
 
+- `Not in the table: CC` leaves out a team that had no match with a result, such as one whose matches were all abandoned. It stays in the list of teams, without a place or a rating, and its opponents keep their points.
 - `Level teams: BB, AA` gives the order, best first, of teams that no tie-break splits. `Note: ...` keeps a remark with the tournament. Lines starting with `#` are ignored.
 - If the playoffs didn't follow from the table, they are kept as they were played, with a note saying so.
 

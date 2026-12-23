@@ -1,0 +1,12 @@
+# The League Cup, Season 2: final league table from the organizer's screenshot (sent 2026-12-24). Use it to check the results.
+# team | played | won | lost | no result | points | net run rate | went through
+CC | 6 | 6 | 0 | 0 | 12 | +1.40 | yes
+SS | 6 | 5 | 0 | 1 | 11 | +1.35 | yes
+SKR | 6 | 5 | 1 | 0 | 10 | +1.65 | yes
+HH | 6 | 3 | 2 | 1 | 7 | +1.22 | yes
+CT | 6 | 3 | 3 | 0 | 6 | +0.88 | no
+RR | 6 | 2 | 4 | 0 | 4 | +0.02 | no
+PS | 6 | 1 | 4 | 1 | 3 | -2.15 | no
+BAB | 5 | 0 | 4 | 1 | 1 | -2.41 | no
+DD | 5 | 0 | 4 | 1 | 1 | -2.59 | no
+DC | 4 | 0 | 3 | 1 | 1 | -3.58 | no

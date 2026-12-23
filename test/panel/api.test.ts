@@ -85,6 +85,8 @@ describe("one tournament's page", () => {
     const v = (await x.web.get(`/t/${x.tid}`)).body;
     expect(v.matches.find((q: any) => q.id === m.id).result).toMatchObject({ kind: "unplayed", text: "Never played" });
     expect(v.table.groups[0].rows.map((r: any) => [r.played, r.noResult, r.points])).toEqual([[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+    await x.web.act("result", { match: m.id, kind: "unfinished" });
+    expect((await x.web.get(`/t/${x.tid}`)).body.matches.find((q: any) => q.id === m.id).result).toMatchObject({ kind: "unfinished", text: "Never finished, not counted" });
   });
   test("level teams are offered for ordering", async () => {
     const x = await open({ teams: 3 });

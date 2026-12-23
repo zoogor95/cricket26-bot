@@ -31,7 +31,7 @@ export function tables(s: State): GroupTable[] {
   if (s.structure === "KO") return [];
   const played = (all: Match[]) => all.filter(m => m.result && counts(s, m)).map(m => ({ home: m.home, away: m.away!, result: m.result! }));
   const make = (stage: GroupTable["stage"], group: number | null, all: number[], carried: Match[] = []): GroupTable => {
-    const seeds = all.filter(x => s.seeds.find(q => q.seed === x)!.withdrawn !== "void"), orders = s.orders.flat();
+    const seeds = all.filter(x => s.seeds.find(q => q.seed === x)!.withdrawn !== "void" && !s.past?.unlisted?.includes(x)), orders = s.orders.flat();
     // When all but one team has withdrawn, no matches count and the group is over.
     const made = s.matches.filter(m => m.stage === stage && m.group === group), matches = made.filter(m => counts(s, m));
     const manual = stage === "second" ? orders.filter(x => x > SECOND_STAGE).map(x => x - SECOND_STAGE) : orders;
