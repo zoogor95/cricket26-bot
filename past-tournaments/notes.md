@@ -131,12 +131,39 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete
 
 ## 13. T20 Season 8
-- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05 (take the dates from the first match and the final)
+- From the organizer's scoring app: The League, Vancouver, tour ID squf5473. Only one date shown: 2025-05-05. The first match was on 2025-05-08 and the final on 2025-07-12: use those
 - Champion: Mumbai Mahayoddhas (their first title). Runner-up: Surrey Knight Riders
 - Player of the tournament: none set
 - 9 teams, final table in season-8-table.txt; top four went through
 - The table fits a single round robin (36 matches) with 33 played. The 3 missing must be Punjab v Houston, Punjab v Bay Area and Punjab v Karachi, with no points given: Punjab probably dropped out
-- Still needed: results, playoffs
+- Karachi v Punjab was started (Karachi 137/6 after 14 overs, 2025-05-25) but never finished
+- All 33 results are in season-8.txt. Order, wins, losses, points and net run rates match the table for all 9 teams
+- Playoffs were IPL style (season-8-playoffs.txt)
+- Complete
+
+## 14. T10 Super Clash, Season 3
+- From the organizer's scoring app: "T10 Super Clash S3", The League, Vancouver, tour ID qceo8073. No dates shown there. The first match was on 2025-07-23 and the final on 2025-09-12
+- The third T10 season, after T10 Smash Season 1 and T10 Season 2
+- Champion: Mumbai Mahayoddhas. Runner-up: Surrey Knight Riders
+- Player of the tournament: none set
+- 6 teams, final table in t10-3-table.txt; top four went through
+- The table fits a double round robin (30 matches) with 28 played. The 2 missing must be Mumbai v Surrey (once) and Mumbai v Bay Area (once), with no points given
+- Karachi started too: lost to Surrey by 45 runs, and a match with Mumbai stopped at 31/1. The app has both outside Group A and Karachi aren't in the table: they probably dropped out, and their matches don't count
+- All 28 results are in t10-3.txt. Order, wins, losses, points and net run rates match the table for all 6 teams
+- Playoffs were IPL style (t10-3-playoffs.txt). The app says Mumbai won the final by 13; the scores make it 12, and the scores are kept
+- Complete
+
+## 15. 40 Over, Season 3
+- From the organizer's scoring app: "40over Season 3", The League, Vancouver, tour ID cewi1155. No dates shown there. The first match was on 2025-08-30 and the final on 2025-11-05
+- The third 40-over tournament, after Super 40 Season 1 and League Cup Season 2
+- Champion: Coventry Crusaders. Runner-up: Rajasthan Raptors
+- Player of the tournament: none set
+- 8 teams, table in 40-over-3-table.txt (no marks for who went through). Punjabi Patanders (PP) are new and not the same team as Punjab Stars: both are in the table. Owner: Harshaib (organizer, 2026-12-24)
+- The table fits 4 matches a team (16) with 13 played. The 3 missing would all be Calgary's: v Rajasthan, Punjab Stars and Surrey, so Calgary probably dropped out: they beat Coventry, and their match with Surrey stopped at 17/4 after 3.4 overs
+- All 13 results are in 40-over-3.txt. Order, wins, losses, points and net run rates match the table for all 8 teams
+- Semi-finals and final are in 40-over-3-playoffs.txt: 1st Rajasthan v Punjab Stars, 2nd Mumbai v 4th Coventry
+- Punjab Stars finished 7th but played the semi-final where 3rd-placed Punjabi Patanders were due. Patanders probably dropped out, by the rule for gaps below
+- Complete
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
