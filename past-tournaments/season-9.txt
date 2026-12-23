@@ -1,0 +1,26 @@
+# T20 Season 9, league (round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them. SRF is San Remo Facebook Party.
+# 2026-01-12, Headingley
+1 | PS 63/10 (11.1) | SRF 64/8 (15)
+# 2026-01-12, Old Trafford
+2 | CT 104/9 (20) | HH 42/10 (11.2)
+# 2026-01-13, Edgbaston
+3 | CT 152/8 (20) | SRF 30/10 (6.1)
+# 2026-01-14, Headingley
+4 | CC 36/10 (9.2) | CT 39/0 (3.4)
+# 2026-01-15, Trent Bridge
+5 | MM 126/9 (20) | BAB 42/10 (13.3)
+# 2026-01-16, The Oval
+6 | CC 54/10 (13.3) | HH 55/8 (9)
+# 2026-01-17, The Oval
+7 | BAB 41/10 (12.1) | CT 42/1 (4.1)
+# 2026-01-17, Sophia Gardens
+8 | MM 83/10 (15.1) | HH 19/10 (6.5)
+# 2026-01-18, Trent Bridge
+9 | MM 103/10 (19.3) | PS 43/10 (9.5)
+# 2026-01-18
+10 | MM 166/8 (20) | SRF 54/10 (8.4)
+# 2026-01-20, Headingley
+11 | PS 22/10 (8) | CT 24/1 (1.3)
+# 2026-01-21, Sophia Gardens
+12 | MM 113/10 (19.3) | CC 116/5 (10.1)
