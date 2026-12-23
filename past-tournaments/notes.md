@@ -43,7 +43,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Round two (t10-1-round-2.txt) was played by Beast Bashers, Coventry, Surrey, Calgary, Karachi and BAY AREA, not Punjab, although Punjab's recorded results were better. Confirmed: Punjab was left out after round one (the organizer doesn't remember why), Bay Area went in, and so Karachi played Rajasthan in the qualifier. Three Bay Area matches were abandoned
 - Champion: Surrey Knight Riders. Runner-up: Beast Bashers (final 2-0, the second game in a Super Over). See t10-1-playoffs.txt
 - Played from 2024-01-29 to 2024-02-18
-- Semi-finals were Beast Bashers v Karachi and Surrey v Coventry, as played. No simple scoring of abandoned matches gives those pairings from the table: with no points Coventry are 4th and would meet Beast Bashers; with 1 point each Bay Area go through instead of Karachi. They fit only if Bay Area's opponents got a point and Bay Area did not. The organizer has not said how abandoned matches were scored
+- Bay Area's abandoned matches were forfeits: they gave away the points, so the opponent gets the win (organizer, 2026-12-24). With that, round two is Beast Bashers 8 points, Surrey 8, Coventry 6, Karachi 4, Calgary 2, Bay Area 2, and the semi-finals (Beast Bashers v Karachi, Surrey v Coventry) are exactly 1st v 4th and 2nd v 3rd
+- The same is taken for round one, Bay Area v Punjab: a win for Punjab. It changes nobody's place
 - Complete: ready to add to the bot
 
 ## 5. Super 40, Season 1
