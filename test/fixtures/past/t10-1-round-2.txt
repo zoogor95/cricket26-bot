@@ -10,5 +10,5 @@
 38 | KK 67/10 (6.5) | BAB 69/2 (6.1)
 39 | CC 115/5 (10) | KK 92/10 (7.3)
 40 | CC 137/9 (10) | SKR 138/6 (9.1)
-# Abandoned, no scores: BAB v CC, BAB v CT, BAB v SKR.
+# Forfeited by BAB, no scores, win to the other side: BAB v CC, BAB v CT, BAB v SKR.
 45 | KK 87/10 (10) | SKR 93/3 (5.5)

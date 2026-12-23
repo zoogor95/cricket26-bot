@@ -62,7 +62,7 @@ New settings. All lock like the ones beside them.
 The organizer pastes or uploads one text: the rules, the teams with their short names and owners, and the results in the order played. **Check it** shows the table, champion, runner-up, new teams and anything odd, and saves nothing. **Add it** saves everything or nothing. In Discord, `/tournament past` does the same with a file. The README describes the text.
 
 - Rules use the same words as the Settings page.
-- **As it happened.** The playoffs are stored as recorded. The table never redraws them, and any difference is written down with the tournament. That covers Season 3, where Seattle went straight to the final from second place on net run rate, and T10 Smash, where Punjab was left out after round one and the semi-finals don't follow from the table however abandoned matches are scored.
+- **As it happened.** The playoffs are stored as recorded. The table never redraws them, and any difference is written down with the tournament. That covers Season 3, where Seattle went straight to the final from second place on net run rate, and T10 Smash, where Punjab was left out after round one.
 - **Dates.** The finish date is required, because the ranking follows it. It is kept if a result is corrected later. The start date is optional.
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.
