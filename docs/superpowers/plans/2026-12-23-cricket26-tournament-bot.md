@@ -111,7 +111,7 @@ test.each(["180/11 (20)", "180/5 (18.6)", "180/5 (20.1)", "180/5", "-4/2 (3)", "
 **Files:** Create `src/core/settings.ts`, `src/core/conditions.ts`; Test alongside
 
 **Interfaces (produces):**
-- `Settings` with defaults `double=false, playoffTeams=4, groupCount=null, qualifiers=2, randomDraw=true, thirdPlace=false, points, opponentConfirms=true, unconfirmedHours=24, autoConfirm=false, broadcastResults=false, conditions=true, regions=[], noSmall=false`; `validate(s, structure, f, teamCount): void`; `changedLocks(a, b): Set<"fixtures" | "points">`
+- `Settings` with defaults `double=false, playoffTeams=4, groupCount=null, qualifiers=2, randomDraw=true, thirdPlace=false, points, opponentConfirms=true, unconfirmedHours=24, autoConfirm=false, broadcastResults=false, conditions=true, regions=[], noSmall=false, conditionsLocked=false`; `validate(s, structure, f, teamCount): void`; `changedLocks(a, b): Set<"fixtures" | "points">`
 - `Options` (shape of `game-options.json`); `Conditions = { venue; pitch; age; cracks; hardness }`; `generate(o: Options, rng, filter: { regions: string[]; noSmall: boolean }, used?: string[], venue?: string): Conditions`
 
 - [ ] **Step 1:** Failing tests: each limit in the spec's settings table accepts its ends and rejects one past them; 8 playoff teams with 6 teams throws; a win must be worth the most; the options file has 70 different grounds; no ground repeats until all are used; a requested ground is kept; England only never gives another country; leaving out smaller grounds never gives a marked one; a filter with no grounds throws; over 5,000 draws dusty is commoner in India than England and every pitch type appears in both; an unknown country uses even weights.
@@ -135,7 +135,7 @@ test.each(["180/11 (20)", "180/5 (18.6)", "180/5 (20.1)", "180/5", "-4/2 (3)", "
 
 **Files:** Create `src/services/results.ts`, `transfer.ts`; Test `test/services/results.test.ts`, `transfer.test.ts`
 
-**Interfaces (produces):** `submit(db, matchId, result, actor): Promise<{ status: "recorded" | "pending"; events: Event[] }>`; `confirm`, `dispute` (by submission id); `voidResult`, `decide(db, matchId, side, actor)`, `settleOrder(db, tid, teamIds, actor)`, `setConditions`, `reroll`; `importTournament(db, guildId, data, members, actor)`; `Event = { type: "round" | "table" | "won" | "needsOrganizer"; ... }`
+**Interfaces (produces):** `submit(db, matchId, result, actor): Promise<{ status: "recorded" | "pending"; events: Event[] }>`; `confirm`, `dispute` (by submission id); `voidResult`, `decide(db, matchId, side, actor)`, `settleOrder(db, tid, teamIds, actor)`, `setConditions`, `reroll(db, matchId | "all", ...)`, all refused while `conditionsLocked`; `importTournament(db, guildId, data, members, actor)`; `Event = { type: "round" | "table" | "won" | "needsOrganizer"; ... }`
 
 - [ ] **Step 1:** Failing tests:
   - All four structures play to a champion for every valid team count up to 16 with random valid results, in random order within a stage.
@@ -174,7 +174,7 @@ test.each(["180/11 (20)", "180/5 (18.6)", "180/5 (20.1)", "180/5", "-4/2 (3)", "
 
 **Interfaces (produces):** `verify(request, publicKey): Promise<boolean>`; `handle(interaction, env, ctx): Promise<Response>`; `isOrganizer(member, guild): boolean`
 
-Commands as in the spec. Organizer: `/setup`, `/tournament`, `/team`, `/fixtures generate`, `/draw next|reset`, `/table settle`, `/result void|walkover|noresult|shortened|decide`, `/conditions reroll|set|options`. Organizer or participant: `/result submit|edit`. Everyone: `/table show`, `/fixtures view`, `/bracket`, `/matches mine`, `/result history`, `/cabinet team|all`, `/conditions generate`.
+Commands as in the spec. Organizer: `/setup`, `/tournament`, `/team`, `/fixtures generate`, `/draw next|reset`, `/table settle`, `/result void|walkover|noresult|shortened|decide`, `/conditions reroll|reroll-all|lock|set|options`. Organizer or participant: `/result submit|edit`. Everyone: `/table show`, `/fixtures view`, `/bracket`, `/matches mine`, `/result history`, `/cabinet team|all`, `/conditions generate`.
 
 - [ ] **Step 1:** Failing tests: a bad signature gets 401; Discord's PING is answered; organizer commands refuse others; a `RuleError` becomes a private reply; pickers return at most 25 choices; names cannot trigger `@everyone`; a 403 or 404 when posting leaves the result saved and tells the organizer; an unconfirmed result is flagged or auto-confirmed once, 24 hours after entry; a disputed one never auto-confirms.
 - [ ] **Step 2:** Run, expect FAIL. **Step 3:** Implement. Answer within 3 seconds and finish slower work with `ctx.waitUntil`. Score entry is a pop-up form with at most 5 fields: two innings labelled "Batted first" and "Batted second" for limited overs, then buttons if a Super Over winner is needed; four innings in batting order plus the outcome for Tests. Button ids carry the submission id. The scheduled job runs unconfirmed results and `runCardJobs`. **Step 4:** Run, expect PASS. **Step 5:** Commit.

@@ -3,5 +3,6 @@
   "name": "cricket26-bot",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
-  "browser": { "binding": "BROWSER" }
+  "browser": { "binding": "BROWSER" },
+  "d1_databases": [{ "binding": "DB", "database_name": "cricket26", "migrations_dir": "migrations" }]
 }

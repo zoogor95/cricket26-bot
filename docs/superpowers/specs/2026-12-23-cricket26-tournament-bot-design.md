@@ -110,6 +110,7 @@ The maximum is 16 teams. The minimum is 2 unless stated. The bot refuses a 17th 
 | Venue and conditions | On or off | On |
 | Ground regions | Any one or more countries, such as only England | All |
 | Leave out smaller grounds | On or off | Off |
+| Lock venues and conditions | On or off, for the whole tournament | Off |
 | Result card style | Night stadium or Broadcast | Night stadium |
 | Unconfirmed result | Alert the organizer, or confirm automatically, after 1 to 72 hours | Alert after 24 hours |
 
@@ -177,6 +178,7 @@ In any knockout, a match with no result is replayed or decided by the organizer.
 - Venues do not repeat within a tournament until every venue has been used. **(call)**
 - Picks lean towards what suits the venue's region, such as dusty pitches in India and grassy ones in England, but any pitch remains possible. **(call)**
 - An organizer can reroll or set a match's conditions until it has a result. Changes are recorded in the history.
+- An organizer can redraw every match not yet played in one go, or lock venues and conditions for the whole tournament. While locked, none can be rerolled, set or redrawn. New knockout matches still get theirs when they are created.
 - `/conditions generate` works for anyone, anywhere in the server, without a tournament. Venue, region, leaving out smaller grounds and match format are optional. A Reroll button draws again. Nothing is saved.
 - The starter lists are in `game-options.json`. They came from the organizer. Organizers add or remove options with `/conditions options`. Removing one never changes existing fixtures.
 

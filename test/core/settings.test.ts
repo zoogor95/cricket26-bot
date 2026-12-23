@@ -8,7 +8,7 @@ const check = (change: Partial<Settings>, structure: Structure = "RR", teams = 8
 test("defaults", () => {
   expect(base).toEqual({ double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
     points: { win: 2, tie: 1, draw: 0, noResult: 1, loss: 0 }, opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false,
-    broadcastResults: false, conditions: true, regions: [], noSmall: false });
+    broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false });
   expect(defaultSettings("TEST").points.win).toBe(12);
 });
 

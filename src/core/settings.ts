@@ -5,12 +5,12 @@ import { suggestGroups } from "./schedule.ts";
 export type Settings = {
   double: boolean; playoffTeams: number; groupCount: number | null; qualifiers: number; randomDraw: boolean; thirdPlace: boolean;
   points: Points; opponentConfirms: boolean; unconfirmedHours: number; autoConfirm: boolean; broadcastResults: boolean;
-  conditions: boolean; regions: string[]; noSmall: boolean;
+  conditions: boolean; regions: string[]; noSmall: boolean; conditionsLocked: boolean;
 };
 
 export const defaultSettings = (f: Format): Settings => ({
   double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
-  opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false,
+  opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
 });
 
 const MINIMUM: Record<Structure, number> = { RR: 2, RR_PLAYOFFS: 4, GROUPS_KO: 6, KO: 2 };
