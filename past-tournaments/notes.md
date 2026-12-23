@@ -97,7 +97,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - 8 teams in one table: Seattle Strikers, Calgary Titans, Deccan Dynamite, Rajasthan Raptors, Houston Hitters, Punjab Stars, Coventry Crusaders, DC Chargers. The table is in t10-2-table.txt
 - It fits a double round robin of 56 with 52 played, one of them a tie between Coventry and DC Chargers (1 point each, no Super Over). Four were not played: DC Chargers miss 3, Rajasthan 2, Punjab 2, Coventry 1
 - Top four went through (marked Q)
-- Still needed: how the playoffs worked, results, dates, what happened with the four matches not played
+- Played from 2024-10-12 to 2024-11-07. League results are in t10-2.txt, playoffs in t10-2-playoffs.txt
+- IPL-style playoffs: Qualifier 1 (1st v 2nd), Eliminator (3rd v 4th), Qualifier 2 (shown as "Semi Final"), final
+- Not played: Coventry v Rajasthan once, DC Chargers v Punjab twice, DC Chargers v Rajasthan once. Reason asked, not answered. Nobody got points
+- Match 15, Coventry v DC Chargers: DC never batted, marked as a tie, 1 point each. The same "Run Rate Method" as Super 40 match 13
+- Wins, losses and points match the organizer's table. So do net run rates, except Deccan (+0.41 there, -0.13 from the scores) and DC Chargers (-3.49 there, -2.83 from the scores). Both figures come out exactly if the app counted DC Chargers' 10 overs as 20 in one of their two matches with Deccan. The scores are right; the places don't change
+- Complete: ready to add to the bot
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
