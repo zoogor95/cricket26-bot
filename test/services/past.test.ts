@@ -1,19 +1,21 @@
 import t10Season2Table from "../fixtures/past/t10-2-table.txt?raw";
 import leagueCupTable from "../fixtures/past/league-cup-2-table.txt?raw";
+import season7Table from "../fixtures/past/season-7-table.txt?raw";
 import season6Table from "../fixtures/past/season-6-table.txt?raw";
 import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
-import { announcement, bracketView, tableView, winnerView } from "../../src/cards/views.ts";
+import { announcement, bracketView, fixturesView, tableView, winnerView } from "../../src/cards/views.ts";
 import { cabinet } from "../../src/services/cabinet.ts";
 import { addPast, checkPast } from "../../src/services/past.ts";
 import { finalSeries, matchLabel, standing, tables } from "../../src/services/progress.ts";
-import { rateTournament, runningRanking } from "../../src/services/ranking.ts";
+import { finalPlaces, rateTournament, runningRanking } from "../../src/services/ranking.ts";
 import { resultText, submit, voidResult } from "../../src/services/results.ts";
 import { addTeams, copyTournament, createTournament, setOwner } from "../../src/services/setup.ts";
 import { entryOf, load, seedName, type State } from "../../src/services/store.ts";
+import { statistics } from "../../src/services/stats.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { TEAMS, leagueCup2, season2, season3, season6, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
+import { TEAMS, leagueCup2, season2, season3, season6, season7, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -334,6 +336,54 @@ describe("The League Cup, Season 2", () => {
     await expect(but("Not in the table: KK, DC")).rejects.toThrow("Not in the table: DC Chargers has a match with a result, so it belongs in the table.");
     await expect(but("Not in the table: XX")).rejects.toThrow(/names from the Teams list/);
     expect((await but("")).table!.groups[0]!.rows).toHaveLength(11);
+  });
+});
+
+describe("T20 Season 7", () => {
+  const seedOf = (s: State, short: string) => s.seeds.find(x => seedName(s, x.seed) === TEAMS[short]!.split(" | ")[0])!;
+  test("matches the organizer's table, counting the overs Deccan batted in match 36", async () => {
+    const { s } = await add(season7), v = tableView(s), rows = v.groups[0]!.rows, theirs = theirTable(season7Table);
+    expect(rows.map(r => [shortNames.get(r.team.name), r.played, r.won, r.lost, r.points].join(" "))).toEqual(theirs.map(t => t.slice(0, 5).join(" ")));
+    expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![5])) > 0.0051).map(r => `${r.team.name} ${r.rate}`)).toEqual([]);
+    expect(v.note).toBe("Not in the table: Surrey Knight Riders. Their matches don't count.");
+    expect(s.past!.notes.slice(3)).toEqual(["Match 36 is kept as told, though the overs or wickets are unusual.",
+      "Never played, so nobody got points: Bay Area Battalions v Coventry Crusaders (twice), Bay Area Battalions v Calgary Titans."]);
+    expect((await checkPast(db, season7, organizer(newGuild()))).results).toBe(44);
+  });
+  test("a team that isn't counted keeps its matches in view, and out of every record", async () => {
+    const { s, guild, tid } = await add(season7), skr = seedOf(s, "SKR"), sections = fixturesView(s).sections;
+    expect(skr.withdrawn).toBe("void");
+    expect(sections.map(x => [x.title, x.matches.length])).toEqual([["League matches", 42], ["Cancelled matches, not counted", 12], ["Qualifier 1", 1], ["Eliminator", 1], ["Qualifier 2", 1], ["Replacement qualifier", 1], ["Final", 1]]);
+    expect(sections[1]!.matches[0]).toMatchObject({ scores: ["140/9 (20)", "134/9 (20)"], note: "Surrey Knight Riders won by 6 runs" });
+    expect(rateTournament(s).size).toBe(7);
+    expect(await cabinet(db, guild, skr.team!)).toMatchObject({ won: 0, lost: 0 });
+    expect(await cabinet(db, guild, seedOf(s, "CC").team!)).toMatchObject({ won: 4, lost: 6 });
+    const stats = await statistics(db, guild, { tournament: tid });
+    expect(stats.averages.map(a => a.team.name)).not.toContain("Surrey Knight Riders");
+    expect(stats.lowest.map(x => x.runs)).not.toContain(41);
+  });
+  test("the replacement match decides who meets Rajasthan in the final", async () => {
+    const { s, org, again } = await add(season7), name = (short: string) => seedOf(s, short).seed;
+    expect(ends(s)).toEqual(["Calgary Titans", "Rajasthan Raptors"]);
+    expect(bracketView(s)!.rounds.map(r => [r.title, r.matches.map(m => `${m!.name ?? ""}:${m!.note}`)])).toEqual([
+      ["First playoffs", ["Qualifier 1:Rajasthan Raptors won by 58 runs", "Eliminator:Punjab Stars won by 76 runs"]],
+      ["Qualifier 2", ["Qualifier 2:Deccan Dynamite won by 8 wickets", "Replacement qualifier:Calgary Titans won by 36 runs"]],
+      ["Final", [":Calgary Titans won by 75 runs"]]]);
+    expect(["CT", "RR", "PS", "DD"].map(x => finalPlaces(s).get(name(x)))).toEqual([1, 2, 3, 4]);
+    // Correcting its score afterwards keeps everything in place.
+    const m = s.matches.find(x => x.stage === "knockout" && x.round === 2 && x.slot === 1)!, side = m.home === name("CT") ? "home" : "away";
+    const ct = [{ runs: 153, wickets: 9, balls: 120 }], ps = [{ runs: 116, wickets: 10, balls: 108 }];
+    await submit(db, m.id, { kind: "played", score: { battedFirst: side, home: side === "home" ? ct : ps, away: side === "home" ? ps : ct } }, org, seeded(1));
+    expect(ends(await again())).toEqual(["Calgary Titans", "Rajasthan Raptors"]);
+  });
+  test("what doesn't fit is refused", async () => {
+    const org = organizer(newGuild()), swap = (a: string | RegExp, b: string) => checkPast(db, season7.replace(a, b), org);
+    await expect(swap(" | REPLACEMENT", "")).rejects.toThrow(/REPLACEMENT|doesn't follow/);
+    await expect(swap(/^43 .*$/m, "43 | RR 152/9 (20) | PS 116/10 (18) | REPLACEMENT")).rejects.toThrow("Match 43: a REPLACEMENT is between the side that lost Qualifier 2 and the side that lost the Eliminator.");
+    await expect(swap("Playoff style: Qualifiers and Eliminator (IPL)", "Playoff style: Step by step")).rejects.toThrow(/REPLACEMENT is only for .*IPL/);
+    await expect(swap("1 | RR 112/10 (16.3) | DD 74/10 (15.4)", "1 | RR 112/10 (16.3) | DD 74/10 (15.4) | REPLACEMENT")).rejects.toThrow(/Match 1: .*playoffs/);
+    await expect(swap("Not counted: SKR", "Not counted: CT")).rejects.toThrow("Not counted: Calgary Titans played in the playoffs, so its matches count.");
+    await expect(swap("Not counted: SKR", "Not counted: XX")).rejects.toThrow(/names from the Teams list/);
   });
 });
 

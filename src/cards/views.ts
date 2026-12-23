@@ -3,10 +3,9 @@ import { other, type Format, type Result, type Side } from "../core/model.ts";
 import { formatInnings } from "../core/score.ts";
 import { gamesEach } from "../core/settings.ts";
 import type { Cabinet } from "../services/cabinet.ts";
-import { PLAYOFF_NAMES } from "../core/bracket.ts";
 import { SITTING_OUT, type Ranked } from "../services/ranking.ts";
 import type { Average, HighLow, Stats } from "../services/stats.ts";
-import { counts, finalRound, finalSeries, matchLabel, needsWinner, playoffStyle, roundName, sectionName, standing, tables, wonBy } from "../services/progress.ts";
+import { counts, finalRound, finalSeries, listed, matchLabel, needsWinner, playoffNames, playoffStyle, roundName, sectionName, standing, tables, wonBy } from "../services/progress.ts";
 import { headline } from "../services/results.ts";
 import { conditionsText, entryOf, seedName, started, type Match, type State } from "../services/store.ts";
 
@@ -56,7 +55,7 @@ export function announcement(s: State): Announcement {
   const played: [string, string][] = s.past ? [["Played", s.past.from === null ? day(s.past.to) : `${day(s.past.from)} to ${day(s.past.to)}`]] : [];
   return { kind: "announcement", head: head(s, s.past ? "Past tournament" : "New tournament"), banner: s.image,
     facts: [...played, ["Match format", FORMAT_NAMES[s.format]], ["Structure", STRUCTURE_NAMES[s.structure]], ["Teams", String(s.seeds.length || s.entries.length)],
-      ...(s.past ? [["Matches", String(s.matches.filter(m => m.away !== null && !m.result?.uncounted).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
+      ...(s.past ? [["Matches", String(s.matches.filter(m => counts(s, m) && !m.result?.uncounted).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
       ...(gamesEach(s) === null ? [] : [["Matches per team", String(gamesEach(s))] as [string, string]]), ...(each ? [["Qualify", each] as [string, string]] : []), ...(style !== "semis" ? [["Playoffs", PLAYOFF_STYLES[style]] as [string, string]] : []), ...(s.structure !== "RR" && s.settings.finalGames > 1 ? [["Final", `Best of ${s.settings.finalGames}`] as [string, string]] : [])],
     groups: groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
       : [{ title: null, teams: s.entries.map(e => ({ id: e.team, name: e.name, player: e.playerName, image: e.image })) }] };
@@ -65,7 +64,7 @@ export function announcement(s: State): Announcement {
 /** All fixtures, or those that pick chooses. */
 export function fixturesView(s: State, pick: (m: Match) => boolean = () => true, title = "Fixtures"): Fixtures {
   const sections = new Map<string, Fixtures["sections"][number]>();
-  for (const m of s.matches.filter(m => pick(m) && (counts(s, m) || m.away === null))) {
+  for (const m of s.matches.filter(m => pick(m) && (listed(s, m) || m.away === null))) {
     const name = sectionName(s, m), section = sections.get(name) ?? { title: name, resting: [], matches: [] };
     if (m.away === null) section.resting.push(team(s, m.home).name); else section.matches.push(line(s, m));
     sections.set(name, section);
@@ -100,7 +99,8 @@ function leftOut(s: State): string | null {
 }
 function unlisted(s: State): string | null {
   const names = (s.past?.unlisted ?? []).map(x => seedName(s, x));
-  return names.length ? `Not in the table: ${names.join(", ")}. None of their matches had a result.` : null;
+  const cancelled = s.past ? s.seeds.filter(x => x.withdrawn === "void").map(x => seedName(s, x.seed)) : [];
+  return [...(names.length ? [`Not in the table: ${names.join(", ")}. None of their matches had a result.`] : []), ...(cancelled.length ? [`Not in the table: ${cancelled.join(", ")}. Their matches don't count.`] : [])].join(" ") || null;
 }
 function shortenedOut(s: State): string | null {
   const all = s.matches.filter(m => m.result?.shortened && !needsWinner(m) && counts(s, m));
@@ -123,9 +123,9 @@ export function bracketView(s: State): BracketView | null {
   if (!all.some(m => m.round === 1)) return null;
   const style = playoffStyle(s), last = finalRound(s), games = s.settings.finalGames;
   for (let round = 1; round <= last; round++) {
-    const now = all.filter(m => m.round === round), names = style === "semis" ? null : PLAYOFF_NAMES[style][round - 1]!;
+    const now = all.filter(m => m.round === round), names = style === "semis" ? null : playoffNames(s)[round - 1]!;
     const size = round === last ? Math.max(1, now.length) : names ? names.length : 2 ** (last - round), many = size > 1 && !!names;
-    const title = round === last ? (games > 1 ? `Final, best of ${games}` : "Final") : names ? (many ? "First playoffs" : names[0]!) : size === 8 ? roundName(size) : `${roundName(size)}s`;
+    const title = round === last ? (games > 1 ? `Final, best of ${games}` : "Final") : names ? (many && round === 1 ? "First playoffs" : names[0]!) : size === 8 ? roundName(size) : `${roundName(size)}s`;
     const name = (slot: number) => (round === last ? (games > 1 ? `Game ${slot + 1}` : undefined) : many ? names![slot] : undefined);
     rounds.push({ title, matches: Array.from({ length: size }, (_, slot) => { const m = now.find(x => x.slot === slot), n = name(slot); return m ? { ...line(s, m), ...(n ? { name: n } : {}) } : null; }) });
   }

@@ -163,8 +163,8 @@ export async function saveWhole(db: D1Database, s: State, pool: PoolRow[], known
     // Whoever owned a team in a past tournament owns it now, even if only their name is known.
     ...(s.past ? [db.prepare("UPDATE teams SET owner_name = (SELECT player_name FROM pool WHERE tournament_id = ?1 AND team_id = teams.id) WHERE owner_id IS NULL AND owner_name IS NULL AND id IN (SELECT team_id FROM pool WHERE tournament_id = ?1 AND player_name IS NOT NULL)").bind(id)] : []),
     fillOwners(db, id),
-    db.prepare(`INSERT INTO seeds (tournament_id, seed, team_id, group_no) SELECT ?1, j.value->>'seed', ${team}, j.value->>'group' FROM json_each(?3) j`)
-      .bind(id, actor.guild, JSON.stringify(s.seeds.map(x => ({ seed: x.seed, group: x.group, key: pool.find(p => p.seed === x.seed)?.key ?? null })))),
+    db.prepare(`INSERT INTO seeds (tournament_id, seed, team_id, group_no, withdrawn) SELECT ?1, j.value->>'seed', ${team}, j.value->>'group', j.value->>'withdrawn' FROM json_each(?3) j`)
+      .bind(id, actor.guild, JSON.stringify(s.seeds.map(x => ({ seed: x.seed, group: x.group, withdrawn: x.withdrawn, key: pool.find(p => p.seed === x.seed)?.key ?? null })))),
     insertMatches(db, id, s.matches),
     db.prepare(`INSERT INTO history (guild, tournament_id, match_id, label, at, by_id, by_name, what, before, after)
       SELECT ?1, ?2, (SELECT id FROM matches m WHERE m.tournament_id = ?2 AND m.stage = j.value->>'stage' AND m.round = j.value->>'round' AND ifnull(m.group_no, -1) = j.value->>'group' AND m.slot = j.value->>'slot'),

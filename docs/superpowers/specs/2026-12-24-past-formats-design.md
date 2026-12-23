@@ -71,6 +71,8 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 - **As told.** A score marked `AS TOLD` skips the checks on finished innings. It counts everywhere, including net run rate, and is marked.
 - **Never played or finished.** `NOT PLAYED` and `NOT FINISHED` keep a league match without counting it: it isn't in anyone's matches and gives no points. `NO RESULT` counts as played and gives the points for a no result. T10 Season 2 has both. The panel's score window offers the same choice for a league match.
 - **Not in the table.** A team whose matches all had no result can be left out of the table, as Karachi were in League Cup Season 2. Listed normally, their six abandoned matches would have given them 6 points and a place. They stay in the tournament, get no place or rating, and their opponents' points stand. The table says so.
+- **Not counted.** A past team that left and had its results cancelled uses the same "void" mark as a withdrawal in a live tournament, so tables, statistics, ratings and cabinets already leave it out. Past tournaments also list its matches, under "Cancelled matches, not counted". Surrey in Season 7.
+- **A replacement match.** In Season 7 the winner of Qualifier 2 left before the final, so the side it beat played the beaten Eliminator side for the place. `REPLACEMENT` marks that match, for IPL playoffs in past tournaments only. A live tournament gives the other finalist a walkover instead.
 - **Never invented:** rounds, seeds, grounds and conditions. Matches are numbered as in the text, and the draw isn't shown. Missing or repeated pairings are pointed out.
 - Nothing is posted to Discord, so adding ten tournaments doesn't fill the channel.
 

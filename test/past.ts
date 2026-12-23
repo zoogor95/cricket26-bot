@@ -12,6 +12,8 @@ import season3Playoffs from "./fixtures/past/season-3-playoffs.txt?raw";
 import season3League from "./fixtures/past/season-3.txt?raw";
 import season6Playoffs from "./fixtures/past/season-6-playoffs.txt?raw";
 import season6League from "./fixtures/past/season-6.txt?raw";
+import season7Playoffs from "./fixtures/past/season-7-playoffs.txt?raw";
+import season7League from "./fixtures/past/season-7.txt?raw";
 import test3Results from "./fixtures/past/test-3.txt?raw";
 import super40Playoffs from "./fixtures/past/super-40-1-playoffs.txt?raw";
 import super40League from "./fixtures/past/super-40-1.txt?raw";
@@ -161,7 +163,7 @@ Points: win 2, tie 1, no result 1
 Not in the table: KK
 Started: 2024-11-30
 Finished: 2025-01-03
-Note: All six of Karachi Karazies' matches were abandoned. Each opponent got a point, and Karachi aren't in the organizer's table. The reason isn't recorded.
+Note: All six of Karachi Karazies' matches were abandoned. Each opponent got a point, and Karachi aren't in the organizer's table. They probably dropped out.
 Note: DC Chargers v Deccan Dynamite stopped at DC Chargers 15/1 (3.2). Nobody got points for it.
 Note: The app also has a start to Deccan Dynamite v Karachi Karazies, with Deccan 5/0 after 1 over.
 
@@ -177,3 +179,25 @@ ${leagueCupLeague}29 | KK | HH | NO RESULT
 36 | DC | BAB | NOT PLAYED
 Playoffs
 ${leagueCupPlayoffs}`;
+
+/** The organizer's file keeps Surrey's matches as comments. They come after the others here, from 45. */
+export const season7 = `Tournament: The League, Season 7
+Format: T20
+Structure: Round robin, then playoffs
+Teams meet: Twice
+Playoff style: Qualifiers and Eliminator (IPL)
+Not counted: SKR
+Started: 2025-01-11
+Finished: 2025-02-28
+Note: Surrey Knight Riders played 11 matches, then Coventry Crusaders were given a walkover over them. Surrey probably dropped out. They aren't in the organizer's table, so none of their matches count.
+Note: Deccan Dynamite dropped out after winning Qualifier 2, because of a busy schedule. Calgary Titans took their place by beating Punjab Stars.
+Note: Match 36: Deccan Dynamite's innings ended at 160/9 after 17.2 overs. Net run rate counts the 17.2 overs, as the organizer's table does.
+
+${teamsOf("DD", "RR", "PS", "CT", "CC", "HH", "BAB", "SKR")}
+League
+${season7League.replace(/^# Surrey: s(\d+) \|/gm, (_, n) => `${44 + Number(n)} |`)}56 | CC | SKR | WALKOVER CC
+57 | BAB | CC | NOT PLAYED
+58 | CC | BAB | NOT PLAYED
+59 | BAB | CT | NOT PLAYED
+Playoffs
+${season7Playoffs.replace(/^43 .*$/m, "$& | REPLACEMENT")}`;

@@ -189,7 +189,7 @@ function order(t) {
 
 const filters = { show: "all", team: "" };
 function matches(t) {
-  const games = t.matches.filter(m => m.away && m.counts);
+  const games = t.matches.filter(m => m.away && m.listed);
   if (!games.length) return h("p", { class: "dim" }, "There are no fixtures yet.");
   const list = h("div", { class: "cards" });
   const draw = () => {
@@ -209,7 +209,7 @@ function match(t, m, brief = false) {
     !brief && m.conditions && h("p", { class: "dim small" }, `${m.conditions.venue} · ${conditionsText(m.conditions)}`),
     m.pending && h("div", { class: "wait" }, h("p", { class: "small" }, `${m.pending.status === "disputed" ? "Disputed" : "Waiting to be confirmed"}, entered by ${m.pending.by}: ${m.pending.text}`), h("div", { class: "row" },
       m.pending.own ? h("p", { class: "dim small" }, "You entered this one, so your opponent or another organizer has to confirm it.") : button("Accept", () => act("result.accept", { submission: m.pending.id }), { class: "go" }), button("Throw out", () => act("result.reject", { submission: m.pending.id })))),
-    !brief && !over && h("div", { class: "row" }, button(m.result ? "Edit score" : "Enter score", () => score(t, m), { class: m.result ? "" : "go", disabled: !drawn, title: drawn ? null : "Draw both teams first" }),
+    !brief && !over && m.counts && h("div", { class: "row" }, button(m.result ? "Edit score" : "Enter score", () => score(t, m), { class: m.result ? "" : "go", disabled: !drawn, title: drawn ? null : "Draw both teams first" }),
       !m.result && button("Conditions", () => conditions(t, m), { disabled: t.locked, title: t.locked ? "Conditions are locked in Settings" : null }), button("Copy", () => copy(matchText(t, m)))));
 }
 const matchText = (t, m) => [`**${t.name}: ${m.label}** (${t.formatName})`, ...["home", "away"].map(s => `${m[s].name}${m[s].player ? ` (${m[s].player})` : ""}${m.result?.[s] ? `: ${m.result[s]}` : ""}`),
@@ -263,7 +263,7 @@ function knockouts(t) {
 }
 
 function entries(t) {
-  const on = { tournament: t.id }, row = e => h("div", { class: "row" }, crest({ ...e, id: e.team }, "s46"), h("div", { class: "grow" }, h("p", {}, h("b", {}, e.name), e.withdrawn && h("span", { class: "dim" }, " withdrew")), h("p", { class: "dim small" }, [e.player ?? "No owner yet", t.past ? null : e.seed ? `Seed ${e.seed}` : t.seeds.length > 0 && "Not drawn"].filter(Boolean).join(" · "))),
+  const on = { tournament: t.id }, row = e => h("div", { class: "row" }, crest({ ...e, id: e.team }, "s46"), h("div", { class: "grow" }, h("p", {}, h("b", {}, e.name), e.withdrawn && h("span", { class: "dim" }, t.past ? " matches not counted" : " withdrew")), h("p", { class: "dim small" }, [e.player ?? "No owner yet", t.past ? null : e.seed ? `Seed ${e.seed}` : t.seeds.length > 0 && "Not drawn"].filter(Boolean).join(" · "))),
     button(e.player ? "Change owner" : "Set owner", () => owner(e.team, e.name, e.player)), e.seed === null ? button("Take out", () => act("team.remove", { ...on, team: e.team })) : t.status === "active" && !e.withdrawn && button("Withdraw", () => sure(`Withdraw ${e.name}?`, "This can't be undone. If the team has played fewer than half its matches, its results stop counting. Otherwise its other opponents get walkovers.", "Withdraw", () => act("team.withdraw", { ...on, team: e.team })), { class: "bad" }));
   return h("div", { class: "two" }, h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, `Teams (${t.entries.length})`), t.status !== "cancelled" && !t.past && button("Add teams", () => addTeams(t))), h("div", { class: "panel list" }, t.entries.length ? t.entries.map(row) : h("p", { class: "dim" }, "No teams yet."))),
     t.seeds.length > 0 && !t.past && h("section", { class: "stack" }, h("div", { class: "row apart" }, h("h2", {}, "The draw"), !t.started && t.seeds.some(s => s.id !== null) && button("Reset the draw", () => sure("Empty every seed?", "Every team goes back into the draw.", "Reset the draw", () => act("draw.reset", on)))),

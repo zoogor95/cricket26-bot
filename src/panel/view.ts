@@ -1,7 +1,7 @@
 import { FORMAT_NAMES, STRUCTURE_NAMES, bracketView, fixturesView, tableView, winnerView } from "../cards/views.ts";
 import { formatInnings } from "../core/score.ts";
 import { describeSettings } from "../discord/settings.ts";
-import { counts, levelNow, matchLabel, needsWinner, sectionName, wonBy } from "../services/progress.ts";
+import { counts, levelNow, listed, matchLabel, needsWinner, sectionName, wonBy } from "../services/progress.ts";
 import { pastDates } from "../services/past.ts";
 import { headline, resultText } from "../services/results.ts";
 import { entryOf, seedName, started, type Match, type State } from "../services/store.ts";
@@ -12,7 +12,7 @@ export function tournamentView(s: State, me: string) {
   const match = (m: Match) => {
     const r = m.result, x = s.submissions.find(q => q.matchId === m.id), text = (side: "home" | "away") => r?.score?.[side].map(formatInnings).join(", ") ?? null;
     const winner = r && wonBy(m, r);
-    return { id: m.id, label: matchLabel(s, m), section: sectionName(s, m), superOver: s.format !== "TEST" && (needsWinner(m) || s.settings.leagueSuperOver), knockout: needsWinner(m), stage: m.stage, group: m.group, round: m.round, slot: m.slot, home: team(m.home), away: m.away === null ? null : team(m.away), conditions: m.conditions, counts: counts(s, m), winner,
+    return { id: m.id, label: matchLabel(s, m), section: sectionName(s, m), superOver: s.format !== "TEST" && (needsWinner(m) || s.settings.leagueSuperOver), knockout: needsWinner(m), stage: m.stage, group: m.group, round: m.round, slot: m.slot, home: team(m.home), away: m.away === null ? null : team(m.away), conditions: m.conditions, counts: counts(s, m), listed: listed(s, m), winner,
       result: r && { text: headline(s, m, r), uncounted: !!r.uncounted, kind: r.uncounted ?? (r.walkover ? "walkover" : r.shortened ? "shortened" : r.asTold ? "told" : r.outcome === "none" && !r.score ? "none" : "played"), home: text("home"), away: text("away"), first: r.score?.battedFirst ?? null, outcome: r.outcome, superOver: r.superOver ?? null, through: r.through ?? null, by: r.by ?? null },
       decide: !!r && needsWinner(m) && winner === null, mine: [m.home, m.away].some(q => q !== null && entryOf(s, q)?.playerId === me),
       pending: x ? { id: x.id, by: x.byName, own: x.byId === me, at: x.at, status: x.status, text: resultText(s, m, x.result) } : null };

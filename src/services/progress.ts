@@ -22,6 +22,8 @@ export const needsWinner = (m: Pick<Match, "stage">) => isKnockout(m) || m.stage
 const voided = (s: State, seed: number | null) => s.seeds.find(x => x.seed === seed)?.withdrawn === "void";
 /** Whether a match still counts: byes and games against a team whose results were voided don't. */
 export const counts = (s: State, m: Match) => m.away !== null && (isKnockout(m) || (!voided(s, m.home) && !voided(s, m.away)));
+/** Whether to list a match. A past tournament also lists the ones that were cancelled when a team left. */
+export const listed = (s: State, m: Match) => counts(s, m) || (!!s.past && m.away !== null);
 const busy = (s: State, m: Match) => !!m.result || s.submissions.some(x => x.matchId === m.id);
 
 const seedsIn = (matches: Match[]) => [...new Set(matches.flatMap(m => [m.home, m.away].filter(x => x !== null)))];
@@ -100,6 +102,11 @@ export function playoffStyle(s: State): Playoffs {
   const left = s.seeds.filter(x => (x.withdrawn === null || x.withdrawn === "knockout") && (!second.length || second.includes(x.seed)));
   return left.length < 4 ? "semis" : s.settings.playoffs === "five" && left.length < 5 ? "ipl" : s.settings.playoffs;
 }
+/** The playoff matches of each round, by slot. */
+export function playoffNames(s: State): string[][] {
+  const names = PLAYOFF_NAMES[playoffStyle(s) as keyof typeof PLAYOFF_NAMES];
+  return s.past?.replacement ? names.map((x, i) => (i === 1 ? [...x, "Replacement qualifier"] : x)) : names;
+}
 /** The round the final is in, once the knockouts exist. */
 export const finalRound = (s: State): number => {
   const style = playoffStyle(s);
@@ -124,10 +131,11 @@ export function matchLabel(s: State, m: Match): string {
   }
   if (isFinal(s, m)) return s.settings.finalGames > 1 ? `Final, game ${m.slot + 1}` : "Final";
   const style = playoffStyle(s);
-  return style === "semis" ? `${roundName(inRound(s, "knockout", m.round).length)} ${m.slot + 1}` : PLAYOFF_NAMES[style][m.round - 1]![m.slot]!;
+  return style === "semis" ? `${roundName(inRound(s, "knockout", m.round).length)} ${m.slot + 1}` : playoffNames(s)[m.round - 1]![m.slot]!;
 }
 /** The heading a match is listed under. */
 export function sectionName(s: State, m: Match): string {
+  if (s.past && !counts(s, m)) return "Cancelled matches, not counted";
   if (!needsWinner(m) && s.past) return `${stageName(s, m) ?? "League"} matches`;
   if (m.stage !== "knockout") return matchLabel(s, m);
   if (isFinal(s, m)) return "Final";
@@ -280,7 +288,9 @@ export function advance(s: State, rng: Rng): void {
     walkovers(now);
     const winners = now.map(winnerOf), settled = winners.every(w => w !== null), q = style === "semis" ? null : qualifiers(s);
     const won = (r: number, slot: number) => winnerOf(inRound(s, "knockout", r)[slot]!), lost = (r: number, slot: number) => (won(r, slot) === null ? null : loserOf(inRound(s, "knockout", r)[slot]!));
-    const next = style === "semis" ? (settled ? nextRound(winners as number[]) : null) : playoffRound(style, round + 1, (q as { seeds: number[] }).seeds, won, lost);
+    const again = s.past?.replacement, decider = (r: number, slot: number) => won(r, again && r === 2 ? 1 : slot);
+    const next = style === "semis" ? (settled ? nextRound(winners as number[]) : null) : playoffRound(style, round + 1, (q as { seeds: number[] }).seeds, decider, lost);
+    if (again && round === 1) next?.push({ slot: 1, ...again });
     if (round + 1 === last) syncFinal(round + 1, next && next[0]!); else sync("knockout", round + 1, next);
     if (style === "semis" && now.length === 2 && s.settings.thirdPlace && settled) {
       sync("third", round + 1, now.every(m => m.away !== null) ? [{ slot: 0, home: loserOf(now[0]!), away: loserOf(now[1]!) }] : null);

@@ -29,7 +29,7 @@ function spread(tiers: number[][]): Map<number, number> {
 /** Where every seed finished. Teams knocked out in the same round share their places, and withdrawn teams come last. */
 export function finalPlaces(s: State): Map<number, number> {
   const tiers: number[][] = [], placed = new Set<number>();
-  const add = (seeds: number[]) => { const t = seeds.filter(x => !placed.has(x)); for (const x of t) placed.add(x); if (t.length) tiers.push(t); };
+  const add = (seeds: number[]) => { const t = [...new Set(seeds)].filter(x => !placed.has(x)); for (const x of t) placed.add(x); if (t.length) tiers.push(t); };
   const quit = s.seeds.filter(x => x.withdrawn === "void" || x.withdrawn === "walkovers" || x.withdrawn === "second").map(x => x.seed);
   for (const x of quit) placed.add(x);
 
