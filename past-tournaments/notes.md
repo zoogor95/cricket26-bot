@@ -39,7 +39,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Round one: all 8, round robin. Top 5 go straight to round two. 6th and 7th play a one-match qualifier for the last place. Round two: another round robin between those 6. Then semi-finals and a best-of-three final
 - Both rounds were single round robins. No points carried over
 - Round one is in t10-1-round-1.txt, the qualifier (Karachi beat Rajasthan) in t10-1-qualifier.txt
-- Round one, Bay Area v Punjab was abandoned. With 1 point each, Bay Area would have been 6th, above Karachi and Rajasthan. Those two played the qualifier, which fits only if the abandoned match gave no points. To be confirmed
+- Round one, Bay Area v Punjab was abandoned. The results put Bay Area above Rajasthan either way (on net run rate, -1.641 to -1.653, if it gave no points; by a point if it gave one each), but Rajasthan played the qualifier. Reason to be confirmed. Record what happened
 - Still needed: the rest of the results, dates
 
 ## Wanted later: statistics
