@@ -1,0 +1,18 @@
+# T20 Season 8, league (round robin). From the organizer's screenshots, in the order played. The first side is the one that batted first: a win by wickets means the winner chased.
+# Dates and grounds are in the comment above each match, where the screenshots show them.
+# 2025-05-08, ACA Stadium
+1 | CC 127/9 (20) | SKR 128/5 (15.4)
+# 2025-05-09
+2 | KK 106/10 (15.2) | CC 107/4 (8.2)
+# 2025-05-09, Chennai
+3 | SKR 185/10 (17.1) | HH 70/10 (11)
+# 2025-05-09, Mumbai
+4 | RR 151/9 (20) | HH 125/10 (16.5)
+# 2025-05-10
+5 | MM 170/10 (19.2) | KK 78/10 (11)
+# 2025-05-10, Dharamshala
+6 | CT 115/10 (16.2) | HH 77/10 (11.5)
+# 2025-05-10, Dharamshala
+7 | RR 176/10 (20) | KK 96/10 (10.3)
+# 2025-05-10
+8 | KK 69/10 (8) | SKR 71/2 (4.5)
