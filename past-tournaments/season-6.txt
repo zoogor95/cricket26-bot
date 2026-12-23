@@ -97,3 +97,10 @@
 47 | CT 117/10 (18.5) | PS 108/10 (13.1)
 # 2024-09-09, Ahmedabad
 48 | DC 182/10 (19.3) | RR 173/10 (19.5)
+# 2024-09-09, Arun Jaitley
+49 | PS 165/8 (20) | CC 107/10 (14.4)
+# 2024-09-10, Mohali
+50 | SS 184/9 (20) | BAB 75/10 (13.2)
+# 2024-09-10, Kolkata: BAB 121/9 (20) v DC, no DC innings. The app still shows it as live, so it was never finished, and the table gives nobody points for it.
+# 2024-09-11, Kolkata
+51 | SS 162/8 (20) | KK 109/10 (12.5)
