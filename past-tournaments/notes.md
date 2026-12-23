@@ -148,6 +148,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Player of the tournament: none set
 - 6 teams, final table in t10-3-table.txt; top four went through
 - The table fits a double round robin (30 matches) with 28 played. The 2 missing must be Mumbai v Surrey (once) and Mumbai v Bay Area (once), with no points given
+- Karachi started too: lost to Surrey by 45 runs, and a match with Mumbai stopped at 31/1. The app has both outside Group A and Karachi aren't in the table: they probably dropped out, and their matches don't count
 - Still needed: results, playoffs
 
 ## Rule for gaps
