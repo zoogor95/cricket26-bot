@@ -56,12 +56,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Match 13: Coventry made 254 all out (38), Calgary never batted, and it was marked as a draw. The reason was not given. Taken as a point each; it doesn't change the top four
 - Semi-finals were 1st v 4th and 2nd v 3rd, which fits the table
 - Complete: ready to add to the bot
+- Player of the tournament: Rashid Khan. Most runs: Yashasvi Jaiswal, 298. Most wickets: Kuldeep Yadav, 24 (both Bay Area)
 
 ## 6. IPLxPSL, Season 4 (skipped for now)
 - "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24): sides come from both leagues
 - T20, played after Super 40 Season 1 with different teams: IPL franchises, not the usual ones
 - The organizer will fill this in later, once they remember who owned which franchise
-- Champion: AK or AJ, from the titles tallies below. "MD" was given first, but MD PS's own tallies show no title for MD
+- Champion: AJ (Provoked AJ, owner of Seattle Strikers), from the titles tallies below. "MD" was given first, but MD PS's own tallies show no title for MD
 - Finished between 2024-03-17 (the Super 40 final) and 2024-06-11 (the first tally)
 - Still needed: everything else (franchises and owners, dates, format, results)
 
@@ -217,7 +218,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A ninth tally, posted by MD PS on 2024-06-28, "updated Trophy Cabinet after t20WC", agrees too (9 titles). So the World Cup edition (T20 Season 5) finished on or shortly before 2024-06-28. The T20 trophy missing from the tally before this one is the World Cup winner's
 - A tenth tally, posted by MD PS on 2024-06-11 ("here is Trophy Cabinet of each player", probably the first one), has 8 titles: the ninth's without one T20 trophy for AJ. So AJ won the World Cup edition (T20 Season 5), and Season 4 had finished by 2024-06-11
 - Test 1 was AK's by elimination: Tests 2 and 3 were AJ's and Sammy's, and AK has one Test title
-- Still needed: which of T20 Seasons 1 and 4 was AK's (AJ won the other)
+- MD PS on 2024-03-17, the day of the Super 40 final: "@AK (BAB) is the winner of 40 Over Cup. 3rd tittle for battalions". AK's three titles by then were Test 1, Super 40 and one T20, before Season 4 was played. So AK won T20 Season 1 and AJ won Season 4 (IPLxPSL)
+- All 19 champions are now known. For Test 1 and T20 Seasons 1, 4 and 5 there is only the champion
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
