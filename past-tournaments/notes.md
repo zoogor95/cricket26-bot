@@ -165,6 +165,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Punjab Stars finished 7th but played the semi-final where 3rd-placed Punjabi Patanders were due. Patanders probably dropped out, by the rule for gaps below
 - Complete
 
+## 16. Test Championship 4
+- From the organizer's scoring app: "Test Championship S4", The League, Vancouver, tour ID danf8953. No dates and no winner shown, and the app still offers to start matches: it may be unfinished
+- Teams seen so far: Bay Area Battalions, Calgary Titans, Coventry Crusaders (the list goes on past the edge of the screenshot)
+- Still needed: whether it finished, all teams, format, points, table, results, champion and runner-up
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
