@@ -34,6 +34,10 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2023-12-31 to 2024-01-21
 - Complete: ready to add to the bot
 
+## 4. T10 Smash, Season 1
+- T10. 14 teams in two groups: 8 in Group A, 6 in Group B
+- Still needed: the teams, how it was played, results, dates, owners of new teams
+
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
 - Season 2, matches 38 and 39 were tied in the league and decided by a Super Over, so the winner gets the win. The bot counts league ties as ties today.
