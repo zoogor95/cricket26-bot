@@ -8,7 +8,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Beast Bashers: a past team, owned by Lord Beast, who has left the channel. Keep its records and ranking.
 
 - Owners are the same in every tournament, past ones included, unless the organizer says otherwise.
-- Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar (spelling to check), Rajasthan Raptors = Loki
+- Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar, Rajasthan Raptors = Loki
 - Indori Super Kings = Loki 007 (left the channel). A different person from Loki, who owns Rajasthan Raptors: never merge the two
 - Calgary Titans = the OG Maniac
 - DC Chargers = Prish (organizer, 2026-12-24)
@@ -186,7 +186,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Gets the IPL trophy
 - From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
 - Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
-- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (taken to be Siuuuu-ball of Houston, to confirm), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
+- Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (Siuuuu-ball of Houston), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
 - First round:
   - AK v Siut, Eden Gardens. Grassy, heavy cracks, hard. AK went through
   - Sammy v Zoogor, Wankhede. Standard, heavy cracks, soft. Zoogor went through
@@ -211,7 +211,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A fifth tally, posted by MD PS on 2025-01-03, the day of the League Cup Season 2 final (Bewda Sammy "new 40 overs champion"), agrees too. AJ already has 3 T20 titles and AK 1
 - A sixth tally, posted by MD PS on 2024-11-08, the day after the T10 Season 2 final, agrees too. "@Loki Rajasthan Raptors won his first trophy after 12 seasons": it shows 12 titles, and T20 Seasons 1 to 6, Tests 1 to 3, T10 Seasons 1 and 2 and Super 40 Season 1 make 12, so no tournament up to then is missing from this list
 - A seventh tally, posted by MD PS on 2024-09-16, two days after the T20 Season 6 final, agrees too (11 titles). It says "Updated", so an older one probably exists
-- An eighth tally, posted by MD PS on 2024-08-25, the day of the Test Championship 3 final, agrees too (10 titles). Siut, Prish and Karthik are not on it yet; they are by 2024-09-16
+- An eighth tally, posted by MD PS on 2024-08-25, the day of the Test Championship 3 final, agrees too (10 titles). Siut, Prish and Karthik are not on it yet; they are by 2024-09-16. Houston, DC Chargers and Deccan also first appear in T20 Season 6, in between, so Siut is Siuuuu-ball. All eight tallies spell Brar this way
 - Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
 
 ## Rule for gaps
