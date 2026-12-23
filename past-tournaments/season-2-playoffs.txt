@@ -1,0 +1,5 @@
+# The League, Season 2 playoffs, in order: Qualifier 1, Eliminator, Qualifier 2, final. The first side batted first.
+57 | SS 143/7 (20) | BAB 97/10 (16)
+58 | PS 127/10 (19.5) | SKR 129/6 (14.5)
+59 | SKR 62/10 (14.5) | BAB 67/4 (9.2)
+60 | BAB 103/10 (19.2) | SS 104/7 (18.2)
