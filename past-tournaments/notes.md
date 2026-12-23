@@ -179,6 +179,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
 - Still needed: San Remo's owner
 
+## 18. T20, second IPL edition
+- "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
+- Gets the IPL trophy
+- Still needed: name and season number, dates, who played which side, format, table, results, playoffs, champion and runner-up
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
