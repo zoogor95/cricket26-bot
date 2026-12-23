@@ -168,6 +168,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 ## 16. Test Championship 4: left out
 - "Ignore this one since tournament abandoned" (organizer, 2026-12-24). Don't record it, add it to the bot or ask for its matches. The next Test tournament's season number is the organizer's to give
 
+## 17. T20 Season 9
+- From the organizer's scoring app: "T20 S9", The League, Vancouver, tour ID wslr4482. No dates shown (take them from the first match and the final)
+- Champion: Mumbai Mahayoddhas. Runner-up: Calgary Titans
+- Player of the tournament: Matt Henry
+- Still needed: format, table, results, playoffs
+
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
