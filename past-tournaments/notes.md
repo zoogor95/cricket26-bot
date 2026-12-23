@@ -66,6 +66,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 
 ## 7. World Cup edition, Season 5 (skipped for now)
 - It was T20 Season 5 (confirmed 2026-12-24)
+- Finished on or shortly before 2024-06-28, from the tally posted "after t20WC"
 - Played after IPL Season 4, with national sides instead of the usual teams. A special tournament, like the IPL one
 - The organizer will fill this in later
 - Still needed: everything (name, format, sides and who played them, champion, dates, results)
@@ -212,6 +213,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A sixth tally, posted by MD PS on 2024-11-08, the day after the T10 Season 2 final, agrees too. "@Loki Rajasthan Raptors won his first trophy after 12 seasons": it shows 12 titles, and T20 Seasons 1 to 6, Tests 1 to 3, T10 Seasons 1 and 2 and Super 40 Season 1 make 12, so no tournament up to then is missing from this list
 - A seventh tally, posted by MD PS on 2024-09-16, two days after the T20 Season 6 final, agrees too (11 titles). It says "Updated", so an older one probably exists
 - An eighth tally, posted by MD PS on 2024-08-25, the day of the Test Championship 3 final, agrees too (10 titles). Siut, Prish and Karthik are not on it yet; they are by 2024-09-16. Houston, DC Chargers and Deccan also first appear in T20 Season 6, in between, so Siut is Siuuuu-ball. All eight tallies spell Brar this way
+- A ninth tally, posted by MD PS on 2024-06-28, "updated Trophy Cabinet after t20WC", agrees too (9 titles). So the World Cup edition (T20 Season 5) finished on or shortly before 2024-06-28. The T20 trophy missing from the tally before this one is the World Cup winner's
 - Still needed: who won each of T20 Seasons 1, 4 and 5; whether Test 1 was AK's
 
 ## Rule for gaps
