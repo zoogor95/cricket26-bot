@@ -31,7 +31,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Tests. 8 teams in two groups. A: Seattle Strikers, Beast Bashers, Rajasthan Raptors, Calgary Titans. B: Surrey Knight Riders, Bay Area Battalions, Punjab Stars, Coventry Crusaders
 - Each pair in a group met once (12 matches). The top team of each group went straight to the final
 - Champion: Seattle Strikers. Runner-up: Surrey Knight Riders. All 13 results are in test-2.txt
-- Still needed: dates
+- Played from 2023-12-31 to 2024-01-21
+- Complete: ready to add to the bot
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
