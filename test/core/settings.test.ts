@@ -29,7 +29,7 @@ describe("limits", () => {
     ["1 qualifier", { qualifiers: 1 }, "GROUPS_KO", 8], ["4 qualifiers from 5", { qualifiers: 4, groupCount: 2 }, "GROUPS_KO", 10],
     ["1 hour", { unconfirmedHours: 1 }, "RR", 8], ["72 hours", { unconfirmedHours: 72 }, "RR", 8],
     ["points of 0 and 100", { points: { win: 100, tie: 99, draw: 0, noResult: 0, loss: 0 } }, "RR", 8],
-    ["IPL playoffs", { playoffs: "ipl" }, "RR_PLAYOFFS", 4], ["step-by-step playoffs", { playoffs: "steps" }, "TWO_RR", 8],
+    ["IPL playoffs", { playoffs: "ipl" }, "RR_PLAYOFFS", 4], ["step-by-step playoffs", { playoffs: "steps" }, "TWO_RR", 8], ["five-team playoffs", { playoffs: "five", playoffTeams: 5 }, "RR_PLAYOFFS", 5],
     ["a best-of-three final", { finalGames: 3 }, "KO", 2], ["a second stage of 4", { secondTeams: 4 }, "TWO_RR", 5],
     ["third place after semi-finals", { thirdPlace: true }, "KO", 4],
   ])("accepts %s", (_, s, structure, n) => expect(check(s, structure, n)).not.toThrow());
@@ -44,6 +44,7 @@ describe("limits", () => {
     ["points over 100", { points: { ...p, win: 101 } }, "RR", 8], ["negative points", { points: { ...p, loss: -1 } }, "RR", 8],
     ["half points", { points: { ...p, tie: 0.5 } }, "RR", 8], ["a tie worth as much as a win", { points: { ...p, tie: 2 } }, "RR", 8],
     ["IPL playoffs for 2", { playoffs: "ipl", playoffTeams: 2 }, "RR_PLAYOFFS", 8], ["IPL playoffs with a third-place match", { playoffs: "ipl", thirdPlace: true }, "RR_PLAYOFFS", 8],
+    ["five-team playoffs for 4", { playoffs: "five" }, "RR_PLAYOFFS", 8], ["semi-finals for 5", { playoffTeams: 5 }, "RR_PLAYOFFS", 8], ["five-team playoffs of 4", { playoffs: "five", playoffTeams: 5 }, "RR_PLAYOFFS", 4],
     ["unknown playoffs", { playoffs: "x" as "ipl" }, "RR_PLAYOFFS", 8], ["a best-of-two final", { finalGames: 2 }, "KO", 8],
     ["everyone in the second stage", { secondTeams: 8 }, "TWO_RR", 8], ["more playoff teams than the second stage has", { secondTeams: 6, playoffTeams: 8 }, "TWO_RR", 9],
     ["third place with only a final", { thirdPlace: true, playoffTeams: 2 }, "RR_PLAYOFFS", 8],

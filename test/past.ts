@@ -6,6 +6,9 @@ import season2Playoffs from "./fixtures/past/season-2-playoffs.txt?raw";
 import season2League from "./fixtures/past/season-2.txt?raw";
 import season3Playoffs from "./fixtures/past/season-3-playoffs.txt?raw";
 import season3League from "./fixtures/past/season-3.txt?raw";
+import season6Playoffs from "./fixtures/past/season-6-playoffs.txt?raw";
+import season6League from "./fixtures/past/season-6.txt?raw";
+import test3Results from "./fixtures/past/test-3.txt?raw";
 import super40Playoffs from "./fixtures/past/super-40-1-playoffs.txt?raw";
 import super40League from "./fixtures/past/super-40-1.txt?raw";
 import test2Results from "./fixtures/past/test-2.txt?raw";
@@ -13,6 +16,7 @@ import test2Results from "./fixtures/past/test-2.txt?raw";
 export const TEAMS: Record<string, string> = {
   SS: "Seattle Strikers | Provoked AJ", BAB: "Bay Area Battalions | AK", PS: "Punjab Stars | MD PS", SKR: "Surrey Knight Riders | Brar", CC: "Coventry Crusaders | Bewda Sammy",
   BB: "Beast Bashers | Lord Beast", RR: "Rajasthan Raptors | Loki", KK: "Karachi Karazies | Zoogoker", CT: "Calgary Titans | the OG Maniac", ISK: "Indori Super Kings | Loki 007",
+  HH: "Houston Hitters | Siuuuu-ball", DD: "Deccan Dynamite", DC: "DC Chargers",
 };
 export const teamsOf = (...short: string[]) => `Teams\n${short.map(x => `${x} | ${TEAMS[x]}`).join("\n")}\n`;
 
@@ -92,3 +96,34 @@ League
 ${super40League}13 | CC | CT | NO RESULT
 Playoffs
 ${super40Playoffs}`;
+
+/** Its points went by the size of the win, on a scale nobody remembers, so the table here uses the usual ones. */
+export const test3 = `Tournament: Test Championship 3
+Format: Test
+Structure: Round robin, then playoffs
+Playoff teams: 2
+Started: 2024-07-13
+Finished: 2024-08-25
+Note: Points went by the size of each win, with extra for winning by an innings or by about 200 runs. The exact scale isn't remembered, so the table shows the usual points and its order isn't the one used then. That is how Coventry Crusaders reached the final.
+
+${teamsOf("SKR", "BAB", "CC", "PS", "CT", "KK")}
+League
+${test3Results.replaceAll("| L |", "|").replace("16 | Final |", "Playoffs\n16 |")}`;
+
+export const season6 = `Tournament: The League, Season 6
+Format: T20
+Structure: Round robin, then playoffs
+Playoff style: Five teams (Qualifiers and Eliminators)
+Points: win 2, tie 1, no result 0
+Started: 2024-08-26
+Finished: 2024-09-14
+Note: Match 43: Rajasthan Raptors were 54/0 after 3 overs chasing 140 and won by 10 wickets. It is taken as a shortened match, which isn't confirmed.
+Note: Bay Area Battalions v Coventry Crusaders has no result, and nobody got points for it.
+Note: Bay Area Battalions v DC Chargers stopped after Bay Area's 121/9 (20). It was never finished, and nobody got points for it.
+
+${teamsOf("SKR", "SS", "DD", "RR", "PS", "CT", "HH", "CC", "BAB", "DC", "KK")}
+League
+${season6League}59 | BAB | CC | NO RESULT
+60 | BAB | DC | NO RESULT
+Playoffs
+${season6Playoffs}`;

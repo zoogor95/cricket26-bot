@@ -1,3 +1,4 @@
+import season6Table from "../fixtures/past/season-6-table.txt?raw";
 import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
 import { bracketView, tableView, winnerView } from "../../src/cards/views.ts";
@@ -7,10 +8,10 @@ import { finalSeries, matchLabel, standing, tables } from "../../src/services/pr
 import { runningRanking } from "../../src/services/ranking.ts";
 import { resultText, submit, voidResult } from "../../src/services/results.ts";
 import { addTeams, copyTournament, createTournament, setOwner } from "../../src/services/setup.ts";
-import { load, seedName, type State } from "../../src/services/store.ts";
+import { entryOf, load, seedName, type State } from "../../src/services/store.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { season2, season3, super40, t10Real, t10Smash, teamsOf, test2 } from "../past.ts";
+import { TEAMS, season2, season3, season6, super40, t10Real, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -235,4 +236,36 @@ test("Super 40 as it was played, with a match nobody won", async () => {
 test("the README's example works as written", async () => {
   const c = await checkPast(db, /```text\n([\s\S]*?)```/.exec(readme)![1]!, organizer(newGuild()));
   expect([c.champion, c.runnerUp, c.results]).toEqual(["Team One", "Team Three", 7]);
+});
+
+test("Season 6: the organizer's own table, and five-team playoffs", async () => {
+  const org = organizer(newGuild()), c = await checkPast(db, season6, org), rows = c.table!.groups[0]!.rows;
+  expect([c.champion, c.runnerUp, c.dates, c.results]).toEqual(["Surrey Knight Riders", "Seattle Strikers", "26 Aug 2024 to 14 Sep 2024", 60]);
+  const names = new Map(Object.entries(TEAMS).map(([k, v]) => [v.split(" | ")[0]!, k]));
+  const theirs = season6Table.split("\n").filter(l => /^\w/.test(l)).map(l => l.split("|").map(x => x.trim())), ours = rows.map(r => [names.get(r.team.name), r.won, r.lost, r.points].join());
+  expect(ours).toEqual(theirs.map(t => [t[0], t[2], t[3], t[4]].join()));
+  // The shortened match 43 is left out of net run rate, so only its two sides differ.
+  expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![5])) > 0.0051).map(r => names.get(r.team.name))).toEqual(["RR", "BAB"]);
+  expect(c.bracket!.rounds.map(r => [r.title, r.matches.length])).toEqual([["First playoffs", 2], ["Eliminator 2", 1], ["Qualifier 2", 1], ["Final", 1]]);
+  expect(c.notes).toHaveLength(4);
+  expect(c.notes[3]).toMatch(/^Match 43 was shortened/);
+  expect(c.warnings.join()).toContain("No owner is given for Deccan Dynamite and DC Chargers.");
+  const s = await load(db, org.guild, await addPast(db, season6, org));
+  expect([s.status, s.matches.filter(m => m.stage === "knockout").length]).toEqual(["finished", 5]);
+});
+
+test("Test Championship 3: the finalists stay as they were, though the usual points say otherwise", async () => {
+  const org = organizer(newGuild()), c = await checkPast(db, test3, org), rows = c.table!.groups[0]!.rows;
+  expect([c.champion, c.runnerUp, c.how, c.dates, c.results]).toEqual(["Coventry Crusaders", "Surrey Knight Riders", "Coventry Crusaders won by 174 runs", "13 Jul 2024 to 25 Aug 2024", 16]);
+  expect(rows.map(r => `${r.team.name} ${r.won}-${r.lost}-${r.drawn}`)).toEqual(["Surrey Knight Riders 4-0-1", "Bay Area Battalions 3-1-1", "Coventry Crusaders 2-0-3", "Punjab Stars 1-3-1", ...rows.slice(4).map(r => `${r.team.name} 1-4-0`)]);
+  expect(c.notes).toEqual([expect.stringMatching(/scale isn't remembered/), "By the table, the first knockout matches would have been Surrey Knight Riders v Bay Area Battalions."]);
+  const s = await load(db, org.guild, await addPast(db, test3, org)), final = s.matches.find(m => m.stage === "knockout")!;
+  expect([final.home, final.away].map(x => entryOf(s, x!)!.name).sort()).toEqual(["Coventry Crusaders", "Surrey Knight Riders"]);
+});
+
+test("five-team playoffs can be listed in any order they could be played in", async () => {
+  const [e1, q1, e2, ...rest] = season6.slice(season6.indexOf("Playoffs\n") + 9).split("\n").filter(l => /^\d/.test(l)), top = season6.slice(0, season6.indexOf("Playoffs\n") + 9), org = organizer(newGuild());
+  for (const order of [[q1, e1, e2], [e1, e2, q1]]) expect((await checkPast(db, top + [...order, ...rest].join("\n"), org)).champion).toBe("Surrey Knight Riders");
+  await expect(checkPast(db, top + [e1, q1, e2, rest[1]].join("\n"), org)).rejects.toThrow(/Match 58/);
+  await expect(checkPast(db, top + [e1, q1, e2].join("\n"), org)).rejects.toThrow(/no winner yet|more matches/);
 });

@@ -15,7 +15,7 @@ const named = (o: Record<string, string>) => () => Object.entries(o).map(([value
 
 const SETTINGS: Setting[] = [
   { key: "double", label: "Teams meet", when: league, choices: onOff("Twice", "Once") },
-  { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 8]) },
+  { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 5, 8]) },
   { key: "playoffs", label: "Playoff style", when: playoffs, choices: named(PLAYOFF_STYLES) },
   { key: "secondTeams", label: "Second stage teams", when: two, choices: numbers([4, 5, 6, 7, 8]) },
   { key: "secondQualifier", label: "Last place in the second stage", when: two, choices: s => [{ label: "By the table", value: "false" }, { label: `A match between ${place(s.settings.secondTeams)} and ${place(s.settings.secondTeams + 1)}`, value: "true" }] },
@@ -94,5 +94,9 @@ export function readChoice(s: State, key: string, values: string[]): Partial<Set
   const x = shown(s).find(q => q.key === key), offered = new Set(x?.choices(s).map(c => c.value));
   if (!x || !values.length || values.some(v => !offered.has(v))) throw new RuleError("That setting isn't available for this tournament.");
   if (x.key === "regions") return { regions: values.includes("*") ? [] : values };
-  return { [x.key]: typeof s.settings[x.key] === "string" ? values[0]! : JSON.parse(values[0]!) };
+  const patch: Partial<Settings> = { [x.key]: typeof s.settings[x.key] === "string" ? values[0]! : JSON.parse(values[0]!) }, { playoffs: style, playoffTeams: teams } = patch;
+  // Five teams and their playoff style only work together, so choosing one, or leaving it, changes the other too.
+  if (style === "five") patch.playoffTeams = 5; else if (style && s.settings.playoffTeams === 5) patch.playoffTeams = 4;
+  if (teams === 5) patch.playoffs = "five"; else if (teams && s.settings.playoffs === "five") patch.playoffs = "semis";
+  return patch;
 }

@@ -39,7 +39,7 @@ New settings. All lock like the ones beside them.
 
 | Setting | Choices | Default | Where |
 |---|---|---|---|
-| Playoff style | Semi-finals; Qualifiers and Eliminator (IPL); Step by step | Semi-finals | Structures with playoffs, 4 playoff teams |
+| Playoff style | Semi-finals; Qualifiers and Eliminator (IPL); Step by step; Five teams (Qualifiers and Eliminators) | Semi-finals | Structures with playoffs. 4 playoff teams, or 5 for the last |
 | Final | One match; Best of 3 | One match | Anything with a final |
 | Second stage teams | 4 to 8 | 6 | Two round robins |
 | In the second stage, teams meet | Once; Twice | Once | Two round robins |
@@ -48,9 +48,10 @@ New settings. All lock like the ones beside them.
 | Tied league matches | Count as ties; Super Over decides | Count as ties | League or groups, not Tests |
 
 - **IPL:** Qualifier 1 (1st v 2nd) and Eliminator (3rd v 4th), then Qualifier 2 (loser of Qualifier 1 v winner of the Eliminator), then the final.
+- **Five teams** (T20 Season 6): Qualifier 1 (1st v 2nd) and Eliminator 1 (4th v 5th), then Eliminator 2 (3rd v the winner of Eliminator 1), Qualifier 2 (loser of Qualifier 1 v winner of Eliminator 2), then the final. Eliminator 2 is made as soon as Eliminator 1 is settled. Choosing this style sets 5 playoff teams, and choosing 5 teams sets this style.
 - **Step by step:** Eliminator (3rd v 4th), semi-final (2nd v its winner), final (1st v its winner).
-- If withdrawals leave fewer than four teams, the playoffs fall back to semi-finals and byes.
-- Neither special style has a third-place match.
+- If withdrawals leave four teams of five, the playoffs become the IPL ones. If they leave fewer than four teams, the playoffs fall back to semi-finals and byes.
+- None of these three styles has a third-place match.
 - **Best of 3:** games 1 and 2 are made together; game 3 only at 1-1. Every game needs a winner, as in any knockout match.
 - **Two round robins:** the second one's fixtures are made when the first one is settled. Only a tie across the cut-off needs the organizer. Correcting a first-stage result that changes who got through is refused once a second-stage result exists. A team that leaves in the second stage gives away its remaining games there.
 - **Last place by a match:** the numbers follow the size of the second stage. It is made when the first table is settled, needs a winner, and counts in no table. The second stage is made after it.
@@ -93,5 +94,5 @@ For one tournament, one match format, or everything. In the panel (its own page,
 
 - Player statistics: only team totals were recorded.
 - Withdrawals in old tournaments: none was reported.
-- Best-of-three semi-finals, and special playoff styles for other than four teams: not used so far.
+- Best-of-three semi-finals, and special playoff styles for other than four or five teams: not used so far.
 - Loading the real seasons: the organizer wants to check the full list first.

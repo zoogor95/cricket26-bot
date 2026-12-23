@@ -29,7 +29,7 @@ function within<T>(where: string, fn: () => T): T {
 const HEADINGS: [RegExp, Part | "teams"][] = [
   [/^teams$/i, "teams"], [/^(league|groups?|matches|results|first stage|round one)$/i, "first"], [/^(second stage )?qualifier$/i, "playin"],
   [/^(second stage|second round|round two)$/i, "second"], [/^(playoffs?|knockouts?)$/i, "knockout"]];
-const PLAYOFF_WORD = /^(final|semi-?finals?|quarter-?finals?|third[ -]place( match)?|eliminator|qualifier [12]|playoffs?|knockouts?)$/i;
+const PLAYOFF_WORD = /^(final|semi-?finals?|quarter-?finals?|third[ -]place( match)?|eliminator( [12])?|qualifier [12]|playoffs?|knockouts?)$/i;
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 const nth = (n: number) => `${n}${["th", "st", "nd", "rd"][n] ?? "th"}`;
 const noon = (text: string, what: string): number => {
@@ -181,9 +181,12 @@ function knockouts(s: State, games: Game[]): State {
   const [a, b, c] = ties, fresh = (t: Tie, old: Tie) => [t.home, t.away].find(x => x !== old.home && x !== old.away);
   if (!a || !b || !c) return fail("Those playoffs have more matches than are listed.");
   if (style === "steps") { const second = fresh(b, a), first = fresh(c, b); return second && first ? replay(s, ties, [first, second, ...best(a)], null) : fail("Those matches don't go step by step. Check the playoff style."); }
-  // Qualifier 1 and the Eliminator may be listed either way round. Only one way leads to the matches that followed.
-  try { return replay(s, ties, [...best(a), ...best(b)], null); }
-  catch (e) { try { return replay(s, ties, [...best(b), ...best(a)], null); } catch { throw e; } }
+  // Only Qualifier 1 and the first Eliminator have two teams that hadn't played yet. They may be listed either way round: the Eliminator is the one whose winner is in the next match.
+  const has = (t: Tie, team: number) => t.home === team || t.away === team, opening = ties.filter((t, i) => !ties.slice(0, i).some(q => has(q, t.home) || has(q, t.away)));
+  const after = ties.find(t => !opening.includes(t)), low = after && opening.find(t => has(after, t.winner)), top = opening.find(t => t !== low);
+  const third = style === "five" ? after && [after.home, after.away].find(x => !opening.some(t => has(t, x))) : null;
+  if (opening.length !== 2 || !low || !top || third === undefined) return fail("Those matches don't fit the playoff style. Check it, and the results.");
+  return replay(s, ties, [...best(top), ...(third === null ? [] : [third]), ...best(low)], null);
 }
 
 /** Points out where the playoffs or the second stage don't follow from the table. */

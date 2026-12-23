@@ -32,7 +32,7 @@ export type View = StatsView | RankingView | Announcement | Fixtures | DrawView 
 
 export const FORMAT_NAMES: Record<Format, string> = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test" };
 export const STRUCTURE_NAMES = { RR: "Round robin", RR_PLAYOFFS: "Round robin, then playoffs", TWO_RR: "Two round robins, then playoffs", GROUPS_KO: "Groups, then knockouts", KO: "Knockout" } as const;
-export const PLAYOFF_STYLES = { semis: "Semi-finals", ipl: "Qualifiers and Eliminator (IPL)", steps: "Step by step" } as const;
+export const PLAYOFF_STYLES = { semis: "Semi-finals", ipl: "Qualifiers and Eliminator (IPL)", steps: "Step by step", five: "Five teams (Qualifiers and Eliminators)" } as const;
 const groupName = (n: number) => `Group ${"ABCDE"[n]}`;
 
 const head = (s: State, title: string): Head => ({ tournament: s.name, logo: s.image, title });

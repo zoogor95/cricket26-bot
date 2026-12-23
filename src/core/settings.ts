@@ -38,11 +38,12 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
     need(["none", "all", "between"].includes(s.carry), "Choose which first-stage points count.");
   }
   if (structure === "RR_PLAYOFFS" || structure === "TWO_RR") {
-    need([2, 4, 8].includes(s.playoffTeams), "Playoffs can have 2, 4 or 8 teams.");
+    need([2, 4, 5, 8].includes(s.playoffTeams), "Playoffs can have 2, 4, 5 or 8 teams.");
     need(teamCount === null || s.playoffTeams <= teamCount, `${s.playoffTeams} playoff teams won't work with ${teamCount} teams.`);
     knockout = s.playoffTeams;
-    need(["semis", "ipl", "steps"].includes(s.playoffs), "Choose a playoff style.");
-    need(s.playoffs === "semis" || s.playoffTeams === 4, "That playoff style is for 4 playoff teams.");
+    need(["semis", "ipl", "steps", "five"].includes(s.playoffs), "Choose a playoff style.");
+    need((s.playoffs === "five") === (s.playoffTeams === 5), "Five playoff teams and the five-team playoff style go together.");
+    need(s.playoffs === "semis" || s.playoffs === "five" || s.playoffTeams === 4, "That playoff style is for 4 playoff teams.");
     need(s.playoffs === "semis" || !s.thirdPlace, "That playoff style has no third-place match. Turn it off first.");
   }
   if (structure === "GROUPS_KO") {

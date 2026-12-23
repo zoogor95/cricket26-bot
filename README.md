@@ -98,7 +98,7 @@ Playoffs
 ```
 
 - **Format** is T10, T20, 40 Over or Test. **Structure** is Round robin; Round robin, then playoffs; Two round robins, then playoffs; Groups, then knockouts; or Knockout.
-- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Playoff style: Step by step`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
+- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Playoff style: Step by step`, `Playoff style: Five teams (Qualifiers and Eliminators)`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
 - **Teams:** short name, full name, owner. Leave the owner out if you don't know. A team that already has an owner here keeps them.
 - **Results:** a number, then the side that batted first, then the other. For groups, put the letter first: `1 | A | AA 412/10 & 200/5d | BB 300/10 & 250/10`. Use the headings `Qualifier` and `Second stage` for two round robins.
 - **At the end of a result**, if needed:

@@ -170,6 +170,14 @@ describe("conditions", () => {
 });
 
 describe("settings", () => {
+  test("choosing five-team playoffs sets the number of teams, and the other way round", async () => {
+    const x = await server({ teams: 8, structure: "RR_PLAYOFFS", draw: false });
+    for (const [key, value, playoffs, playoffTeams] of [["playoffs", "five", "five", 5], ["playoffTeams", "4", "semis", 4], ["playoffTeams", "5", "five", 5], ["playoffs", "ipl", "ipl", 4], ["playoffTeams", "5", "five", 5], ["playoffTeams", "8", "semis", 8]] as const) {
+      const asked = await x.click(boss, `set:${x.tid}:${key}`, [value]);
+      await x.click(boss, buttons(asked.response.data)[0]!);
+      expect((await x.state()).settings).toMatchObject({ playoffs, playoffTeams });
+    }
+  });
   test("the special formats can be chosen from the menus", async () => {
     const x = await server({ teams: 8, structure: "TWO_RR", draw: false });
     for (const [key, value] of [["playoffs", "ipl"], ["finalGames", "3"], ["carry", "between"], ["secondDouble", "true"], ["secondTeams", "5"]] as const) {
