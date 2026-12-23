@@ -1,5 +1,7 @@
 import qualifier from "./fixtures/past/t10-1-qualifier.txt?raw";
 import t10Playoffs from "./fixtures/past/t10-1-playoffs.txt?raw";
+import t10Season2Playoffs from "./fixtures/past/t10-2-playoffs.txt?raw";
+import t10Season2League from "./fixtures/past/t10-2.txt?raw";
 import t10 from "./fixtures/past/t10-1-round-1.txt?raw";
 import t10Second from "./fixtures/past/t10-1-round-2.txt?raw";
 import season2Playoffs from "./fixtures/past/season-2-playoffs.txt?raw";
@@ -127,3 +129,24 @@ ${season6League}59 | BAB | CC | NO RESULT
 60 | BAB | DC | NO RESULT
 Playoffs
 ${season6Playoffs}`;
+
+export const t10Season2 = `Tournament: T10, Season 2
+Format: T10
+Structure: Round robin, then playoffs
+Teams meet: Twice
+Playoff style: Qualifiers and Eliminator (IPL)
+Points: win 2, tie 1, no result 1
+Started: 2024-10-12
+Finished: 2024-11-07
+Note: Match 15: Coventry Crusaders made 91/7 (10), then DC Chargers never batted. The app marked it as a tie, so each side gets a point.
+Note: The app showed a net run rate of +0.41 for Deccan Dynamite and -3.49 for DC Chargers. It seems to have counted DC Chargers' 10 overs as 20 in one of their matches. No team would change place.
+
+${teamsOf("SS", "CT", "DD", "RR", "HH", "PS", "CC", "DC")}
+League
+${t10Season2League}15 | CC | DC | NO RESULT
+57 | CC | RR | NOT PLAYED
+58 | DC | PS | NOT PLAYED
+59 | PS | DC | NOT PLAYED
+60 | DC | RR | NOT PLAYED
+Playoffs
+${t10Season2Playoffs}`;

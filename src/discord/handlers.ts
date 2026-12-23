@@ -150,7 +150,7 @@ export const HANDLERS: Record<string, Handler> = {
   "fixtures generate": { who: "organizer", run: async c => {
     const s = await tournament(c), teams = s.teamCount ?? s.entries.length;
     validate(s.settings, s.structure, s.format, teams);
-    const list = plan(s, teams).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
+    const list = plan(s, teams, c.rng).matches.filter(m => m.away !== null), rounds = new Set(list.map(m => m.round)).size;
     return ask(`${say(s.name)}: ${teams} seeds, ${list.length} matches over ${rounds} round${rounds === 1 ? "" : "s"}${plusLater(s)}.${s.matches.length ? " This replaces the current fixtures and empties the draw." : ""}`, "Make the fixtures", `generate:${s.id}`, !!s.matches.length);
   } },
   "fixtures view": { who: "all", run: async c => {

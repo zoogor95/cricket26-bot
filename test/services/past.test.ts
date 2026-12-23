@@ -1,7 +1,8 @@
+import t10Season2Table from "../fixtures/past/t10-2-table.txt?raw";
 import season6Table from "../fixtures/past/season-6-table.txt?raw";
 import readme from "../../README.md?raw";
 import { describe, expect, test } from "vitest";
-import { bracketView, tableView, winnerView } from "../../src/cards/views.ts";
+import { announcement, bracketView, tableView, winnerView } from "../../src/cards/views.ts";
 import { cabinet } from "../../src/services/cabinet.ts";
 import { addPast, checkPast } from "../../src/services/past.ts";
 import { finalSeries, matchLabel, standing, tables } from "../../src/services/progress.ts";
@@ -11,7 +12,7 @@ import { addTeams, copyTournament, createTournament, setOwner } from "../../src/
 import { entryOf, load, seedName, type State } from "../../src/services/store.ts";
 import { addStarterTeams } from "../../src/starter/teams.ts";
 import { db, newGuild, organizer, rows, seeded } from "../helpers.ts";
-import { TEAMS, season2, season3, season6, super40, t10Real, t10Smash, teamsOf, test2, test3 } from "../past.ts";
+import { TEAMS, season2, season3, season6, super40, t10Real, t10Season2, t10Smash, teamsOf, test2, test3 } from "../past.ts";
 
 const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
 async function add(text: string, guild = newGuild()) {
@@ -252,6 +253,65 @@ test("Season 6: the organizer's own table, and five-team playoffs", async () => 
   expect(c.warnings.join()).not.toContain("No owner");
   const s = await load(db, org.guild, await addPast(db, season6, org));
   expect([s.status, s.matches.filter(m => m.stage === "knockout").length]).toEqual(["finished", 5]);
+});
+
+/** A table the organizer sent, or one of ours, as "SS 14 10 4 1 20": played, won, lost, tied or no result, points. */
+const theirTable = (text: string) => text.split("\n").filter(l => /^\w/.test(l)).map(l => l.split("|").map(x => x.trim()));
+const shortNames = new Map(Object.entries(TEAMS).map(([k, v]) => [v.split(" | ")[0]!, k]));
+
+test("T10 Season 2: matches never played give nobody points, and the one stopped halfway gives one each", async () => {
+  const { s, org } = await add(t10Season2), rows = tableView(s).groups[0]!.rows, theirs = theirTable(t10Season2Table);
+  expect(rows.map(r => [shortNames.get(r.team.name), r.played, r.won, r.lost, r.noResult, r.points].join(" "))).toEqual(theirs.map(t => t.slice(0, 6).join(" ")));
+  expect(rows.filter((r, i) => Math.abs(Number(r.rate) - Number(theirs[i]![6])) > 0.0051).map(r => [shortNames.get(r.team.name), Number(r.rate).toFixed(2)])).toEqual([["DD", "-0.13"], ["DC", "-2.83"]]);
+  expect(ends(s)).toEqual(["Rajasthan Raptors", "Seattle Strikers"]);
+  expect(bracketView(s)!.rounds.map(r => [r.title, r.matches.length])).toEqual([["First playoffs", 2], ["Qualifier 2", 1], ["Final", 1]]);
+  expect([text(s, 15), text(s, 57)]).toEqual(["No result", "Never played"]);
+  expect(s.past!.notes).toEqual([expect.stringMatching(/^Match 15: Coventry Crusaders made 91\/7/), expect.stringMatching(/^The app showed/),
+    "Never played, so nobody got points: Coventry Crusaders v Rajasthan Raptors, DC Chargers v Punjab Stars (twice), DC Chargers v Rajasthan Raptors."]);
+  const c = await checkPast(db, t10Season2.replace("T10, Season 2", "Again"), org);
+  expect([c.dates, c.results, c.warnings]).toEqual(["12 Oct 2024 to 7 Nov 2024", 56, []]);
+  expect(announcement(s).facts).toContainEqual(["Matches", "56"]);
+});
+
+describe("a league limited to some matches per team", () => {
+  // The League Cup's shape, with made-up scores until its results arrive.
+  const names = ["CC", "SS", "SKR", "HH", "CT", "RR", "PS", "BAB", "DD", "DC"];
+  const cup = (league: string[], more = "", rule = "Matches per team: 6") => `Tournament: Cup\nFormat: 40 Over\nStructure: Round robin\n${rule}\nFinished: 2025-01-10\n${more}\n${teamsOf(...names)}\nLeague\n${league.join("\n")}`;
+  // Six rounds of a circle, so each team has six matches: the lower team in the list wins by more.
+  const rounds = Array.from({ length: 6 }, (_, r) => [[9, r], ...[1, 2, 3, 4].map(i => [(r + i) % 9, (r - i + 9) % 9])]).flat().map(p => p.sort((a, b) => a - b).map(i => names[i]!));
+  const line = ([a, b]: string[], n: number, flag?: string) => `${n + 1} | ${flag ? `${a} | ${b} | ${flag}` : `${a} ${200 - names.indexOf(a!)}/5 (40) | ${b} 150/9 (40)`}`;
+  const all = rounds.map((p, i) => line(p, i));
+
+  test("a full list is quiet, though most teams never met", async () => {
+    const { s } = await add(cup(all));
+    expect(s.settings.leagueGames).toBe(6);
+    expect(s.past!.notes).toEqual([]);
+    expect(tables(s)[0]!.rows.map(r => r.played)).toEqual(names.map(() => 6));
+    expect(announcement(s).facts).toContainEqual(["Matches per team", "6"]);
+  });
+  test("no results give a point each, and planned matches never played give none", async () => {
+    const { s } = await add(cup(rounds.map((p, i) => line(p, i, i === 0 ? "NO RESULT" : i === 5 || i === 7 ? "NOT PLAYED" : undefined)))), row = (short: string) => tables(s)[0]!.rows.find(r => seedName(s, r.team) === TEAMS[short]!.split(" | ")[0])!;
+    for (const short of rounds[0]!) expect(row(short)).toMatchObject({ noResult: 1 });
+    for (const short of names) expect(row(short).played).toBe(6 - [5, 7].filter(i => rounds[i]!.includes(short)).length);
+    expect(tables(s)[0]!.rows.reduce((n, r) => n + r.points, 0)).toBe(28 * 2);
+    expect(s.past!.notes).toEqual([expect.stringMatching(/^Never played, so nobody got points: /)]);
+  });
+  test("a missing match, and a pair that met too often, are pointed out", async () => {
+    expect((await checkPast(db, cup(all.slice(1)), organizer(newGuild()))).notes.join()).toMatch(/^Not 6 matches each: .+ \(5\), .+ \(5\)\.$/);
+    const again = [...all.slice(1), line(rounds[1]!, 30)];
+    expect((await checkPast(db, cup(again), organizer(newGuild()))).notes.join()).toContain("(2 of 1)");
+  });
+  test("numbers that can't work, and two rules at once, are refused", async () => {
+    const org = organizer(newGuild());
+    await expect(checkPast(db, cup(all, "", "Matches per team: 20"), org)).rejects.toThrow(/at most 18/);
+    await expect(checkPast(db, cup(all, "Teams meet: Twice"), org)).rejects.toThrow("Use either Teams meet or Matches per team, not both.");
+  });
+});
+
+test("NOT PLAYED takes no scores and is only for the league", async () => {
+  const org = organizer(newGuild());
+  await expect(checkPast(db, t10Season2.replace("57 | CC | RR |", "57 | CC 91/7 (10) | RR |"), org)).rejects.toThrow(/Match 57: a match that was never played has no scores/);
+  await expect(checkPast(db, t10Season2.replace(/^56 .*$/m, "56 | SS | RR | NOT PLAYED"), org)).rejects.toThrow(/Match 56: .*league/);
 });
 
 test("Test Championship 3: the finalists stay as they were, though the usual points say otherwise", async () => {

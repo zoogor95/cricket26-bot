@@ -6,7 +6,7 @@ const base = defaultSettings("T20");
 const check = (change: Partial<Settings>, structure: Structure = "RR", teams = 8) => () => validate({ ...base, ...change }, structure, "T20", teams);
 
 test("defaults", () => {
-  expect(base).toEqual({ double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
+  expect(base).toEqual({ double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
     points: { win: 2, tie: 1, draw: 0, noResult: 1, loss: 0 }, opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false,
     broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
     playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false });
@@ -53,9 +53,23 @@ describe("limits", () => {
   test("settings for another structure don't matter", () => expect(check({ playoffTeams: 8 }, "RR", 6)).not.toThrow());
 });
 
+test("matches per team must be possible for the number of teams", () => {
+  expect(check({ leagueGames: 6 }, "RR_PLAYOFFS", 10)).not.toThrow();
+  expect(check({ leagueGames: 6 }, "RR", 9)).not.toThrow();
+  expect(check({ leagueGames: 5 }, "RR", 10)).not.toThrow();
+  expect(check({ leagueGames: 14 }, "RR", 8)).not.toThrow();
+  expect(check({ leagueGames: 5 }, "RR", 9)).toThrow("9 teams can't play 5 matches each: that makes 45 places, and every match fills two. Choose 4 or 6 matches, or change the number of teams.");
+  expect(check({ leagueGames: 3 }, "TWO_RR", 9)).toThrow(/Choose 2 or 4 matches/);
+  expect(check({ leagueGames: 15 }, "RR", 8)).toThrow("With 8 teams, each can play at most 14 matches: everyone twice.");
+  expect(check({ leagueGames: 1 }, "RR", 8)).toThrow(RuleError);
+  expect(check({ leagueGames: 2.5 }, "RR", 8)).toThrow(RuleError);
+  expect(check({ leagueGames: 5 }, "KO", 9)).not.toThrow();
+  expect(() => validate({ ...base, leagueGames: 5 }, "RR", "T20", null)).not.toThrow();
+});
+
 test("which changes are locked by fixtures and by results", () => {
   expect(changedLocks(base, { ...base })).toEqual(new Set());
-  for (const c of [{ double: true }, { playoffTeams: 2 }, { groupCount: 2 }, { qualifiers: 1 }, { randomDraw: false }, { thirdPlace: true },
+  for (const c of [{ double: true }, { leagueGames: 6 }, { playoffTeams: 2 }, { groupCount: 2 }, { qualifiers: 1 }, { randomDraw: false }, { thirdPlace: true },
     { playoffs: "ipl" as const }, { finalGames: 3 }, { secondTeams: 5 }, { secondDouble: true }, { secondQualifier: true }, { carry: "all" as const }])
     expect(changedLocks(base, { ...base, ...c })).toEqual(new Set(["fixtures"]));
   expect(changedLocks(base, { ...base, points: { ...base.points, win: 3 } })).toEqual(new Set(["points"]));

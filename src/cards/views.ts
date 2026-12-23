@@ -1,6 +1,7 @@
 import type { Conditions } from "../core/conditions.ts";
 import { other, type Format, type Result, type Side } from "../core/model.ts";
 import { formatInnings } from "../core/score.ts";
+import { gamesEach } from "../core/settings.ts";
 import type { Cabinet } from "../services/cabinet.ts";
 import { PLAYOFF_NAMES } from "../core/bracket.ts";
 import { SITTING_OUT, type Ranked } from "../services/ranking.ts";
@@ -55,8 +56,8 @@ export function announcement(s: State): Announcement {
   const played: [string, string][] = s.past ? [["Played", s.past.from === null ? day(s.past.to) : `${day(s.past.from)} to ${day(s.past.to)}`]] : [];
   return { kind: "announcement", head: head(s, s.past ? "Past tournament" : "New tournament"), banner: s.image,
     facts: [...played, ["Match format", FORMAT_NAMES[s.format]], ["Structure", STRUCTURE_NAMES[s.structure]], ["Teams", String(s.seeds.length || s.entries.length)],
-      ...(s.past ? [["Matches", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
-      ...(each ? [["Qualify", each] as [string, string]] : []), ...(style !== "semis" ? [["Playoffs", PLAYOFF_STYLES[style]] as [string, string]] : []), ...(s.structure !== "RR" && s.settings.finalGames > 1 ? [["Final", `Best of ${s.settings.finalGames}`] as [string, string]] : [])],
+      ...(s.past ? [["Matches", String(s.matches.filter(m => m.away !== null && !m.result?.unplayed).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
+      ...(gamesEach(s) === null ? [] : [["Matches per team", String(gamesEach(s))] as [string, string]]), ...(each ? [["Qualify", each] as [string, string]] : []), ...(style !== "semis" ? [["Playoffs", PLAYOFF_STYLES[style]] as [string, string]] : []), ...(s.structure !== "RR" && s.settings.finalGames > 1 ? [["Final", `Best of ${s.settings.finalGames}`] as [string, string]] : [])],
     groups: groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
       : [{ title: null, teams: s.entries.map(e => ({ id: e.team, name: e.name, player: e.playerName, image: e.image })) }] };
 }

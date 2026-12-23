@@ -4,7 +4,7 @@ import type { Playoffs } from "./bracket.ts";
 import { suggestGroups } from "./schedule.ts";
 
 export type Settings = {
-  double: boolean; playoffTeams: number; groupCount: number | null; qualifiers: number; randomDraw: boolean; thirdPlace: boolean;
+  double: boolean; /** For one league table: how many matches each team plays, with opponents drawn at random. null means everyone meets, once or twice as double says. */ leagueGames: number | null; playoffTeams: number; groupCount: number | null; qualifiers: number; randomDraw: boolean; thirdPlace: boolean;
   points: Points; opponentConfirms: boolean; unconfirmedHours: number; autoConfirm: boolean; broadcastResults: boolean;
   conditions: boolean; regions: string[]; noSmall: boolean; conditionsLocked: boolean;
   playoffs: Playoffs; /** 1, or 3 for a best of three. */ finalGames: number;
@@ -15,10 +15,13 @@ export type Settings = {
 };
 
 export const defaultSettings = (f: Format): Settings => ({
-  double: false, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
+  double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
   opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
   playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false,
 });
+
+/** The chosen number of matches per team, or null where everyone meets. */
+export const gamesEach = (s: { structure: Structure; settings: Settings }): number | null => (["RR", "RR_PLAYOFFS", "TWO_RR"].includes(s.structure) ? s.settings.leagueGames : null);
 
 const MINIMUM: Record<Structure, number> = { RR: 2, RR_PLAYOFFS: 4, TWO_RR: 5, GROUPS_KO: 6, KO: 2 };
 const need = (ok: boolean, message: string) => { if (!ok) throw new RuleError(message); };
@@ -28,6 +31,16 @@ const between = (n: number, low: number, high: number) => Number.isInteger(n) &&
 export function validate(s: Settings, structure: Structure, f: Format, teamCount: number | null): void {
   need((teamCount ?? 0) <= 16, "A tournament can have at most 16 teams.");
   need(teamCount === null || teamCount >= MINIMUM[structure], `This structure needs at least ${MINIMUM[structure]} teams.`);
+
+  const games = gamesEach({ structure, settings: s });
+  if (games !== null) {
+    need(between(games, 2, 30), "Matches per team can be 2 to 30.");
+    if (teamCount !== null) {
+      const most = 2 * (teamCount - 1), near = [games - 1, games + 1].filter(g => g >= 2 && g <= most);
+      need(games <= most, `With ${teamCount} teams, each can play at most ${most} matches: everyone twice.`);
+      need((teamCount * games) % 2 === 0, `${teamCount} teams can't play ${games} matches each: that makes ${teamCount * games} places, and every match fills two. Choose ${near.join(" or ")} matches, or change the number of teams.`);
+    }
+  }
 
   let knockout = Infinity;
   if (structure === "KO") knockout = teamCount ?? Infinity;
@@ -65,7 +78,7 @@ export function validate(s: Settings, structure: Structure, f: Format, teamCount
   need(between(s.unconfirmedHours, 1, 72), "Choose 1 to 72 hours for unconfirmed results.");
 }
 
-export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace", "playoffs", "finalGames", "secondTeams", "secondDouble", "secondQualifier", "carry"];
+export const FIXTURE_KEYS: readonly (keyof Settings)[] = ["double", "leagueGames", "playoffTeams", "groupCount", "qualifiers", "randomDraw", "thirdPlace", "playoffs", "finalGames", "secondTeams", "secondDouble", "secondQualifier", "carry"];
 
 /** Which locks a change runs into: fixtures lock when generated, points and league Super Overs at the first result. */
 export function changedLocks(a: Settings, b: Settings): Set<"fixtures" | "points"> {

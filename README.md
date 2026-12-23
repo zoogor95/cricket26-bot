@@ -98,7 +98,7 @@ Playoffs
 ```
 
 - **Format** is T10, T20, 40 Over or Test. **Structure** is Round robin; Round robin, then playoffs; Two round robins, then playoffs; Groups, then knockouts; or Knockout.
-- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Playoff style: Step by step`, `Playoff style: Five teams (Qualifiers and Eliminators)`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
+- Add any other rule with the words of the Settings page, like `Teams meet: Twice`, `Matches per team: 6` (when opponents were drawn at random instead of everyone meeting), `Playoff style: Step by step`, `Playoff style: Five teams (Qualifiers and Eliminators)`, `Final: Best of 3` or `Points: win 2, tie 1, no result 1`. Rules you leave out are the usual ones.
 - **Teams:** short name, full name, owner. Leave the owner out if you don't know. A team that already has an owner here keeps them.
 - **Results:** a number, then the side that batted first, then the other. For groups, put the letter first: `1 | A | AA 412/10 & 200/5d | BB 300/10 & 250/10`. Use the headings `Qualifier` and `Second stage` for two round robins.
 - **At the end of a result**, if needed:
@@ -110,6 +110,7 @@ Playoffs
 | `AS TOLD` | The score is right but breaks the usual rules, like an innings that ended early |
 | `F/O`, `DRAW`, `TIE` | A Test's follow-on, draw or tie |
 | `WALKOVER AA`, `NO RESULT` | No scores: `5 | AA | BB | NO RESULT` |
+| `NOT PLAYED` | A league match that was planned but never happened. It isn't in the table and nobody gets points. `NO RESULT` counts as played, for the points you give a no result |
 | `THROUGH AA` | After `NO RESULT` in a knockout: who went on |
 
 - `Level teams: BB, AA` gives the order, best first, of teams that no tie-break splits. `Note: ...` keeps a remark with the tournament. Lines starting with `#` are ignored.

@@ -1,0 +1,9 @@
+# T10, Season 2, IPL-style playoffs for the top four (T10). From the organizer's screenshots. The first side batted first.
+# Qualifier 1, 1st v 2nd. 2024-11-05, Adelaide Oval
+53 | SS 115/7 (10) | CT 44/10 (6.4)
+# Eliminator, 3rd v 4th. 2024-11-07
+54 | RR 88/7 (10) | DD 39/10 (7.3)
+# Qualifier 2 (the app calls it "Semi Final"). 2024-11-07, SCG
+55 | RR 93/6 (10) | CT 92/8 (10)
+# Final. 2024-11-07, MCG
+56 | SS 102/7 (10) | RR 106/5 (10)

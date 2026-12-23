@@ -146,7 +146,7 @@ function tournament(t) {
   document.title = `${t.name}, Night Watchman`;
   const body = { matches, table, knockouts, stats: ownStats, teams: entries, settings, history }[tab] ?? matches;
   return [h("div", { class: "hero" }, t.image ? h("img", { class: "art", src: `/i/${t.image}`, alt: "" }) : art(), h("div", { class: "band stack" }, h("h1", {}, t.name),
-    h("p", {}, [t.formatName, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
+    h("p", {}, [t.formatName, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result && m.result.kind !== "unplayed").length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
     h("div", { class: "row" }, button("Export as an image", async b => { b.textContent = "Drawing the image…"; try { await exportImage(t); } finally { b.textContent = "Export as an image"; } })))),
   h("div", { class: "band" }, h("div", { class: "stack" }, next(t)), t.past?.notes.length > 0 && h("details", { class: "panel notes" }, h("summary", {}, `Notes on this tournament (${t.past.notes.length})`), t.past.notes.map(n => h("p", {}, n))), h("nav", { class: "tabs", "aria-label": "Tournament" }, tabs.map(([k, name]) => h("a", { href: `#/t/${t.id}/${k}`, "aria-current": k === tab ? "page" : null }, name))), body(t))];
 }
@@ -217,7 +217,7 @@ const matchText = (t, m) => [`**${t.name}: ${m.label}** (${t.formatName})`, ...[
 
 function score(t, m) {
   const r = m.result, test = t.format === "TEST", knockout = m.knockout, who = [{ label: m.home.name, value: "home" }, { label: m.away.name, value: "away" }], choose = { label: "Choose", value: "" };
-  const names = { a: h("span"), b: h("span") }, first = select({ name: "first", required: true }, [choose, ...who], r?.first ?? ""), kind = select({ name: "kind" }, [{ label: "Played in full", value: "played" }, ...(test ? [] : [{ label: "Unusual score, kept as told", value: "told" }]), { label: "Shortened match (left out of run rate)", value: "shortened" }, { label: "Walkover", value: "walkover" }, { label: "No result", value: "none" }], r?.kind ?? "played");
+  const names = { a: h("span"), b: h("span") }, first = select({ name: "first", required: true }, [choose, ...who], r?.first ?? ""), kind = select({ name: "kind" }, [{ label: "Played in full", value: "played" }, ...(test ? [] : [{ label: "Unusual score, kept as told", value: "told" }]), { label: "Shortened match (left out of run rate)", value: "shortened" }, { label: "Walkover", value: "walkover" }, { label: "No result", value: "none" }, ...(knockout ? [] : [{ label: "Never played, no points for anyone", value: "unplayed" }])], r?.kind ?? "played");
   const second = r?.first === "home" ? "away" : "home", example = test ? "Both innings, like 412, 240/6d" : "Like 180/5 (20) or 150 all out (18.3)";
   const s1 = h("input", { name: "s1", autocomplete: "off", value: r?.first ? r[r.first] ?? "" : "" }), s2 = h("input", { name: "s2", autocomplete: "off", value: r?.first ? r[second] ?? "" : "" });
   const played = h("div", { class: "stack" }, field("Batted first", first), field(names.a, s1, example), field(names.b, s2));

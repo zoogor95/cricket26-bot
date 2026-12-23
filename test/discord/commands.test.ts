@@ -214,6 +214,19 @@ describe("settings", () => {
     const s = await x.state();
     expect([s.settings.double, s.matches.length, s.seeds.every(q => q.team === null)]).toEqual([true, before * 2, true]);
   });
+  test("matches per team limits the league, and takes the place of meeting once or twice", async () => {
+    const x = await server({ teams: 6 }), list = async () => (await x.run(boss, "tournament settings")).edits[0]!.body.embeds[0].description as string;
+    expect(await list()).toContain("**Matches per team:** Everyone plays everyone");
+    expect((await x.click(boss, `remake:${x.tid}:double:true`)).text).toBeDefined();
+    await x.click(boss, `remake:${x.tid}:leagueGames:3`);
+    const s = await x.state();
+    expect([s.settings.leagueGames, s.settings.double, s.matches.length, s.seeds.every(q => q.team === null)]).toEqual([3, false, 9, true]);
+    expect(await list()).toContain("**Matches per team:** 3");
+    expect(await list()).not.toContain("Teams meet");
+    expect(JSON.stringify((await x.run(boss, "fixtures generate")).edits[0]?.body ?? (await x.run(boss, "fixtures generate")).text)).toContain("6 seeds, 9 matches over 3 rounds, drawn at random with 3 for each team.");
+    await x.click(boss, `remake:${x.tid}:leagueGames:null`);
+    expect((await x.state()).matches).toHaveLength(15);
+  });
   test("once a score is in, it is refused and explained", async () => {
     const x = await server(), m = (await x.state()).matches[0]!;
     await submit(db, m.id, win("home"), x.org, x.rng);

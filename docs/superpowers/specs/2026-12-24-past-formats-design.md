@@ -55,6 +55,7 @@ New settings. All lock like the ones beside them.
 - **Best of 3:** games 1 and 2 are made together; game 3 only at 1-1. Every game needs a winner, as in any knockout match.
 - **Two round robins:** the second one's fixtures are made when the first one is settled. Only a tie across the cut-off needs the organizer. Correcting a first-stage result that changes who got through is refused once a second-stage result exists. A team that leaves in the second stage gives away its remaining games there.
 - **Last place by a match:** the numbers follow the size of the second stage. It is made when the first table is settled, needs a winner, and counts in no table. The second stage is made after it.
+- **Matches per team:** one league table can give each team a chosen number of matches, 2 to 24, instead of everyone meeting. The draw is random and made over the seeds; names go in later, as always. Nobody meets twice until everyone has met, and a second meeting swaps home and away. Home games are shared evenly. Teams x matches must be even, or it is refused with the numbers that would work. It takes the place of "Teams meet", so choosing a number hides that setting. Groups and the second stage are not limited. Leagues without a number are made exactly as before.
 - **Super Over in the league:** the winner gets the full win and the loser a loss, in the table, rating and cabinet. The scores stay level, so net run rate is unchanged. The setting locks at the first result, like points.
 - A Super Over in a knockout still counts as "tied" in a team's cabinet record, as before.
 
@@ -68,6 +69,7 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.
 - **As told.** A score marked `AS TOLD` skips the checks on finished innings. It counts everywhere, including net run rate, and is marked.
+- **Never played.** `NOT PLAYED` keeps a planned league match without counting it: it isn't in anyone's matches and gives no points. `NO RESULT` counts as played and gives the points for a no result. T10 Season 2 has both. The panel's score window offers the same choice for a league match.
 - **Never invented:** rounds, seeds, grounds and conditions. Matches are numbered as in the text, and the draw isn't shown. Missing or repeated pairings are pointed out.
 - Nothing is posted to Discord, so adding ten tournaments doesn't fill the channel.
 

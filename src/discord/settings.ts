@@ -1,6 +1,6 @@
 import { FORMAT_NAMES, PLAYOFF_STYLES, STRUCTURE_NAMES } from "../cards/views.ts";
 import { RuleError } from "../core/model.ts";
-import { FIXTURE_KEYS, type Settings } from "../core/settings.ts";
+import { FIXTURE_KEYS, gamesEach, type Settings } from "../core/settings.ts";
 import type { Points } from "../core/standings.ts";
 import type { State } from "../services/store.ts";
 import { button, field, form, menu, row, say, type Reply } from "./interaction.ts";
@@ -14,7 +14,8 @@ const place = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 ===
 const named = (o: Record<string, string>) => () => Object.entries(o).map(([value, label]) => ({ label, value }));
 
 const SETTINGS: Setting[] = [
-  { key: "double", label: "Teams meet", when: league, choices: onOff("Twice", "Once") },
+  { key: "double", label: "Teams meet", when: s => league(s) && gamesEach(s) === null, choices: onOff("Twice", "Once") },
+  { key: "leagueGames", label: "Matches per team", when: s => league(s) && !groups(s), choices: () => [{ label: "Everyone plays everyone", value: "null" }, ...numbers(Array.from({ length: 23 }, (_, i) => i + 2))()] },
   { key: "playoffTeams", label: "Playoff teams", when: playoffs, choices: numbers([2, 4, 5, 8]) },
   { key: "playoffs", label: "Playoff style", when: playoffs, choices: named(PLAYOFF_STYLES) },
   { key: "secondTeams", label: "Second stage teams", when: two, choices: numbers([4, 5, 6, 7, 8]) },
@@ -98,5 +99,6 @@ export function readChoice(s: State, key: string, values: string[]): Partial<Set
   // Five teams and their playoff style only work together, so choosing one, or leaving it, changes the other too.
   if (style === "five") patch.playoffTeams = 5; else if (style && s.settings.playoffTeams === 5) patch.playoffTeams = 4;
   if (teams === 5) patch.playoffs = "five"; else if (teams && s.settings.playoffs === "five") patch.playoffs = "semis";
+  if (patch.leagueGames) patch.double = false;
   return patch;
 }

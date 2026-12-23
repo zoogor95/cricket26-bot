@@ -70,6 +70,22 @@ describe("one tournament's page", () => {
     expect((await x.web.act("settings", { ...on, remake: true })).status).toBe(200);
     expect((await x.state()).matches).toHaveLength(before * 2);
   });
+  test("matches per team can be chosen, and an impossible number says why", async () => {
+    const x = await open({ teams: 5, draw: false }), on = { tournament: x.tid, key: "leagueGames", remake: true };
+    expect((await x.web.get(`/t/${x.tid}`)).body.settings.find((s: any) => s.key === "leagueGames")).toMatchObject({ current: "Everyone plays everyone", shapes: true });
+    const no = await x.web.act("settings", { ...on, values: ["3"] });
+    expect([no.status, JSON.stringify(no.body)]).toEqual([400, expect.stringContaining("5 teams can't play 3 matches each")]);
+    expect((await x.web.act("settings", { ...on, values: ["2"] })).status).toBe(200);
+    expect((await x.state()).matches).toHaveLength(5);
+    expect(JSON.stringify((await x.web.act("fixtures.preview", { tournament: x.tid })).body)).toContain("5 seeds, 5 matches over 3 rounds, drawn at random with 2 for each team.");
+  });
+  test("a league match can be marked as never played, which gives nobody points", async () => {
+    const x = await open({ teams: 4, structure: "RR_PLAYOFFS" }), m = (await x.state()).matches[0]!;
+    expect((await x.web.act("result", { match: m.id, kind: "unplayed" })).status).toBe(200);
+    const v = (await x.web.get(`/t/${x.tid}`)).body;
+    expect(v.matches.find((q: any) => q.id === m.id).result).toMatchObject({ kind: "unplayed", text: "Never played" });
+    expect(v.table.groups[0].rows.map((r: any) => [r.played, r.noResult, r.points])).toEqual([[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  });
   test("level teams are offered for ordering", async () => {
     const x = await open({ teams: 3 });
     for (const m of openMatches(await x.state())) await x.web.act("result", { match: m.id, kind: "none" });

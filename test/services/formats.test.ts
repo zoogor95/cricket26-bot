@@ -258,7 +258,7 @@ describe("two round robins, then playoffs", () => {
   const second = (s: State) => s.matches.filter(m => m.stage === "second");
   test("the top six meet again, then the top four play off", async () => {
     const x = await ready(two);
-    expect(plan(await at(x), 8).matches).toHaveLength(28);
+    expect(plan(await at(x), 8, x.rng).matches).toHaveLength(28);
     await playStage(x, "league");
     let s = await at(x);
     expect(second(s)).toHaveLength(15);
