@@ -116,13 +116,17 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Complete: ready to add to the bot once it can run this league
 
 ## 12. T20 Season 7
-- From the organizer's scoring app: The League, Vancouver, tour ID qvdo6534. Dates shown: 2025-01-11 to 2025-02-28 (check against the first and last match)
+- From the organizer's scoring app: The League, Vancouver, tour ID qvdo6534. Dates shown: 2025-01-11 to 2025-02-28, which match the first match and the final
 - Champion: Calgary Titans (their first title). Runner-up: Rajasthan Raptors
 - Player of the tournament: David Willey
 - 7 teams: Deccan Dynamite, Rajasthan Raptors, Punjab Stars, Calgary Titans, Coventry Crusaders, Houston Hitters, Bay Area Battalions. Final table in season-7-table.txt; top four went through
 - The table fits a double round robin (42 matches) with 39 played. The 3 missing would be Bay Area v Coventry twice and Bay Area v Calgary once, with no points given. To be confirmed
-- Surrey Knight Riders started too: 10 matches so far (won 7, lost 3), up to 2025-01-21, but the app lists them outside Group A and Surrey aren't in the table. Taken as withdrawn, with their results not counting. To be confirmed
-- Still needed: format confirmed, results, playoffs
+- Surrey Knight Riders started too: 11 matches with scores (won 7, lost 4), then a walkover to Coventry on 2025-02-03, but the app lists them outside Group A and Surrey aren't in the table. Taken as withdrawn, with their results not counting. To be confirmed
+- All 39 results are in season-7.txt. Wins, losses, points and net run rates match the table for all 7 teams
+- Match 36 (Deccan v Bay Area): Deccan stopped at 160/9 after 17.2 overs with no reason shown, and won by 35 runs. The table counts the 17.2 overs actually batted, not 20
+- Playoffs (season-7-playoffs.txt): Qualifier RR beat DD; Eliminator PS beat CT; second Qualifier DD beat PS; then on 2025-02-21 another "Qualifier" in which CT beat PS; final CT beat RR
+- Not explained: Deccan won the second Qualifier but didn't play the final, and Calgary came back after losing the Eliminator
+- Still needed: why Deccan missed the final, what happened with Surrey (and whether their scores count in statistics), double round robin confirmed, why the 3 Bay Area matches weren't played
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
