@@ -11,7 +11,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar (spelling to check), Rajasthan Raptors = Loki
 - Indori Super Kings = Loki 007 (left the channel). A different person from Loki, who owns Rajasthan Raptors: never merge the two
 - Calgary Titans = the OG Maniac
-- Not known yet: DC Chargers
+- DC Chargers = Prish (organizer, 2026-12-24)
+- Deccan Dynamite = Karthik (organizer, 2026-12-24)
 
 ## 1. The League, Season 2 (Season 1 is unrecorded)
 - 8 teams: Bay Area Battalions, Beast Bashers, Coventry Crusaders, Karachi Karazies, Punjab Stars, Rajasthan Raptors, Seattle Strikers, Surrey Knight Riders (current names; some were different then)
@@ -86,8 +87,30 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - All 53 league results are in season-6.txt, with dates and grounds. The league ran from 2024-08-26 to 2024-09-11. Playoffs are in season-6-playoffs.txt
 - Five-team playoffs: Qualifier (1st v 2nd, winner to the final), Eliminator (4th v 5th), Eliminator 2 (3rd v the Eliminator's winner), Qualifier 2 (the Qualifier's loser v Eliminator 2's winner), final. The bot has no five-team playoffs yet
 - Played from 2024-08-26 to 2024-09-14
+- The organizer confirmed the format: the top two played a Qualifier for a place in the final, and nobody went straight there
 - Champion: Surrey Knight Riders. Runner-up: Seattle Strikers
-- Still needed: owners of Deccan Dynamite and DC Chargers, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
+- Complete: ready to add to the bot. Asked and not answered: why Bay Area v DC Chargers stopped, and whether match 43 was shortened by rain
+
+## 10. T10, Season 2
+- T10, played after Season 6. From the organizer's screenshots of their scoring app ("T10 S2", The League, Vancouver)
+- Champion: Rajasthan Raptors. Runner-up: Seattle Strikers. Player of the tournament: Kagiso Rabada (the bot has no place for this yet)
+- 8 teams in one table: Seattle Strikers, Calgary Titans, Deccan Dynamite, Rajasthan Raptors, Houston Hitters, Punjab Stars, Coventry Crusaders, DC Chargers. The table is in t10-2-table.txt
+- It fits a double round robin of 56 with 52 played, one of them a tie between Coventry and DC Chargers (1 point each, no Super Over). Four were not played: DC Chargers miss 3, Rajasthan 2, Punjab 2, Coventry 1
+- Top four went through (marked Q)
+- Played from 2024-10-12 to 2024-11-07. League results are in t10-2.txt, playoffs in t10-2-playoffs.txt
+- IPL-style playoffs: Qualifier 1 (1st v 2nd), Eliminator (3rd v 4th), Qualifier 2 (shown as "Semi Final"), final
+- Not played: Coventry v Rajasthan once, DC Chargers v Punjab twice, DC Chargers v Rajasthan once. Reason asked, not answered. Nobody got points
+- Match 15, Coventry v DC Chargers: DC never batted, marked as a tie, 1 point each. The same "Run Rate Method" as Super 40 match 13
+- Wins, losses and points match the organizer's table. So do net run rates, except Deccan (+0.41 there, -0.13 from the scores) and DC Chargers (-3.49 there, -2.83 from the scores). Both figures come out exactly if the app counted DC Chargers' 10 overs as 20 in one of their two matches with Deccan. The scores are right; the places don't change
+- Complete: ready to add to the bot
+
+## 11. The League Cup, Season 2
+- From the organizer's scoring app: "The League Cup S2", The League, Vancouver. Dates shown: 2024-11-30 to 2025-01-10 (check against the first and last match)
+- The poster shows HH, CC, CT, KK, DC, DD and RR; the top of the list was cut off
+- 10 teams in one table: Coventry Crusaders, Seattle Strikers, Surrey Knight Riders, Houston Hitters, Calgary Titans, Rajasthan Raptors, Punjab Stars, Bay Area Battalions, Deccan Dynamite, DC Chargers. Karachi are on the poster but not in the table. The table is in league-cup-2-table.txt
+- 40 overs. The fixtures were drawn at random, limited to 6 matches a team (30), with 28 in the table: 25 won and 3 with no result (1 point each). The two missing would be DC Chargers v Bay Area and DC Chargers v Deccan. The bot has no league of this kind yet
+- Top four went through (marked Q)
+- Still needed: results, playoffs, champion, and whether League Cup Season 1 is Super 40 Season 1 or another tournament
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
