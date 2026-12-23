@@ -7,11 +7,15 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Karachi Kings = Karachi Crazy Koalas = Karachi Crazies = Karachi Karazies (same team)
 - Beast Bashers: a past team, owned by Beast, who has left the channel. Keep its records and ranking.
 
+- Owners are the same in every tournament, past ones included, unless the organizer says otherwise.
+- Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Beast (left)
+- Not known yet: Seattle Strikers, Surrey Knight Riders, Rajasthan Raptors, Calgary Titans, DC Chargers
+
 ## 1. The League, Season 2 (Season 1 is unrecorded)
 - 8 teams: Bay Area Battalions, Beast Bashers, Coventry Crusaders, Karachi Karazies, Punjab Stars, Rajasthan Raptors, Seattle Strikers, Surrey Knight Riders (current names; some were different then)
 - T20. One group, double round robin (56 matches), then IPL-style playoffs: Qualifier 1, Eliminator, Qualifier 2, final
 - Champion: Seattle Strikers. Runner-up: Bay Area Battalions. All 60 results are in season-2.txt (league) and season-2-playoffs.txt
-- Still needed: who played each team (Beast had Beast Bashers), finish date
+- Still needed: finish date, and the three owners above that are not known
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
