@@ -86,7 +86,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - All 53 league results are in season-6.txt, with dates and grounds. The league ran from 2024-08-26 to 2024-09-11. Playoffs are in season-6-playoffs.txt
 - Five-team playoffs: Qualifier (1st v 2nd, winner to the final), Eliminator (4th v 5th), Eliminator 2 (3rd v the Eliminator's winner), Qualifier 2 (the Qualifier's loser v Eliminator 2's winner), final. The bot has no five-team playoffs yet
 - Played from 2024-08-26 to 2024-09-14
-- The organizer later described another playoff format (2026-12-24): 1st goes straight to the final, two eliminators between 2nd to 5th, and the winners play for the other final place. It doesn't fit the Season 6 screenshots, where 1st (Surrey) played and lost a Qualifier to Seattle. Asked whether it belongs to another tournament. Until then Season 6 stays as the screenshots show
+- The organizer confirmed the format: the top two played a Qualifier for a place in the final, and nobody went straight there
 - Champion: Surrey Knight Riders. Runner-up: Seattle Strikers
 - Still needed: owners of Deccan Dynamite and DC Chargers, why Bay Area v DC Chargers stopped, whether match 43 was shortened by rain
 
