@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "fonts": "node scripts/fonts.mjs"
+    "fonts": "node scripts/fonts.mjs",
+    "logos": "node scripts/logos.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",

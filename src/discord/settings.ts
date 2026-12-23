@@ -1,0 +1,65 @@
+import { FORMAT_NAMES, STRUCTURE_NAMES } from "../cards/views.ts";
+import { RuleError } from "../core/model.ts";
+import type { Settings } from "../core/settings.ts";
+import type { Points } from "../core/standings.ts";
+import type { State } from "../services/store.ts";
+import { button, field, form, menu, row, say, type Reply } from "./interaction.ts";
+
+type Choice = { label: string; value: string };
+type Setting = { key: keyof Settings; label: string; when?: (s: State) => boolean; choices: (s: State) => Choice[]; many?: boolean };
+const onOff = (on = "On", off = "Off") => () => [{ label: on, value: "true" }, { label: off, value: "false" }];
+const numbers = (list: number[], unit = "") => () => list.map(n => ({ label: `${n}${unit && ` ${unit}${n === 1 ? "" : "s"}`}`, value: String(n) }));
+const groups = (s: State) => s.structure === "GROUPS_KO", league = (s: State) => s.structure !== "KO";
+
+const SETTINGS: Setting[] = [
+  { key: "double", label: "Teams meet", when: league, choices: onOff("Twice", "Once") },
+  { key: "playoffTeams", label: "Playoff teams", when: s => s.structure === "RR_PLAYOFFS", choices: numbers([2, 4, 8]) },
+  { key: "groupCount", label: "Number of groups", when: groups, choices: () => [{ label: "Choose for me", value: "null" }, ...numbers([2, 3, 4, 5])()] },
+  { key: "qualifiers", label: "Qualifiers per group", when: groups, choices: numbers([1, 2, 3, 4]) },
+  { key: "randomDraw", label: "Draw", choices: onOff("Random", "By hand") },
+  { key: "thirdPlace", label: "Third-place match", when: s => s.structure !== "RR", choices: onOff() },
+  { key: "points", label: "Points", when: league, choices: () => [] },
+  { key: "opponentConfirms", label: "Opponent confirms scores", choices: onOff() },
+  { key: "unconfirmedHours", label: "Unconfirmed after", choices: numbers([1, 2, 3, 6, 12, 24, 36, 48, 72], "hour") },
+  { key: "autoConfirm", label: "Then", choices: onOff("Confirm automatically", "Tell the organizers") },
+  { key: "broadcastResults", label: "Result cards", choices: onOff("Broadcast", "Night stadium") },
+  { key: "conditions", label: "Venue and conditions", choices: onOff() },
+  { key: "regions", label: "Ground regions", many: true, choices: s => [{ label: "All", value: "*" }, ...[...new Set(s.options.venues.map(v => v.c))].slice(0, 24).map(c => ({ label: c, value: c }))] },
+  { key: "noSmall", label: "Leave out smaller grounds", choices: onOff("Yes", "No") },
+  { key: "conditionsLocked", label: "Venues and conditions locked", choices: onOff("Yes", "No") },
+];
+const shown = (s: State) => SETTINGS.filter(x => !x.when || x.when(s));
+const POINTS: [keyof Points, string][] = [["win", "Win"], ["tie", "Tie"], ["draw", "Draw (Tests)"], ["noResult", "No result"], ["loss", "Loss"]];
+
+function current(s: State, x: Setting): string {
+  const v = s.settings[x.key];
+  if (x.key === "points") return POINTS.map(([k, n]) => `${n.replace(" (Tests)", "").toLowerCase()} ${s.settings.points[k]}`).join(", ");
+  if (x.key === "regions") return s.settings.regions.length ? s.settings.regions.map(say).join(", ") : "All";
+  return x.choices(s).find(c => c.value === String(v))?.label ?? String(v);
+}
+
+/** The settings panel. choosing is the setting whose values are on offer; after shows what else to do. */
+export function panel(s: State, choosing?: string, redraw = false): Reply {
+  const list = shown(s), x = list.find(q => q.key === choosing);
+  const values = x?.choices(s) ?? [];
+  return { embeds: [{ title: `Settings: ${s.name}`.slice(0, 256), color: 0xc6f24e, description: [`${FORMAT_NAMES[s.format]}, ${STRUCTURE_NAMES[s.structure].toLowerCase()}`, "", ...list.map(q => `**${q.label}:** ${current(s, q)}`)].join("\n") }],
+    content: redraw ? "Redraw the matches not played yet with the new filter?" : "", components: [
+      row(menu(`set:${s.id}`, list.map(q => ({ label: q.label, value: q.key, default: q === x })), { placeholder: "Choose what to change" })),
+      ...(x && values.length ? [row(menu(`set:${s.id}:${x.key}`, values, { placeholder: x.label, ...(x.many ? { max_values: values.length } : {}) }))] : []),
+      ...(redraw ? [row(button("Redraw unplayed matches", `do:rerollall:${s.id}`, 1))] : [])] };
+}
+
+export const pointsForm = (s: State) => form(`points:${s.id}`, "Points", POINTS.map(([k, n]) => field.text(n, k, undefined, String(s.settings.points[k]), 3)));
+
+export function readPoints(text: (n: string) => string): Partial<Settings> {
+  const read = (k: string) => { const t = text(k); if (!/^\d{1,3}$/.test(t)) throw new RuleError("Points must be whole numbers from 0 to 100."); return Number(t); };
+  return { points: { win: read("win"), tie: read("tie"), draw: read("draw"), noResult: read("noResult"), loss: read("loss") } };
+}
+
+/** Turns menu choices into a change, taking only values that were on offer. */
+export function readChoice(s: State, key: string, values: string[]): Partial<Settings> {
+  const x = shown(s).find(q => q.key === key), offered = new Set(x?.choices(s).map(c => c.value));
+  if (!x || !values.length || values.some(v => !offered.has(v))) throw new RuleError("That setting isn't available for this tournament.");
+  if (x.key === "regions") return { regions: values.includes("*") ? [] : values };
+  return { [x.key]: JSON.parse(values[0]!) };
+}

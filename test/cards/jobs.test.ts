@@ -123,7 +123,7 @@ test("Discord being down is tried again later", async () => {
 });
 
 test("logos are served by a number that can't be guessed", async () => {
-  const x = await ready({ teams: 2 }), get = (path: string) => worker.fetch(new Request(`https://bot.test${path}`) as any, env);
+  const x = await ready({ teams: 2 }), get = (path: string) => worker.fetch(new Request(`https://bot.test${path}`) as any, env, {} as any);
   await setImage(db, { team: x.teams[0]!.id }, { type: "", bytes: PNG }, x.org);
   await setImage(db, { team: x.teams[1]!.id }, { type: "", bytes: PNG }, x.org);
   const ids = (await rows("SELECT image FROM teams WHERE guild = ?", x.guild)).map(r => r.image as number);
@@ -131,6 +131,6 @@ test("logos are served by a number that can't be guessed", async () => {
   const r = await get(`/i/${ids[0]}`);
   expect([r.status, r.headers.get("content-type"), r.headers.get("access-control-allow-origin"), r.headers.get("x-content-type-options")]).toEqual([200, "image/png", "*", "nosniff"]);
   expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([...PNG]);
-  expect((await get("/i/1")).status).toBe(404);
+  expect((await get("/i/99")).status).toBe(404);
   expect((await get("/i/x")).status).toBe(404);
 });

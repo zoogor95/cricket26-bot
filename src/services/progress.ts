@@ -164,7 +164,7 @@ export function eventsBetween(old: State, s: State): Event[] {
   const events: Event[] = [], was = new Map(old.matches.map(m => [m.id, m]));
   const results = s.matches.filter(m => m.id > 0 && JSON.stringify(m.result) !== JSON.stringify(was.get(m.id)?.result ?? null));
   for (const m of results) if (m.result) events.push({ type: "result", matchId: m.id });
-  if (results.some(m => !isKnockout(m)) || old.orders !== s.orders) events.push({ type: "table" });
+  if (results.some(m => !isKnockout(m)) || JSON.stringify(old.orders) !== JSON.stringify(s.orders)) events.push({ type: "table" });
   for (const m of results) if (isKnockout(m) && m.result && winnerOf(m) === null) events.push({ type: "needsOrganizer", reason: "knockout", matchId: m.id });
   const seen = new Set<string>();
   for (const m of s.matches.filter(isKnockout)) {

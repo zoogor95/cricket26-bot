@@ -33,12 +33,12 @@ async function turn(db: D1Database, now: number): Promise<number | null> {
 const midnightAfter = (now: number) => (Math.floor(now / 86_400_000) + 1) * 86_400_000;
 
 /**
- * Draws and posts waiting cards until none are left or the time budget is spent. A card that can't be drawn is
+ * Draws and posts waiting cards until none are left, the time budget is spent or the most allowed are done. A card that can't be drawn is
  * posted in Discord's built-in style. Returns the posts Discord refused for good, so the organizer can be told.
  */
-export async function runCardJobs(env: Env, clock: Clock = realClock, budget = 20_000): Promise<Refused[]> {
+export async function runCardJobs(env: Env, clock: Clock = realClock, budget = 20_000, most = Infinity): Promise<Refused[]> {
   const db = env.DB, until = clock.now() + budget, refused: Refused[] = [];
-  for (let job; (job = await take(db, clock.now()));) {
+  for (let job, done = 0; done < most && (job = await take(db, clock.now()));) {
     const j = job, view: View = JSON.parse(j.view), message: Message = JSON.parse(j.message), card = toHtml(view, j.style, env.SITE_URL);
     const save = (status: "waiting" | "working") => db.prepare("UPDATE card_jobs SET status = ?, errors = ?, waits = ?, posts = ?, claimed_at = ? WHERE id = ?").bind(status, j.errors, j.waits, j.posts, clock.now(), j.id).run();
     let png: ArrayBuffer | null = null;
@@ -64,6 +64,7 @@ export async function runCardJobs(env: Env, clock: Clock = realClock, budget = 2
     if (!sent.ok && (sent.status === 0 || sent.status === 429 || sent.status >= 500) && ++j.posts < MAX_POSTS) { await save("waiting"); return refused; }
     if (!sent.ok) refused.push({ guild: j.guild, channel: j.channel, status: sent.status });
     await db.prepare("DELETE FROM card_jobs WHERE id = ?").bind(j.id).run();
+    done++;
     if (clock.now() >= until) break;
   }
   return refused;

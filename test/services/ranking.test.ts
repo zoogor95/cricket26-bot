@@ -9,6 +9,7 @@ import { entryOf, load } from "../../src/services/store.ts";
 import { rankingView } from "../../src/cards/views.ts";
 import { toHtml } from "../../src/cards/html.ts";
 import { toEmbeds } from "../../src/cards/embed.ts";
+import type { Format } from "../../src/core/model.ts";
 import { db, newGuild, organizer, ready, rows, seeded, type Setup } from "../helpers.ts";
 import { openMatches, win } from "../play.ts";
 
@@ -78,23 +79,24 @@ describe("one tournament's rating", () => {
     const s = await load(db, x.guild, x.tid);
     expect(s.status).toBe("finished");
     expect(finalPlaces(s).get(1)).toBe(4);
-    expect(rateTournament(s).get(1)).toBe(0);
+    expect(rateTournament(s).has(1)).toBe(false); // its results are void, so it counts as sitting out
   });
 });
 
 /** A two-team cup in a server; the named winner wins. */
-async function cup(guild: string, winner: string, loser: string) {
-  const org = organizer(guild), tid = await createTournament(db, { name: `Cup ${crypto.randomUUID().slice(0, 6)}`, format: "T20", structure: "KO" }, org);
+async function cup(guild: string, winner: string, loser: string, format: Format = "T20") {
+  const org = organizer(guild), tid = await createTournament(db, { name: `Cup ${crypto.randomUUID().slice(0, 6)}`, format, structure: "KO" }, org);
   await addTeams(db, tid, `${winner},${loser}`, org);
   await generateFixtures(db, tid, org, seeded(1));
   await drawNext(db, tid, org, seeded(1)); await drawNext(db, tid, org, seeded(1));
   const s = await load(db, guild, tid), m = s.matches[0]!, side = entryOf(s, m.home)!.name === winner ? "home" as const : "away" as const;
-  await submit(db, m.id, win(side), org, seeded(1));
+  const score = JSON.parse(JSON.stringify(win(side)).replaceAll('"balls":120', `"balls":${format === "T10" ? 60 : 120}`));
+  await submit(db, m.id, score, org, seeded(1));
   // Finish times decide the order, so keep them apart.
   await db.prepare("UPDATE tournaments SET finished_at = ? WHERE id = ?").bind(tid, tid).run();
   return { org, tid, match: m.id, side };
 }
-const list = async (guild: string) => (await runningRanking(db, guild)).map(r => [r.name, Number(r.rating.toFixed(2)), r.tournaments]);
+const list = async (guild: string, format?: Format) => (await runningRanking(db, guild, format)).map(r => [r.name, Number(r.rating.toFixed(2)), r.tournaments]);
 
 describe("across tournaments", () => {
   test("missed tournaments are skipped, and servers stay separate", async () => {
@@ -103,6 +105,26 @@ describe("across tournaments", () => {
     await cup(newGuild(), "Z", "A");
     // A: 0 then 100. B: 0, 100, 0. C: 100 once.
     expect(await list(guild)).toEqual([["C", 100, 1], ["A", 47.37, 2], ["B", 33.21, 3]]);
+  });
+  test("each format has its own ranking, and the overall one counts them all", async () => {
+    const guild = newGuild();
+    await cup(guild, "A", "B"); await cup(guild, "B", "A", "T10"); await cup(guild, "A", "C");
+    expect(await list(guild, "T20")).toEqual([["A", 100, 2], ["B", 0, 1], ["C", 0, 1]]);
+    expect(await list(guild, "T10")).toEqual([["B", 100, 1], ["A", 0, 1]]);
+    expect(await list(guild, "TEST")).toEqual([]);
+    expect(await list(guild)).toEqual([["A", 66.79, 3], ["B", 52.63, 2], ["C", 0, 1]]);
+  });
+  test("sitting out never changes a rating, but after three in a row the team is listed apart until it plays", async () => {
+    const guild = newGuild(), a = async (format?: Format) => (await runningRanking(db, guild, format)).find(r => r.name === "A")!;
+    await cup(guild, "A", "B");
+    for (let i = 0; i < 2; i++) await cup(guild, "B", "C");
+    expect(await a()).toMatchObject({ rating: 100, tournaments: 1, of: 3, out: false });
+    await cup(guild, "B", "C", "T10");
+    expect(await a()).toMatchObject({ rating: 100, tournaments: 1, of: 4, out: true });
+    expect((await a("T20")).out).toBe(false); // only two T20 tournaments missed
+    expect((await runningRanking(db, guild)).map(r => r.name)).toEqual(["B", "C", "A"]);
+    await cup(guild, "A", "C");
+    expect((await a()).out).toBe(false);
   });
   test("a corrected result changes the ranking, and voiding takes it away", async () => {
     const guild = newGuild(), c = await cup(guild, "A", "B");
@@ -125,6 +147,16 @@ describe("across tournaments", () => {
     const all = await runningRanking(db, org.guild);
     expect(all).toHaveLength(6);
     expect(all.map(r => r.name)).toContain(d.data.players.find(p => p.id === d.champion)!.team);
+  });
+  test("its card numbers the teams that are playing and explains the rest", async () => {
+    const guild = newGuild();
+    await cup(guild, "Alpha", "Bravo");
+    for (let i = 0; i < 3; i++) await cup(guild, "Bravo", "Coast");
+    const v = rankingView(await runningRanking(db, guild), "T20");
+    expect(v.head.title).toBe("T20 ranking");
+    expect(v.rows.map(r => [r.team.name, r.place, r.played])).toEqual([["Bravo", 1, "4 of 4"], ["Coast", 2, "3 of 3"], ["Alpha", null, "1 of 4"]]);
+    for (const text of [toHtml(v, "night").html, JSON.stringify(toEmbeds(v))]) expect(text).toMatch(/sitting out/i);
+    expect(rankingView([]).head.title).toBe("Overall ranking");
   });
   test("its card shows every team in order", async () => {
     const guild = newGuild();

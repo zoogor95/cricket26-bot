@@ -4,7 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   // The bot's own web address, so cards can show logos. Filled in after the first deploy.
-  "vars": { "SITE_URL": "" },
+  "vars": { "SITE_URL": "", "DISCORD_APP_ID": "", "DISCORD_PUBLIC_KEY": "" },
+  "triggers": { "crons": ["* * * * *"] },
   "browser": { "binding": "BROWSER" },
   "d1_databases": [{ "binding": "DB", "database_name": "cricket26", "migrations_dir": "migrations" }]
 }

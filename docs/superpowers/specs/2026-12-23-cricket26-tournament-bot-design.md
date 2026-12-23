@@ -209,12 +209,19 @@ Tournament posts are pictures drawn by Cloudflare's hosted browser, in one match
 
 ## Running ranking
 
-Asked for by the organizer on 2026-12-23: one ranking of teams across all tournaments.
+Asked for by the organizer on 2026-12-23: a ranking of teams across all tournaments, one for each match format, and room for players who sit a tournament out.
 
 - Ranking = (latest rating + 0.9 x the one before + 0.9^2 x the one before that + ...) / (1 + 0.9 + 0.9^2 + ...). Dividing by the number of tournaments, as first suggested, would sink a team that keeps doing equally well. **(call)**
 - Rating in one tournament, out of 100. **(call)** Up to 60 for final place (champion 60, last 0, evenly in between), 30 for the share of matches won (a tie or draw is half, no results aren't counted), and 10 for run rate against the other teams, by rank.
-- Teams knocked out in the same round share their places. Teams that withdraw finish last.
-- Tournaments a team missed are skipped. **(call)** Only finished tournaments count, and a corrected result updates the ranking.
+- Teams knocked out in the same round share their places. A team that withdraws after half its matches finishes last. One that leaves earlier has its results voided and gets no rating, as if it had sat out. **(call)**
+- Sitting out never changes a rating: tournaments a team missed are skipped. After missing 3 in a row it is listed below the numbered teams, with its rating kept, until it plays again. **(call)**
+- T10, T20, 40 Over and Test each have a ranking made from their own tournaments. The overall ranking uses the same formula on all of them, counting each format equally. **(call)**
+- When a tournament ends, the winner's card is followed by that format's ranking and the overall one.
+- Only finished tournaments count, and a corrected result updates the ranking.
+
+## Starter teams
+
+The server's 11 teams are added with drawn logos when the bot is first set up. Their initials (KK, CC, BAB...) also find them, so the first tournament's short names join up with them.
 
 ## Control panel
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#3F4A2B"/>
+    <circle cx="256" cy="256" r="214" fill="#56663A"/>
+    <path d="M42 300H470Q452 470 256 470T42 300Z" fill="#2B5F75"/>
+    <g fill="none" stroke="#F0562B" stroke-width="12"><path d="M46 214Q100 270 150 118Q256 380 362 118Q412 270 466 214"/></g>
+    <g stroke="#F0562B" stroke-width="7"><path d="M186 189.1569953720185V304"/><path d="M212 218.70202919188324V304"/><path d="M238 234.77038091847632V304"/><path d="M274 234.77038091847632V304"/><path d="M300 218.70202919188324V304"/><path d="M326 189.1569953720185V304"/></g>
+    <g fill="#F0562B"><path d="M132 92H168V400H132ZM344 92H380V400H344Z"/><rect x="38" y="296" width="436" height="22"/></g>
+    <g fill="#F7E7B5" stroke="#2A321C" stroke-width="8" stroke-linejoin="round"><path d="M256 318L344 362V402L256 358L168 402V362Z"/><path d="M256 374L344 418V458L256 414L168 458V418Z"/></g>
+    <polygon points="256.0,82.0 267.4,112.4 299.7,113.8 274.4,134.0 283.0,165.2 256.0,147.3 229.0,165.2 237.6,134.0 212.3,113.8 244.6,112.4" fill="#F7E7B5"/><circle opacity=".25" cx="256" cy="256" r="240" fill="none" stroke="#ffffff" stroke-width="8"/></svg>
