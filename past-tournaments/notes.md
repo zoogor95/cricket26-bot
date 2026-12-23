@@ -172,7 +172,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - From the organizer's scoring app: "T20 S9", The League, Vancouver, tour ID wslr4482. No dates shown (take them from the first match and the final)
 - Champion: Mumbai Mahayoddhas. Runner-up: Calgary Titans
 - Player of the tournament: Matt Henry
-- Still needed: format, table, results, playoffs
+- 8 teams in season-9-table.txt. San Remo Facebook Party (SRF) are new, owner not known yet. Surrey are listed but played no matches: they probably dropped out before the start
+- The table fits a single round robin of the other 7 teams (21 matches) with 20 played. The missing one must be Coventry v Bay Area, which is why neither has a Q or E mark
+- Still needed: San Remo's owner, results, playoffs and who took the fourth place
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
