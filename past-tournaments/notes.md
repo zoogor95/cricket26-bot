@@ -125,8 +125,13 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - All 39 results are in season-7.txt. Wins, losses, points and net run rates match the table for all 7 teams
 - Match 36 (Deccan v Bay Area): Deccan stopped at 160/9 after 17.2 overs with no reason shown, and won by 35 runs. The table counts the 17.2 overs actually batted, not 20
 - Playoffs (season-7-playoffs.txt): Qualifier RR beat DD; Eliminator PS beat CT; second Qualifier DD beat PS; then on 2025-02-21 another "Qualifier" in which CT beat PS; final CT beat RR
-- Not explained: Deccan won the second Qualifier but didn't play the final, and Calgary came back after losing the Eliminator
-- Still needed: why Deccan missed the final, what happened with Surrey (and whether their scores count in statistics), double round robin confirmed, why the 3 Bay Area matches weren't played
+- Deccan won the second Qualifier, then dropped out because of a busy schedule (organizer, 2026-12-24). Calgary, beaten in the Eliminator, came back to play Punjab for the place in the final
+- Surrey are taken to have dropped out, and their results don't count in the table. Their scores are left out of the statistics (my choice, told to the organizer)
+- Double round robin taken from the table and results. Bay Area's 3 unplayed matches are taken as a dropout, with no points
+- Complete
+
+## Rule for gaps
+- Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
