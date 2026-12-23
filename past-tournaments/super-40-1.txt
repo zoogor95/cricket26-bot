@@ -11,7 +11,7 @@
 10 | RR 165/10 (36) | CT 149/10 (28.2)
 11 | CC 163/10 (22.3) | PS 137/10 (28.4)
 12 | PS 86/10 (20.2) | SS 87/8 (14)
-# 13 | CC 254/10 (38) | CT ? : told as "tied, run rate method". Calgary's score was not given.
+# 13: CC 254/10 (38), then CT never batted. Marked as a draw, so no winner. Not counted in net run rate.
 14 | BAB 278/8 (40) | SKR 158/10 (26.2)
 15 | RR 245/10 (32.3) | PS 179/10 (26.5)
 16 | RR 121/10 (21.1) | SS 124/3 (14.3)

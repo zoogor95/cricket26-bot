@@ -51,7 +51,9 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2024-03-04 to 2024-03-17
 - Results are in super-40-1.txt (group) and super-40-1-playoffs.txt
 - Champion: Bay Area Battalions. Runner-up: Surrey Knight Riders. Semi-finals: Surrey beat Seattle, Bay Area beat Rajasthan
-- Still needed: Calgary's score in match 13 (v Coventry, tied by a "run rate method") and what that means. Asked; not answered yet
+- Match 13: Coventry made 254 all out (38), Calgary never batted, and it was marked as a draw. The reason was not given. Taken as a point each; it doesn't change the top four
+- Semi-finals were 1st v 4th and 2nd v 3rd, which fits the table
+- Complete: ready to add to the bot
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
