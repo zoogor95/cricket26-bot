@@ -186,11 +186,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
 - Still needed: San Remo's owner
 
-## 18. T20, second IPLxPSL edition
+## 18. T20 Season 10, second IPLxPSL edition
+- "The IPL XPSL is T20" (organizer, 2026-12-24), so it takes the next T20 number after Season 9, as Season 4 did: Season 10. Told the organizer; change it if they object
 - "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24). The trophy and the edition name should say IPLxPSL
 - "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
 - Gets the IPL trophy
-- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
+- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above
 - Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
 - Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (Siuuuu-ball of Houston), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
 - First round:
@@ -204,7 +205,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Results are in ipl-2.txt, from a progress poster (6 of 7 done, "Final Remaining"). It confirms the four who went through. Karthik dropped out, so MD had a walkover
 - Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft. Zoogor won by 75 runs (122 v 47). Player of the match: Adam Zampa
 - Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
-- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
+- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, rough dates (the title goes in the player's usual cabinet, as the organizer's tally counts it)
 
 ## Titles tally from the organizer (picture, 2026-12-24)
 - Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
