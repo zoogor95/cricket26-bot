@@ -10,7 +10,8 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Owners are the same in every tournament, past ones included, unless the organizer says otherwise.
 - Known: Bay Area Battalions = AK, Coventry Crusaders = Bewda Sammy, Karachi Karazies = Zoogoker, Punjab Stars = MD PS, Mumbai Mahayoddhas = Madblazer2, Houston Hitters = Siuuuu-ball, Beast Bashers = Lord Beast (left), Seattle Strikers = Provoked AJ, Surrey Knight Riders = Brar (spelling to check), Rajasthan Raptors = Loki
 - Indori Super Kings = Loki 007 (left the channel). A different person from Loki, who owns Rajasthan Raptors: never merge the two
-- Not known yet: Calgary Titans, DC Chargers
+- Calgary Titans = the OG Maniac
+- Not known yet: DC Chargers
 
 ## 1. The League, Season 2 (Season 1 is unrecorded)
 - 8 teams: Bay Area Battalions, Beast Bashers, Coventry Crusaders, Karachi Karazies, Punjab Stars, Rajasthan Raptors, Seattle Strikers, Surrey Knight Riders (current names; some were different then)
@@ -23,7 +24,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - T20. 9 teams: Calgary Titans, Karachi Karazies, Bay Area Battalions, Punjab Stars, Indori Super Kings (new), Surrey Knight Riders, Coventry Crusaders, Seattle Strikers, Beast Bashers
 - One group, single round robin (36 matches), then semi-finals and final
 - Played from 2023-12-05 to 2023-12-28
-- Still needed: results, owner of Calgary Titans
+- Still needed: results
 
 ## Wanted later: statistics
 The organizer wants statistics from every match, such as highest scores and each team's average batting first and batting second. Always record who batted first, runs, wickets and overs.
