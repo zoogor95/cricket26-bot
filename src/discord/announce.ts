@@ -38,10 +38,10 @@ export async function askToConfirm(env: Env, guild: Guild, tid: number, submissi
     users: id ? [id] : [], components: [row(button("Confirm", `ok:${submission}`, 3), button("Dispute", `no:${submission}`, 4))] } });
 }
 
-/** Posts the fixture of a game that has just started, calling both players. */
-export async function gameOn(env: Env, guild: Guild, s: State, m: Match): Promise<void> {
+/** Posts the fixture of a game that has just started, calling both players. The post goes on to show the live score. */
+export async function gameOn(env: Env, guild: Guild, s: State, m: Match, live: string): Promise<void> {
   const view = fixturesView(s, x => x.id === m.id, "Game on"), channel = channelFor(guild, view), name = (side: "home" | "away") => { const id = entryOf(s, m[side]!)?.playerId; return id ? `<@${id}>` : say(sideName(s, m, side)); };
-  if (channel) await queueCard(env.DB, { guild: guild.id, channel, view, style: "night", message: { content: `Game on! ${name("home")} v ${name("away")}`, users: players(s, m) } });
+  if (channel) await queueCard(env.DB, { guild: guild.id, channel, view, style: "night", live, message: { content: `Game on! ${name("home")} v ${name("away")}`, users: players(s, m) } });
 }
 
 /** Tells the server's channels what a change led to. */

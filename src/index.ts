@@ -8,8 +8,16 @@ import { postRelease } from "./discord/releases.ts";
 import { verify } from "./discord/verify.ts";
 import { serveImage } from "./images.ts";
 import { cryptoRng } from "./rng.ts";
+import { followGames, saveScorecards } from "./services/stumps-live.ts";
 import { collectScores } from "./services/stumps.ts";
 import { panel } from "./panel/routes.ts";
+
+/** Jobs with a run of their own, so their work doesn't count towards another's limits. All run every minute, and are told apart by how wrangler.jsonc writes it. */
+const STUMPS_JOBS: Record<string, (env: Env) => Promise<void>> = {
+  "0-59 * * * *": env => collectScores(env, cryptoRng, Date.now()),
+  "0-58,59 * * * *": env => followGames(env),
+  "0-57,58,59 * * * *": env => saveScorecards(env, Date.now()),
+};
 
 /** Runs a job whose failure mustn't stop anything else. */
 const safely = async <T>(job: () => Promise<T>) => { try { return await job(); } catch (e) { console.error(e); return null; } };
@@ -33,6 +41,5 @@ export default {
     }
     return (await panel(request, env, ctx)) ?? new Response("Not found", { status: 404 });
   },
-  // Collecting scores has a run of its own, so its database work doesn't count towards the every-minute one's.
-  scheduled: async (event, env) => { if (event.cron === "0-59 * * * *") await safely(() => collectScores(env, cryptoRng, Date.now())); else await scheduled(env); },
+  scheduled: (event, env) => { const job = STUMPS_JOBS[event.cron]; return job ? safely(() => job(env)).then(() => {}) : scheduled(env); },
 } satisfies ExportedHandler<Env>;

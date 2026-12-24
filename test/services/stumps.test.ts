@@ -15,7 +15,7 @@ let games: Game[] = [], asked: string[] = [], broken = 0, garbled: unknown, disc
 const inn = (name: string, [teamScore, wickets, totalBalls]: number[]) => ({ battingTeamName: name, teamScore, wickets, totalBalls });
 beforeEach(async () => {
   games = []; asked = []; broken = 0; garbled = undefined; discordDown = 0; signals = []; sent.length = 0;
-  await db.prepare("DELETE FROM meta WHERE key LIKE 'stumps%' OR key LIKE 'started%'").run();
+  await db.prepare("DELETE FROM meta WHERE key LIKE 'stumps%' OR key LIKE 'started%'").run(); await db.prepare("DELETE FROM stumps_games").run();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     if (!url.startsWith("https://api.stumpsapp.com/") && discordDown) return Response.json({}, { status: discordDown });
     if (!url.startsWith("https://api.stumpsapp.com/")) { const f = init.body instanceof FormData ? init.body : null; sent.push({ method: init.method ?? "GET", path: url.replace("https://discord.com/api/v10", ""), body: JSON.parse((f ? f.get("payload_json") : init.body) as string), file: null }); return Response.json({ id: "1" }); }
@@ -28,7 +28,7 @@ beforeEach(async () => {
     const id = /matches\/(\w+)\/scorecard/.exec(url)?.[1], g = games.find(x => x.id === id);
     if (g?.lost) return Response.json({ success: false }, { status: 404 });
     if (g) return Response.json({ success: true, data: { innings: g.innings ?? [inn(g.a, g.one), inn(g.b, g.two)] } });
-    return Response.json({ success: true, data: games.map(x => ({ matchId: x.id, tournamentName: x.tournament ?? "CUP", matchStatus: x.status ?? "completed", matchDateTime: x.at ?? new Date(NOW - 60 * 60_000).toISOString(), matchResult: x.result === undefined ? `${(x.one[0] > x.two[0] ? x.a : x.b).toUpperCase()} won by some runs` : x.result, teams: [x.a, x.b].map(teamName => ({ teamName, teamScore: "1-1" })) })) });
+    return Response.json({ success: true, data: games.map(x => ({ matchId: x.id, tournamentName: x.tournament ?? "CUP", matchStatus: x.status ?? "completed", matchDateTime: x.at ?? new Date(NOW - 60 * 60_000).toISOString(), matchResult: x.result === undefined ? `${(x.one[0] > x.two[0] ? x.a : x.b).toUpperCase()} won by some runs` : x.result, teams: [x.a, x.b].map(teamName => ({ teamName, teamScore: `${(teamName === x.a ? x.one : x.two).join("-")}` })) })) });
   });
 });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -55,12 +55,13 @@ test("scheduled games, long-abandoned ones and other tournaments are ignored", a
   await run(x.guild);
   expect([await results(x), asked, sent]).toEqual([[], ["/clubs/club1/matches"], []]);
 });
-test("Stumps isn't asked without a key, or with nothing left to play", async () => {
+test("Stumps isn't asked without a key; with nothing left to play its games are only listed", async () => {
   const x = await server({ teams: 2 });
   await collectScores({ ...testEnv, DB: testEnv.DB, STUMPS_CLUB: "club1", STUMPS_GUILD: x.guild } as unknown as Env, () => 0.5, NOW);
   await x.run(boss, "tournament cancel"); await db.prepare("UPDATE tournaments SET status = 'cancelled' WHERE id = ?").bind(x.tid).run();
-  await run(x.guild);
   expect(asked).toEqual([]);
+  await run(x.guild);
+  expect(asked).toEqual(["/clubs/club1/matches"]);
 });
 test("a score someone already entered is left alone: quietly if it's the same, asking if it isn't", async () => {
   const x = await server({ teams: 4 }), s = await x.state(), [h, a] = names(s, 0), [h2, a2] = names(s, 1);
@@ -168,7 +169,7 @@ test("a started game that fits no open fixture is passed over quietly", async ()
 test("Stumps is checked every minute, in a run of its own", async () => {
   const x = await server({ teams: 4 }), settings = { ...testEnv, DB: testEnv.DB, STUMPS_KEY: "stumps-key", STUMPS_CLUB: "club1", STUMPS_GUILD: x.guild } as unknown as Env;
   const { crons } = config.triggers, own = crons.filter(c => c !== "* * * * *");
-  expect(own).toEqual(["0-59 * * * *"]);
+  expect(own).toEqual(["0-59 * * * *", "0-58,59 * * * *", "0-57,58,59 * * * *"]);
   await worker.scheduled({ cron: own[0]!, scheduledTime: NOW, noRetry() {} } as ScheduledController, settings);
   expect(asked).toEqual(["/clubs/club1/matches"]);
 });
@@ -228,4 +229,33 @@ describe("when Stumps or Discord has trouble", () => {
     broken = 0; await at(601); broken = 500; await at(602); await at(610); expect(calls()).toHaveLength(1);
     await at(663); expect(calls()).toHaveLength(2);
   });
+});
+
+describe("a score the scorer fixes after the end", () => {
+  const setup = async () => { const x = await server({ teams: 4 }), [a, b] = names(await x.state(), 0), g: Game = { id: "g", a, b, one: [120, 10, 108], two: [100, 10, 102] }; games = [g]; await run(x.guild); sent.length = 0; return { x, g, a, b, runs: async () => (await x.state()).matches[0]!.result!.score!.home[0]!.runs }; };
+  test("is corrected here too, once", async () => {
+    const { x, g, runs } = await setup();
+    games = [{ ...g, one: [125, 10, 108] }]; await run(x.guild); asked = []; await run(x.guild);
+    expect([await runs(), asked, calls()]).toEqual([125, ["/clubs/club1/matches"], []]);
+    expect(await rows("SELECT by_name FROM history WHERE what = 'score corrected' AND tournament_id = ?", x.tid)).toEqual([{ by_name: "Stumps" }]);
+    // Even if the other side turns out to have won.
+    games = [{ ...g, two: [121, 4, 90] }]; await run(x.guild);
+    expect((await x.state()).matches[0]!.result!.outcome).toBe("away");
+  });
+  test("isn't changed over an organizer's own correction, who is told", async () => {
+    const { x, g, runs } = await setup(), m = (await x.state()).matches[0]!;
+    await x.fill(boss, `res:${m.id}:played:o`, { first: "home", s1: "130/10 (18)", s2: "100/10 (17)" }); sent.length = 0;
+    games = [{ ...g, one: [125, 10, 108] }]; await run(x.guild); await run(x.guild);
+    expect([await runs(), calls().length]).toEqual([130, 1]);
+  });
+  test("one that wasn't clear is recorded once it's fixed", async () => {
+    const x = await server({ teams: 4 }), [a, b] = names(await x.state(), 0), g: Game = { id: "g", a, b, one: [89, 9, 66], two: [80, 10, 67] };
+    games = [g]; await run(x.guild); expect(await results(x)).toEqual([]);
+    games = [{ ...g, one: [89, 10, 66] }]; await run(x.guild); expect(await results(x)).toEqual([[0, "home"]]);
+  });
+});
+test("a game started again takes over the live post", async () => {
+  const x = await server({ teams: 4 }), [a, b] = names(await x.state(), 0), g: Game = { id: "one", a, b, one: [1, 0, 1], two: [0, 0, 0], result: null, status: "in_progress" };
+  games = [g]; await run(x.guild); games = [{ ...g, id: "two" }, g]; await run(x.guild);
+  expect(await rows("SELECT id, message IS NULL AS none FROM stumps_games ORDER BY id")).toEqual([{ id: "one", none: 1 }, { id: "two", none: 0 }]);
 });
