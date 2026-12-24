@@ -309,3 +309,41 @@ League
 ${season9League}25 | CC | BAB | NOT PLAYED
 Playoffs
 ${season9Playoffs}`;
+
+/** A tournament of which only the champion is known. */
+const onlyChampion = (name: string, format: string, season: number, trophy: string, finished: string, team: string) =>
+  `Tournament: ${name}\nFormat: ${format}\nSeason: ${season}\nTrophy: ${trophy}\nFinished: ${finished}\nChampion: ${team}\n\n${teamsOf(team)}`;
+export const test1 = onlyChampion("Test 1", "Test", 1, "Test", "before 2023-12-31", "BAB");
+export const season1 = onlyChampion("The League, Season 1", "T20", 1, "T20", "before 2023-09-11", "BAB");
+export const season4 = onlyChampion("The League, Season 4 (IPLxPSL edition)", "T20", 4, "IPLxPSL edition", "between 2024-03-17 and 2024-06-11", "SS");
+export const season5 = onlyChampion("The League, Season 5 (World Cup edition)", "T20", 5, "World Cup edition", "between 2024-06-11 and 2024-06-28", "SS");
+
+/** Its short names are the IPL and PSL sides on the poster. The full names are the players' usual teams. The season and the dates aren't known yet, so the ready-to-add file has gaps for them. */
+export const ipl2 = `Tournament: The League, IPLxPSL edition 2
+Format: T20
+Trophy: IPLxPSL edition
+Structure: Knockout
+Finished: after 2026-03-11
+Note: Everyone played as an IPL or PSL side: AK as Delhi Capitals, Siuuuu-ball as Mumbai Indians, Bewda Sammy as Rajasthan Royals, Zoogoker as Karachi Kings, MD PS as Punjab Kings, Karthik as Kolkata Knight Riders, Madblazer2 as Gujarat Titans, Loki as Chennai Super Kings.
+Note: Karthik dropped out, so MD PS had a walkover.
+Note: Player of the match in the final: Adam Zampa.
+
+Teams
+DC | ${TEAMS.BAB}
+MI | ${TEAMS.HH}
+RR | ${TEAMS.CC}
+KK | ${TEAMS.KK}
+PBKS | ${TEAMS.PS}
+KKR | ${TEAMS.DD}
+GT | ${TEAMS.MM}
+CSK | ${TEAMS.RR}
+
+Knockouts
+1 | DC 99/10 (?) | MI 70/10 (?)
+2 | RR 82/10 (?) | KK 85/5 (10.2)
+3 | PBKS | KKR | WALKOVER PBKS
+4 | GT 86/7 (20) | CSK 89/9 (13.2)
+5 | KK | DC | WON KK
+6 | PBKS | CSK | WON PBKS
+7 | KK 122/10 (13.4) | PBKS 47/10 (8)
+`;

@@ -1,8 +1,7 @@
-import { FORMAT_NAMES, STRUCTURE_NAMES, bracketView, edition, fixturesView, tableView, winnerView } from "../cards/views.ts";
+import { FORMAT_NAMES, bracketView, edition, fixturesView, pastDates, structureText, tableView, winnerView } from "../cards/views.ts";
 import { formatInnings } from "../core/score.ts";
 import { describeSettings } from "../discord/settings.ts";
 import { counts, levelNow, listed, matchLabel, needsWinner, sectionName, wonBy } from "../services/progress.ts";
-import { pastDates } from "../services/past.ts";
 import { headline, resultText } from "../services/results.ts";
 import { entryOf, seedName, started, type Match, type State } from "../services/store.ts";
 
@@ -19,8 +18,8 @@ export function tournamentView(s: State, me: string) {
   };
   const seedOf = new Map(s.seeds.map(x => [x.team, x]));
   return {
-    id: s.id, name: s.name, image: s.image, status: s.status, archived: s.archived, format: s.format, formatName: FORMAT_NAMES[s.format], edition: edition(s) || null, structure: s.structure, structureName: STRUCTURE_NAMES[s.structure],
-    teamCount: s.teamCount, started: started(s), random: s.settings.randomDraw, secondQualifier: s.structure === "TWO_RR" && s.settings.secondQualifier, locked: s.settings.conditionsLocked, past: s.past && { dates: pastDates(s.past), notes: s.past.notes },
+    id: s.id, name: s.name, image: s.image, status: s.status, archived: s.archived, format: s.format, formatName: FORMAT_NAMES[s.format], edition: edition(s) || null, structure: s.structure, structureName: structureText(s),
+    teamCount: s.teamCount, started: started(s), random: s.settings.randomDraw, secondQualifier: s.structure === "TWO_RR" && s.settings.secondQualifier, locked: s.settings.conditionsLocked, past: s.past && { dates: pastDates(s.past), notes: s.past.notes, scoreless: !!s.past.champion },
     entries: s.entries.map(e => ({ team: e.team, name: e.name, image: e.image, playerId: e.playerId, player: e.playerName, seed: seedOf.get(e.team)?.seed ?? null, withdrawn: !!seedOf.get(e.team)?.withdrawn })),
     seeds: s.seeds.map(x => ({ ...team(x.seed), group: x.group })), settings: describeSettings(s), points: s.settings.points,
     table: s.structure === "KO" || !s.seeds.length ? null : tableView(s), bracket: bracketView(s), winner: s.status === "finished" ? winnerView(s) : null,

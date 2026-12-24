@@ -15,8 +15,8 @@ export function named(text: string, what: string, max = 40): string {
   if (name.length > max) throw new RuleError(`Keep the ${what} name to ${max} characters or fewer.`);
   return name;
 }
-/** How many teams the tournament is for, or null while that is still open. */
-const size = (s: State) => s.teamCount ?? (s.seeds.length || null);
+/** How many teams the tournament is for, or null while that is still open or if nobody knows. */
+const size = (s: State) => s.past?.champion ? null : s.teamCount ?? (s.seeds.length || null);
 
 function checkGrounds(s: Pick<State, "options">, settings: Settings): void {
   if (settings.conditions && !grounds(s.options, settings).length)
@@ -36,6 +36,7 @@ export async function createTournament(db: D1Database, t: NewTournament, actor: 
 export async function copyTournament(db: D1Database, id: number, name: string, actor: Actor): Promise<number> {
   mustOrganize(actor);
   const s = await load(db, actor.guild, id);
+  if (s.past?.champion) throw new RuleError(`${s.name} has only its champion, so there are no settings to copy.`);
   return createTournament(db, { name, format: s.format, structure: s.structure, settings: { ...s.settings, conditionsLocked: false, season: null, ...(s.past ? { conditions: true } : {}) } }, actor);
 }
 

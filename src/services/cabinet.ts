@@ -3,8 +3,8 @@ import { RuleError, type Format } from "../core/model.ts";
 import { finished, standing } from "./progress.ts";
 import { entryOf, history, type Actor, type State } from "./store.ts";
 
-/** kind is the trophy's design, and season the number on its plate. */
-export type Trophy = { tournament: string; image: number | null; format: Format; kind: TrophyKind; season: number | null; player: string | null; at: number };
+/** kind is the trophy's design, and season the number on its plate. when is what to show in place of at, if the date isn't known. */
+export type Trophy = { tournament: string; image: number | null; format: Format; kind: TrophyKind; season: number | null; player: string | null; at: number; when: string | null };
 export type Cabinet = {
   id: number; name: string; image: number | null; trophies: Trophy[]; runnerUps: Trophy[];
   tournaments: number; won: number; lost: number; tied: number; drawn: number;
@@ -33,7 +33,7 @@ async function cabinets(db: D1Database, guild: string, team: number | null): Pro
   const [teams, trophies, record] = await db.batch<any>([
     db.prepare(`SELECT t.id, t.name, t.image, count(CASE WHEN x.status != 'cancelled' THEN 1 END) AS n FROM teams t JOIN seeds s ON s.team_id = t.id JOIN tournaments x ON x.id = s.tournament_id
       WHERE t.guild = ?1 AND (?2 IS NULL OR t.id = ?2) GROUP BY t.id`).bind(guild, team),
-    db.prepare(`SELECT r.*, t.name, t.image, t.format, coalesce(nullif(t.settings->>'trophy', 'format'), t.format) AS kind, t.settings->>'season' AS season FROM trophies r JOIN tournaments t ON t.id = r.tournament_id
+    db.prepare(`SELECT r.*, t.name, t.image, t.format, coalesce(nullif(t.settings->>'trophy', 'format'), t.format) AS kind, t.settings->>'season' AS season, t.past->>'when' AS "when" FROM trophies r JOIN tournaments t ON t.id = r.tournament_id
       WHERE r.guild = ?1 AND (?2 IS NULL OR ?2 IN (r.team_id, r.runner_up_id)) ORDER BY r.won_at DESC, r.tournament_id DESC`).bind(guild, team),
     db.prepare(`SELECT s.team_id AS id, CASE WHEN m.stage IN ('knockout', 'third') THEN m.result->>'outcome' ELSE coalesce(m.result->>'superOver', m.result->>'outcome') END AS outcome, m.home = s.seed AS home, count(*) AS n
       FROM tournaments t JOIN matches m ON m.tournament_id = t.id JOIN seeds s ON s.tournament_id = t.id AND s.seed IN (m.home, m.away)
@@ -43,7 +43,7 @@ async function cabinets(db: D1Database, guild: string, team: number | null): Pro
   ]);
   return teams!.results.map(t => {
     const mine = record!.results.filter(r => r.id === t.id), sum = (test: (r: any) => boolean) => mine.filter(test).reduce((n, r) => n + r.n, 0);
-    const list = (id: string, player: string): Trophy[] => trophies!.results.filter(r => r[id] === t.id).map(r => ({ tournament: r.name, image: r.image, format: r.format, kind: r.kind, season: r.season, player: r[player], at: r.won_at }));
+    const list = (id: string, player: string): Trophy[] => trophies!.results.filter(r => r[id] === t.id).map(r => ({ tournament: r.name, image: r.image, format: r.format, kind: r.kind, season: r.season, player: r[player], at: r.won_at, when: r.when }));
     const side = (r: any) => (r.home ? "home" : "away"), decided = (r: any) => r.outcome === "home" || r.outcome === "away";
     return { id: t.id, name: t.name, image: t.image, trophies: list("team_id", "player_name"), runnerUps: list("runner_up_id", "runner_up_player"), tournaments: t.n,
       won: sum(r => r.outcome === side(r)), lost: sum(r => decided(r) && r.outcome !== side(r)), tied: sum(r => r.outcome === "tie"), drawn: sum(r => r.outcome === "draw") };

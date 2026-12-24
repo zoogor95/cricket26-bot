@@ -30,10 +30,10 @@ export async function findMatch(c: Pick<Act, "db" | "guild">, id: number): Promi
 export const sideOf = (v: unknown): Side | undefined => (v === "home" || v === "away" ? v : undefined);
 
 /** Reads a score form: first, s1, s2, and winner, by, super or outcome where they apply. */
-export function readScore(f: Format, how: string, text: (n: string) => string): Input {
+export function readScore({ format: f, past }: Pick<State, "format" | "past">, how: string, text: (n: string) => string): Input {
   const first = sideOf(text("first")), winner = sideOf(text("winner")), superOver = sideOf(text("super")), outcome = text("outcome");
   if (!first) throw new RuleError("Choose who batted first.");
-  const read = (t: string) => (f === "TEST" ? t.split(",").filter(x => x.trim()) : [t]).map(x => parseInnings(x, f)), a = read(text("s1")), b = read(text("s2"));
+  const read = (t: string) => (f === "TEST" ? t.split(",").filter(x => x.trim()) : [t]).map(x => parseInnings(x, f, !!past)), a = read(text("s1")), b = read(text("s2"));
   const score = first === "home" ? { battedFirst: first, home: a, away: b } : { battedFirst: first, home: b, away: a };
   if (how === "shortened") { if (!winner) throw new RuleError("Choose who won."); return { kind: "shortened", score, winner, ...(text("by") ? { by: text("by").toLowerCase() } : {}) }; }
   if (how === "told") return { kind: "told", score, ...(superOver ? { superOver } : {}) };

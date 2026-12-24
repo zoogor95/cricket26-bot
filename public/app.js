@@ -69,8 +69,8 @@ function signIn(note) {
 
 function home() {
   const all = S.over.tournaments, card = t => h("a", { class: "panel", href: `#/t/${t.id}` }, h("div", { class: "stack" },
-    h("div", { class: "row" }, t.image && crest({ id: 1, name: t.name, image: t.image }, "s46"), h("h3", { class: "grow" }, t.name)), h("p", { class: "dim" }, `${t.formatName}, ${t.structureName.toLowerCase()}, ${t.teams} teams`),
-    t.finished && h("p", { class: "dim small" }, `Finished ${t.finished}`), h("p", { class: t.status === "active" ? "hot" : "dim" }, t.champion ? `Champions: ${t.champion}` : t.status === "active" ? `${t.played} of ${t.matches} matches played` : STATUS[t.status]), t.waiting > 0 && h("p", { class: "gold" }, `${t.waiting} score${t.waiting === 1 ? "" : "s"} waiting`)));
+    h("div", { class: "row" }, t.image && crest({ id: 1, name: t.name, image: t.image }, "s46"), h("h3", { class: "grow" }, t.name)), h("p", { class: "dim" }, `${t.formatName}, ${t.structureName.toLowerCase()}${t.scoreless ? "" : `, ${t.teams} teams`}`),
+    t.finished && h("p", { class: "dim small" }, t.finished), h("p", { class: t.status === "active" ? "hot" : "dim" }, t.champion ? `Champions: ${t.champion}` : t.status === "active" ? `${t.played} of ${t.matches} matches played` : STATUS[t.status]), t.waiting > 0 && h("p", { class: "gold" }, `${t.waiting} score${t.waiting === 1 ? "" : "s"} waiting`)));
   const list = (name, items) => items.length > 0 && h("section", { class: "stack" }, h("h2", {}, name), h("div", { class: "cards" }, items.map(card)));
   const now = all.filter(t => !t.archived && (t.status === "active" || t.status === "setup")), past = all.filter(t => !t.archived && !now.includes(t)), old = all.filter(t => t.archived);
   return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Tournaments"), h("div", { class: "row" }, button("New tournament", create, { class: "go" }), button("Add a past tournament", addPast), button("Import from the tournament page", bringIn))),
@@ -123,7 +123,7 @@ function addPast() {
   } });
   const go = form.querySelector("button.go"), set = () => { go.textContent = checked === null ? "Check it" : "Add it"; error.textContent = ""; };
 }
-const preview = c => [h("h3", {}, c.name), h("p", {}, `${c.format}, ${c.structure.toLowerCase()} · ${c.teams} teams, ${c.results} results · ${c.dates}`), h("p", {}, `Trophy: ${c.trophy}`), h("p", { class: "gold" }, `Champions: ${c.champion}`), h("p", { class: "dim" }, [c.how, c.runnerUp && `Runner-up: ${c.runnerUp}`].filter(Boolean).join(". ")),
+const preview = c => [h("h3", {}, c.name), h("p", {}, [`${c.format}, ${c.structure.toLowerCase()}`, c.results > 0 && `${c.teams} teams, ${c.results} results`, c.dates].filter(Boolean).join(" · ")), h("p", {}, `Trophy: ${c.trophy}`), h("p", { class: "gold" }, `Champions: ${c.champion}`), h("p", { class: "dim" }, [c.how, c.runnerUp && `Runner-up: ${c.runnerUp}`].filter(Boolean).join(". ")),
   c.warnings.length > 0 && h("div", { class: "wait" }, c.warnings.map(w => h("p", { class: "small" }, w))), c.notes.length > 0 && h("div", {}, h("p", { class: "dim small" }, "Kept with the tournament:"), c.notes.map(n => h("p", { class: "small" }, n))),
   c.table && standings(c.table), h("p", { class: "dim small" }, "Nothing is saved yet. If this is right, press Add it.")];
 /** A search box for people in the server. Calls back with whoever is picked, or null. */
@@ -145,12 +145,12 @@ function finder(picked) {
 
 const TABS = [["matches", "Matches"], ["table", "Table"], ["knockouts", "Knockouts"], ["stats", "Statistics"], ["teams", "Teams and draw"], ["settings", "Settings"], ["history", "History"]];
 function tournament(t) {
-  const { tab } = place(), games = t.matches.filter(m => m.away && m.counts), tabs = TABS.filter(([k]) => (k !== "table" || t.structure !== "KO") && (k !== "knockouts" || t.structure !== "RR"));
+  const { tab } = place(), games = t.matches.filter(m => m.away && m.counts), tabs = TABS.filter(([k]) => (k !== "table" || t.structure !== "KO") && (k !== "knockouts" || t.structure !== "RR") && !(t.past?.scoreless && ["knockouts", "stats"].includes(k)));
   document.title = `${t.name}, Night Watchman`;
   const body = { matches, table, knockouts, stats: ownStats, teams: entries, settings, history }[tab] ?? matches;
   return [h("div", { class: "hero" }, t.image ? h("img", { class: "art", src: `/i/${t.image}`, alt: "" }) : art(), h("div", { class: "band stack" }, h("h1", {}, t.name),
     h("p", {}, [t.formatName, t.edition, t.structureName, t.past ? t.past.dates : STATUS[t.status], games.length > 0 && `${games.filter(m => m.result && !m.result.uncounted).length} of ${games.length} matches played`].filter(Boolean).join(" · ")),
-    h("div", { class: "row" }, button("Export as an image", async b => { b.textContent = "Drawing the image…"; try { await exportImage(t); } finally { b.textContent = "Export as an image"; } })))),
+    !t.past?.scoreless && h("div", { class: "row" }, button("Export as an image", async b => { b.textContent = "Drawing the image…"; try { await exportImage(t); } finally { b.textContent = "Export as an image"; } })))),
   h("div", { class: "band" }, h("div", { class: "stack" }, next(t)), t.past?.notes.length > 0 && h("details", { class: "panel notes" }, h("summary", {}, `Notes on this tournament (${t.past.notes.length})`), t.past.notes.map(n => h("p", {}, n))), h("nav", { class: "tabs", "aria-label": "Tournament" }, tabs.map(([k, name]) => h("a", { href: `#/t/${t.id}/${k}`, "aria-current": k === tab ? "page" : null }, name))), body(t))];
 }
 async function exportImage(t) {
@@ -193,6 +193,7 @@ function order(t) {
 const filters = { show: "all", team: "" };
 function matches(t) {
   const games = t.matches.filter(m => m.away && m.listed);
+  if (t.past?.scoreless) return h("p", { class: "dim" }, "Only the champion is known. If you find the results, use Add a past tournament with the same name, and they replace this.");
   if (!games.length) return h("p", { class: "dim" }, "There are no fixtures yet.");
   const list = h("div", { class: "cards" });
   const draw = () => {
@@ -352,7 +353,7 @@ function shelves(list, place) {
   const rows = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
   return rows.length > 0 && h("section", { class: "stack" }, h("h4", { class: place === 1 ? "gold" : "dim" }, place === 1 ? "Champions" : "Runner-up"), rows.map(r => h("div", { class: `shelf n${r.length}` },
     r.map(x => h("div", { class: "stand" }, drawing({ kind: x.kind, season: x.season, place, width: place === 1 ? 104 : 72 }))),
-    r.map(x => h("div", { class: "cap" }, h("p", {}, x.tournament), h("p", { class: "dim small" }, new Date(x.at).toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })), x.player && h("p", { class: "dim small" }, x.player))))));
+    r.map(x => h("div", { class: "cap" }, h("p", {}, x.tournament), h("p", { class: "dim small" }, x.when ?? new Date(x.at).toLocaleDateString(undefined, { month: "long", year: "numeric", timeZone: "UTC" })), x.player && h("p", { class: "dim small" }, x.player))))));
 }
 let shownRanking = 0;
 function rankings({ cabinets, rankings: lists }) {

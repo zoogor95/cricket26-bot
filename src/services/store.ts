@@ -22,8 +22,10 @@ export type Submission = { id: number; matchId: number; result: Result; byId: st
  * were placed, whatever the table says. from and to are when it was played. notes say what is unusual about the record.
  * unlisted teams are left out of the table, because none of their matches had a result. Their opponents' matches still count.
  * replacement is a second match for the last place in the final of IPL playoffs, played because the winner of Qualifier 2 left. Its winner goes to the final instead.
+ * when says roughly when it finished, if that is all anyone knows. to then only puts it in order, and is never shown.
+ * champion holds seeds, for a tournament with nothing else known. It has no matches and no ratings, and adding it again in full replaces it.
  */
-export type Past = { from: number | null; to: number; entrants: number[] | null; notes: string[]; unlisted?: number[]; replacement?: { home: number; away: number } };
+export type Past = { from: number | null; to: number; entrants: number[] | null; notes: string[]; unlisted?: number[]; replacement?: { home: number; away: number }; when?: string; champion?: { first: number; second: number | null } };
 export type State = {
   id: number; guild: string; name: string; format: Format; structure: Structure; settings: Settings; teamCount: number | null;
   status: "setup" | "active" | "finished" | "cancelled"; archived: boolean; image: number | null; finishedAt: number | null;
@@ -101,7 +103,7 @@ export const insertMatches = (db: D1Database, id: number, matches: Omit<Match, "
     SELECT ?1, j.value->>'stage', j.value->>'group', j.value->>'round', j.value->>'slot', j.value->>'home', j.value->>'away', j.value->>'conditions', j.value->>'result'
     FROM json_each(?2) j ORDER BY j.key`).bind(id, JSON.stringify(matches));
 
-export const started = (s: State): boolean => s.submissions.length > 0 || s.matches.some(m => m.result);
+export const started = (s: State): boolean => !!s.past?.champion || s.submissions.length > 0 || s.matches.some(m => m.result);
 
 /** A random team that has not been drawn into a seed yet. */
 export function undrawn(s: State, rng: Rng): Entry | null {

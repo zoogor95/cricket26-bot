@@ -1,5 +1,5 @@
 import { runCardJobs, type Clock } from "../cards/jobs.ts";
-import { FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES, conditionsView, day, rankingView, statsView } from "../cards/views.ts";
+import { FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES, conditionsView, finishedText, rankingView, statsView, structureText } from "../cards/views.ts";
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Rng, type Structure } from "../core/model.ts";
 import { validate, type Settings } from "../core/settings.ts";
@@ -52,7 +52,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
     return { message: "Tournament imported, with its results and history.", id: await importTournament(c.db, text, members, c.actor, c.rng) };
   },
   "past.check": async (c, i) => ({ message: "", check: await checkPast(c.db, i.need("text"), c.actor) }),
-  "past.add": async (c, i) => ({ message: "Added, with its trophy and ratings.", id: await addPast(c.db, i.need("text"), c.actor) }),
+  "past.add": async (c, i) => ({ message: "Added, with its trophy.", id: await addPast(c.db, i.need("text"), c.actor) }),
   "tournament.cancel": async (c, i) => { await cancelTournament(c.db, i.id("tournament"), c.actor); return "Tournament cancelled."; },
   "tournament.archive": async (c, i) => { await archiveTournament(c.db, i.id("tournament"), c.actor); return "Archived. Its trophies and ranking stay."; },
   settings: async (c, i) => {
@@ -86,7 +86,7 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   result: async (c, i) => {
     const { s, m } = await findMatch(c, i.id("match")), kind = i.oneOf("kind", { played: "", told: "", shortened: "", walkover: "", none: "", unplayed: "", unfinished: "" }), winner = sideOf(i.text("winner")), through = sideOf(i.text("through"));
     if (kind === "walkover" && !winner) throw new RuleError("Choose who gets the win.");
-    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "unplayed" || kind === "unfinished" ? { kind } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s.format, kind, i.text), i.yes("override"));
+    return record(c, m.id, s.id, kind === "walkover" ? { kind, winner: winner! } : kind === "unplayed" || kind === "unfinished" ? { kind } : kind === "none" ? { kind, ...(through ? { through } : {}) } : readScore(s, kind, i.text), i.yes("override"));
   },
   "result.accept": async (c, i) => { const id = i.id("submission"), tid = await submissionIn(c, id); return after(c, tid, confirm(c.db, id, c.actor, c.rng), "Score accepted."); },
   "result.reject": async (c, i) => { const id = i.id("submission"); await submissionIn(c, id); await rejectSubmission(c.db, id, c.actor); return "Score thrown out."; },
@@ -124,10 +124,10 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
     const [list, teams] = await c.db.batch<any>([
       c.db.prepare(`SELECT t.id, t.name, t.format, t.structure, t.status, t.archived, t.image, (SELECT count(*) FROM pool p WHERE p.tournament_id = t.id) AS teams,
         (SELECT count(*) FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL) AS matches, (SELECT count(*) FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL AND m.result IS NOT NULL) AS played,
-        (SELECT count(*) FROM submissions x WHERE x.tournament_id = t.id AND x.status IN ('pending', 'disputed')) AS waiting, w.name AS champion, t.finished_at
+        (SELECT count(*) FROM submissions x WHERE x.tournament_id = t.id AND x.status IN ('pending', 'disputed')) AS waiting, w.name AS champion, t.finished_at, t.past
         FROM tournaments t LEFT JOIN trophies r ON r.tournament_id = t.id LEFT JOIN teams w ON w.id = r.team_id WHERE t.guild = ? ORDER BY t.status IN ('setup', 'active') DESC, coalesce(t.finished_at, t.created_at) DESC, t.id DESC LIMIT 100`).bind(c.guild.id),
       c.db.prepare("SELECT id, name, image, owner_name AS owner FROM teams WHERE guild = ? ORDER BY name LIMIT 500").bind(c.guild.id)]);
-    return json({ tournaments: list!.results.map(t => ({ ...t, archived: !!t.archived, finished: t.finished_at ? day(t.finished_at) : null, formatName: FORMAT_NAMES[t.format as Format], structureName: STRUCTURE_NAMES[t.structure as Structure] })),
+    return json({ tournaments: list!.results.map(t => ({ ...t, past: t.past && JSON.parse(t.past) })).map(({ past, ...t }) => ({ ...t, archived: !!t.archived, finished: finishedText(t.finished_at, past), formatName: FORMAT_NAMES[t.format as Format], scoreless: !!past?.champion, structureName: structureText({ structure: t.structure, past }) })),
       teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, trophies: TROPHY_CHOICES, channel: !!c.guild.channel, problem: !!c.guild.post_problem });
   }
   if (path === "/history") {

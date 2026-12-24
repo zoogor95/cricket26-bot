@@ -65,7 +65,7 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 
 - Rules use the same words as the Settings page.
 - **As it happened.** The playoffs are stored as recorded. The table never redraws them, and any difference is written down with the tournament. That covers Season 3, where Seattle went straight to the final from second place on net run rate, and T10 Smash, where Punjab was left out after round one.
-- **Dates.** The finish date is required, because the ranking follows it. It is kept if a result is corrected later. The start date is optional.
+- **Dates.** The finish date is required, because the ranking follows it. It is kept if a result is corrected later. The start date is optional. A rough finish (`before`, `after`, `between`) is shown in those words. The bot derives a date from it only to sort by, and never shows that date.
 - **Owners** can be only a name. A team that already has an owner here keeps that owner, and a different name in the text is pointed out. Owners belong to teams and are never matched to each other by name, so Loki and Loki 007 stay apart.
 - **Teams** the server doesn't have are created, and listed first so a misspelling is caught.
 - **As told.** A score marked `AS TOLD` skips the checks on finished innings. It counts everywhere, including net run rate, and is marked.
@@ -73,6 +73,9 @@ The organizer pastes or uploads one text: the rules, the teams with their short 
 - **Not in the table.** A team whose matches all had no result can be left out of the table, as Karachi were in League Cup Season 2. Listed normally, their six abandoned matches would have given them 6 points and a place. They stay in the tournament, get no place or rating, and their opponents' points stand. The table says so.
 - **Not counted.** A past team that left and had its results cancelled uses the same "void" mark as a withdrawal in a live tournament, so tables, statistics, ratings and cabinets already leave it out. Past tournaments also list its matches, under "Cancelled matches, not counted". Surrey in Season 7.
 - **A replacement match.** In Season 7 the winner of Qualifier 2 left before the final, so the side it beat played the beaten Eliminator side for the place. `REPLACEMENT` marks that match, for IPL playoffs in past tournaments only. A live tournament gives the other finalist a walkover instead.
+- **Only the champion known.** A `Champion:` line takes the place of the structure and the results. The tournament has a trophy but no matches and no ratings, so statistics, wins, losses and ratings don't change. "Played in" does count it, since the team did play. Its date may be missing. Adding a tournament with the same name replaces it, keeping its page, logo and history. Test 1 and T20 Seasons 1, 4 and 5.
+- **Only the winner known.** `WON KK` is a win without a score: it counts for the table and the cabinet, and stays out of run rate and statistics.
+- **Unknown overs.** In past tournaments a side that was all out can go without its overs. Net run rate counts an all-out side as using all its overs, so nothing is guessed. Any other innings still needs them.
 - **Never invented:** rounds, seeds, grounds and conditions. Matches are numbered as in the text, and the draw isn't shown. Missing or repeated pairings are pointed out.
 - Nothing is posted to Discord, so adding ten tournaments doesn't fill the channel.
 
@@ -93,7 +96,7 @@ For one tournament, one match format, or everything. In the panel (its own page,
 
 ## Storage
 
-`migrations/0002_past.sql` adds one empty column, `tournaments.past`. It holds an old tournament's dates, playoff entrants and notes. The new settings live in the existing settings text.
+`migrations/0002_past.sql` adds one empty column, `tournaments.past`. It holds an old tournament's dates, playoff entrants and notes, and its champion if nothing else is known. The new settings live in the existing settings text.
 
 ## Left out
 

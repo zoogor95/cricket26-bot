@@ -112,11 +112,11 @@ export const nameTaken = async (db: D1Database, guild: string, name: string) =>
 
 /** The rebuilt entries have stand-in team ids, so the real ones are looked up from the seeds just saved. */
 function importedTrophy(db: D1Database, s: State, id: number, actor: Actor, at: number): D1PreparedStatement[] {
-  const { champion, runnerUp } = standing(s), first = entryOf(s, champion!)!, second = entryOf(s, runnerUp!)!;
+  const { champion, runnerUp } = standing(s), first = entryOf(s, champion!)!, second = runnerUp === null ? null : entryOf(s, runnerUp);
   return [
     db.prepare(`INSERT INTO trophies (tournament_id, guild, team_id, player_name, runner_up_id, runner_up_player, won_at)
       VALUES (?1, ?2, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?3), ?4, (SELECT team_id FROM seeds WHERE tournament_id = ?1 AND seed = ?5), ?6, ?7)`)
-      .bind(id, actor.guild, champion, first.playerName, runnerUp, second.playerName, at),
+      .bind(id, actor.guild, champion, first.playerName, runnerUp, second?.playerName ?? null, at),
     history(db, actor, "trophy awarded", { tournament: id, after: first.name })];
 }
 
@@ -147,16 +147,19 @@ export async function importTournament(db: D1Database, exported: string, members
   return saveWhole(db, s, pool, known, rows, "tournament imported", Date.now(), actor);
 }
 
-/** Saves a tournament built in memory, with its teams, results, trophy and ratings, in one go. at is when it finished, if it has. Returns its id. */
-export async function saveWhole(db: D1Database, s: State, pool: PoolRow[], known: KnownTeam[], rows: object[], what: string, at: number, actor: Actor): Promise<number> {
+/** Saves a tournament built in memory, with its teams, results, trophy and ratings, in one go. at is when it finished, if it has. replaces is a tournament with only its champion, which becomes this one. Returns its id. */
+export async function saveWhole(db: D1Database, s: State, pool: PoolRow[], known: KnownTeam[], rows: object[], what: string, at: number, actor: Actor, replaces?: { id: number; version: number }): Promise<number> {
   const found = new Set(known.map(k => k.key)), fresh = pool.filter(p => !found.has(p.key));
-  const next = await db.prepare("SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'tournaments'), 0) + 1 AS id").first<{ id: number }>(), id = next!.id;
+  const id = replaces?.id ?? (await db.prepare("SELECT coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'tournaments'), 0) + 1 AS id").first<number>("id"))!;
   const team = "coalesce((SELECT id FROM teams WHERE guild = ?2 AND key = j.value->>'key'), (SELECT team_id FROM team_aliases WHERE guild = ?2 AND key = j.value->>'key'))";
   const over = finished(s);
   await db.batch([
-    db.prepare("INSERT INTO tournaments (id, guild, name, format, structure, settings, team_count, status, orders, planned, created_at, finished_at, past) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    db.prepare(`INSERT INTO tournaments (id, guild, name, format, structure, settings, team_count, status, orders, planned, created_at, finished_at, past) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ${replaces ? "ON CONFLICT (id) DO UPDATE SET (name, format, structure, settings, team_count, finished_at, past) = (excluded.name, excluded.format, excluded.structure, excluded.settings, excluded.team_count, excluded.finished_at, excluded.past)" : ""}`)
       .bind(id, actor.guild, s.name, s.format, s.structure, JSON.stringify(s.settings), s.teamCount, over ? "finished" : "active", JSON.stringify(s.orders), JSON.stringify(s.planned), Date.now(), over ? at : null, s.past && JSON.stringify(s.past)),
-    db.prepare("INSERT INTO versions (tournament_id, version) VALUES (?, 1)").bind(id),
+    // Fails here, saving nothing, if someone else changed it in the meantime.
+    db.prepare("INSERT INTO versions (tournament_id, version) VALUES (?, ?)").bind(id, (replaces?.version ?? 0) + 1),
+    ...(replaces ? ["pool", "seeds", "trophies"].map(t => db.prepare(`DELETE FROM ${t} WHERE tournament_id = ?`).bind(id)) : []),
     db.prepare("INSERT OR IGNORE INTO teams (guild, name, key) SELECT ?1, value->>'name', value->>'key' FROM json_each(?2)").bind(actor.guild, JSON.stringify(fresh)),
     db.prepare(`INSERT INTO pool (tournament_id, team_id, player_id, player_name) SELECT ?1, ${team}, j.value->>'id', j.value->>'player' FROM json_each(?3) j`).bind(id, actor.guild, JSON.stringify(pool)),
     db.prepare("UPDATE teams SET (owner_id, owner_name) = (SELECT player_id, player_name FROM pool WHERE tournament_id = ?1 AND team_id = teams.id) WHERE owner_id IS NULL AND id IN (SELECT team_id FROM pool WHERE tournament_id = ?1 AND player_id IS NOT NULL)").bind(id),

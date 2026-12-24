@@ -66,10 +66,10 @@ export function rateTournament(s: State): Map<number, number> {
   }));
 }
 
-/** Saves, updates or removes a tournament's ratings after a change. */
+/** Saves, updates or removes a tournament's ratings after a change. One with only its champion known has none. */
 export function ratingStatements(db: D1Database, s: State, id = s.id): D1PreparedStatement[] {
   const clear = db.prepare("DELETE FROM ratings WHERE tournament_id = ?").bind(id);
-  if (!finished(s)) return [clear];
+  if (!finished(s) || s.past?.champion) return [clear];
   return [clear, db.prepare("INSERT INTO ratings (tournament_id, seed, rating) SELECT ?1, value->>0, value->>1 FROM json_each(?2)").bind(id, JSON.stringify([...rateTournament(s)]))];
 }
 
