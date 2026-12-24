@@ -259,3 +259,10 @@ test("a game started again takes over the live post", async () => {
   games = [g]; await run(x.guild); games = [{ ...g, id: "two" }, g]; await run(x.guild);
   expect(await rows("SELECT id, message IS NULL AS none FROM stumps_games ORDER BY id")).toEqual([{ id: "one", none: 1 }, { id: "two", none: 0 }]);
 });
+test("a tournament with another name in Stumps is followed once it's linked", async () => {
+  const x = await server({ teams: 4 }), [a, b] = names(await x.state(), 0);
+  games = [{ id: "g", a, b, one: [120, 10, 108], two: [100, 10, 102], tournament: "T20 S11" }];
+  await run(x.guild); expect(await results(x)).toEqual([]);
+  await db.prepare("INSERT INTO stumps_links VALUES ('T20 S11', ?)").bind(x.tid).run();
+  await run(x.guild); expect(await results(x)).toEqual([[0, "home"]]);
+});

@@ -40,3 +40,15 @@ test("the owner's Discord account needs no role, and stays the owner if the user
   await db.prepare("UPDATE meta SET value = 'first-account' WHERE key = 'owner'").run();
   expect((await browser(await signIn(), x.guild).get()).status).toBe(403);
 });
+test("only the owner sorts tournaments in Stumps, and sees them on the statistics page", async () => {
+  const x = await server(); people[x.guild] = { boss: ["R"] };
+  await db.prepare("DELETE FROM stumps_games").run(); await db.prepare("INSERT INTO stumps_games (id, tournament, status) VALUES ('g', 'T20 S11', 'completed')").run();
+  Object.assign(env, { STUMPS_GUILD: x.guild });
+  const web = browser(await signIn(), x.guild), own = browser(cookies(await enter(CODE)), x.guild), link = { name: "T20 S11", ranked: true, tournament: x.tid };
+  expect((await web.act("stumps.link", link)).status).toBe(400);
+  expect((await web.get("/stats?games=overall")).body.stumps).toBeUndefined();
+  expect((await own.act("stumps.link", link)).status).toBe(200);
+  expect((await own.get("/stats")).body.stumps).toEqual([{ name: "T20 S11", games: 1, tournament: x.tid, fixed: false }]);
+  expect((await own.act("stumps.link", { ...link, ranked: false, tournament: 0 })).status).toBe(200);
+  expect((await own.get("/stats?games=overall")).body).toMatchObject({ head: { title: "Overall statistics" }, stumps: [{ tournament: null }] });
+});

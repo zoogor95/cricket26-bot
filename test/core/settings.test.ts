@@ -6,7 +6,7 @@ const base = defaultSettings("T20");
 const check = (change: Partial<Settings>, structure: Structure = "RR", teams = 8) => () => validate({ ...base, ...change }, structure, "T20", teams);
 
 test("defaults", () => {
-  expect(base).toEqual({ double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
+  expect(base).toEqual({ ranked: true, double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false,
     points: { win: 2, tie: 1, draw: 0, noResult: 1, loss: 0 }, opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false,
     broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
     playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false, trophy: "format", season: null });

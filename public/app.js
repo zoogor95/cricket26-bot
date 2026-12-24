@@ -29,7 +29,7 @@ let turn = 0;
 async function refresh() {
   const mine = ++turn, { page, id } = place();
   try {
-    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : page === "stats" ? api(`/stats${scope()}`) : page === "discord" ? api("/channels") : null]);
+    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : page === "stats" ? api(`/stats${statsQuery()}`) : page === "discord" ? api("/channels") : null]);
     if (mine !== turn) return;
     S.over = over; S.t = page === "t" ? extra : null;
     top();
@@ -89,7 +89,8 @@ const choicesOf = o => Object.entries(o).map(([value, label]) => ({ value, label
 const seasonBox = value => h("input", { name: "season", inputmode: "numeric", maxlength: 2, value });
 const create = () => dialog("New tournament", [field("Name", h("input", { name: "name", required: true, maxlength: 60 })),
   h("div", { class: "g2" }, field("Match format", select({ name: "format" }, choicesOf(S.over.formats), "T20")), field("How it's played", select({ name: "structure" }, choicesOf(S.over.structures), "RR")),
-    field("Trophy", select({ name: "trophy" }, choicesOf(S.over.trophies), "format")), field("Season", seasonBox(""), "The number on the trophy. Leave it empty for none.")),],
+    field("Trophy", select({ name: "trophy" }, choicesOf(S.over.trophies), "format")), field("Season", seasonBox(""), "The number on the trophy. Leave it empty for none."),
+    field("Counts as", select({ name: "ranked" }, [{ label: "Ranked", value: "true" }, { label: "Non-ranked", value: "false" }], "true"), "Only ranked tournaments count for trophies, rankings and ranked stats."))],
 { label: "Create", save: async v => { const { id } = await send("tournament.create", v); location.hash = `#/t/${id}/teams`; } });
 
 function bringIn() {
@@ -339,13 +340,20 @@ function teams() {
     all.length > 1 && button("Merge", () => dialog(`Merge ${x.name}`, [h("p", {}, "Use this when one team was entered under two names. Its matches and trophies move to the other team. This can't be undone."), field("Merge it into", select({ name: "into" }, all.filter(y => y !== x).map(y => ({ label: y.name, value: y.id }))))], { label: "Merge", danger: true, save: v => act("team.merge", { team: x.id, into: Number(v.into) }) })))))) : h("p", { class: "dim" }, "Teams appear here when you add them to a tournament."));
 }
 /** What the statistics page shows: nothing for everything, or a format or tournament. */
-let chosen = "";
-const scope = () => (S.over && chosen.startsWith("tournament=") && !S.over.tournaments.some(t => chosen === `tournament=${t.id}`) ? "" : chosen && `?${chosen}`);
+let chosen = "", overall = false;
+const scope = () => (S.over && chosen.startsWith("tournament=") && !S.over.tournaments.some(t => chosen === `tournament=${t.id}`) ? "" : chosen);
+const statsQuery = () => { const all = [scope(), overall && !chosen.startsWith("tournament=") && "games=overall"].filter(Boolean).join("&"); return all && `?${all}`; };
 function stats(v) {
   const some = S.over.tournaments.filter(t => t.played > 0 && t.status !== "cancelled"), formats = Object.entries(S.over.formats).filter(([k]) => some.some(t => t.format === k));
-  return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Statistics"), some.length > 0 && select({ "aria-label": "Which matches", onchange: e => { chosen = e.target.value; refresh(); } },
-    [{ label: "Every match", value: "" }, ...formats.map(([k, name]) => ({ label: `${name} matches`, value: `format=${k}` })), ...some.map(t => ({ label: t.name, value: `tournament=${t.id}` }))], chosen)), numbers(v));
+  return h("div", { class: "band stack wide" }, h("div", { class: "row apart" }, h("h1", {}, "Statistics"), h("div", { class: "row" }, !chosen.startsWith("tournament=") && select({ "aria-label": "Ranked or overall", onchange: e => { overall = e.target.value === "overall"; refresh(); } },
+    [{ label: "Ranked only", value: "ranked" }, { label: "Overall, with series and friendlies", value: "overall" }], overall ? "overall" : "ranked"), some.length > 0 && select({ "aria-label": "Which matches", onchange: e => { chosen = e.target.value; refresh(); } },
+    [{ label: "Every match", value: "" }, ...formats.map(([k, name]) => ({ label: `${name} matches`, value: `format=${k}` })), ...some.map(t => ({ label: t.name, value: `tournament=${t.id}` }))], chosen))), numbers(v), v.stumps?.length > 0 && inStumps(v.stumps));
 }
+/** The owner says which tournaments in Stumps are ones here. The rest are non-ranked. */
+const inStumps = all => h("section", { class: "stack" }, h("h2", {}, "Tournaments in Stumps"), h("div", { class: "panel stack" },
+  h("p", { class: "dim" }, "Anything that isn't one of your tournaments here is non-ranked. It counts in overall stats only."),
+  all.map(x => h("label", { class: "setting" }, h("span", {}, `${x.name} (${x.games} finished)`), x.fixed ? h("span", { class: "dim" }, "Same name as yours here") : select({ onchange: async e => { e.target.disabled = true; await act("stumps.link", { name: x.name, ranked: !!e.target.value, tournament: Number(e.target.value) }).catch(async err => { toast(err.message, true); await refresh(); }); } },
+    [{ label: "Non-ranked", value: "" }, ...S.over.tournaments.filter(t => t.status !== "cancelled").map(t => ({ label: `Same as ${t.name}`, value: String(t.id) }))], x.tournament === null ? "" : String(x.tournament))))));
 const notes = all => all.map(n => h("p", { class: "dim small" }, n));
 const numbers = v => !v.records.length ? h("p", { class: "dim" }, "Statistics appear once a score is entered.") : h("div", { class: "stack wide" },
   h("div", { class: "stack" }, h("div", { class: "two" }, v.records.map(x => h("section", { class: "stack" }, h("h2", {}, x.title), h("div", { class: "panel list" }, x.rows.length ? x.rows.map(r => h("div", { class: "row score" }, crest(r.team, "s46"), h("div", {}, h("p", {}, h("b", {}, r.team.name)), h("p", { class: "dim small" }, r.detail)), h("b", { class: "hot" }, r.score))) : h("p", { class: "dim" }, "None yet."))))), notes(v.recordNotes)),

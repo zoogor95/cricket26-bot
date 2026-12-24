@@ -120,7 +120,7 @@ export const HANDLERS: Record<string, Handler> = {
 
   "tournament create": { who: "organizer", run: async c => {
     const file = await image(c.opts.file("image")), id = await createTournament(c.db, { name: c.opts.need("name"), format: c.opts.need("format") as Format, structure: c.opts.need("structure") as Structure,
-      settings: { trophy: (c.opts.text("trophy") ?? "format") as Settings["trophy"], season: c.opts.whole("season") ?? null }, ...(c.opts.whole("teams") ? { teamCount: c.opts.whole("teams") } : {}) }, c.actor);
+      settings: { trophy: (c.opts.text("trophy") ?? "format") as Settings["trophy"], season: c.opts.whole("season") ?? null, ranked: c.opts.yes("ranked") ?? true }, ...(c.opts.whole("teams") ? { teamCount: c.opts.whole("teams") } : {}) }, c.actor);
     if (file) await setImage(c.db, { tournament: id }, file, c.actor);
     return "Created. Change the rules with `/tournament settings`, add teams with `/team add`, then run `/fixtures generate`.";
   } },
@@ -237,7 +237,7 @@ export const HANDLERS: Record<string, Handler> = {
   stats: { who: "all", run: async c => {
     const f = c.opts.text("format") as Format | undefined, t = c.opts.text("tournament") ? await tournament(c, true) : null;
     if (f && t) throw new RuleError("Choose a tournament or a match format, one or the other.");
-    const s = await statistics(c.db, c.guild.id, t ? { tournament: t.id } : f ? { format: f } : {});
+    const s = await statistics(c.db, c.guild.id, t ? { tournament: t.id } : { ...(f ? { format: f } : {}), ...(c.opts.text("games") === "overall" ? { overall: true, stumps: c.env.STUMPS_GUILD === c.guild.id } : {}) });
     if (!s.highest.length) return "There are no scores there yet.";
     const type = c.opts.need("type");
     if (!Object.hasOwn(STATS, type)) throw new RuleError("Pick the type from the list.");

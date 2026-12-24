@@ -71,6 +71,7 @@ export async function announce(env: Env, guild: Guild, tid: number, events: Even
     }
     if (e.type === "won") {
       await post(winnerView(s));
+      if (!s.settings.ranked) continue;
       const all = await runningRanking(env.DB, guild.id), own = await runningRanking(env.DB, guild.id, s.format);
       // Until a second format is played, both rankings are the same.
       if (JSON.stringify(all) !== JSON.stringify(own)) await post(rankingView(own, s.format));

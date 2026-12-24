@@ -68,7 +68,7 @@ describe("only the champion is known", () => {
   });
   test("its season and trophy can change, and nothing can be made from it", async () => {
     const x = start(), id = await x.add(test1);
-    expect(describeSettings(await load(db, x.guild, id)).map(q => q.key)).toEqual(["trophy", "season"]);
+    expect(describeSettings(await load(db, x.guild, id)).map(q => q.key)).toEqual(["ranked", "trophy", "season"]);
     await updateSettings(db, id, { season: 7 }, x.org);
     expect((await cabinetOf(x.guild, "Bay Area Battalions")).trophies).toMatchObject([{ season: 7 }]);
     await expect(generateFixtures(db, id, x.org, seeded(1))).rejects.toThrow(/can't be regenerated/);

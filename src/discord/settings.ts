@@ -14,6 +14,7 @@ const place = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 ===
 const named = (o: Record<string, string>) => () => Object.entries(o).map(([value, label]) => ({ label, value }));
 
 const SETTINGS: Setting[] = [
+  { key: "ranked", label: "Counts as", choices: onOff("Ranked", "Non-ranked") },
   { key: "trophy", label: "Trophy", choices: s => named({ ...TROPHY_CHOICES, format: FORMAT_NAMES[s.format] })() },
   { key: "season", label: "Season", choices: () => [] },
   { key: "double", label: "Teams meet", when: s => league(s) && gamesEach(s) === null, choices: onOff("Twice", "Once") },
@@ -40,7 +41,7 @@ const SETTINGS: Setting[] = [
   { key: "noSmall", label: "Leave out smaller grounds", choices: onOff("Yes", "No") },
   { key: "conditionsLocked", label: "Venues and conditions locked", choices: onOff("Yes", "No") },
 ];
-const shown = (s: State) => SETTINGS.filter(x => (s.past?.champion ? x.key === "trophy" || x.key === "season" : !x.when || x.when(s)));
+const shown = (s: State) => SETTINGS.filter(x => (s.past?.champion ? ["ranked", "trophy", "season"].includes(x.key) : !x.when || x.when(s)));
 const POINTS: [keyof Points, string][] = [["win", "Win"], ["tie", "Tie"], ["draw", "Draw (Tests)"], ["noResult", "No result"], ["loss", "Loss"]];
 
 function current(s: State, x: Setting): string {

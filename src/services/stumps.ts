@@ -4,6 +4,7 @@ import { RuleError, type Innings, type Rng, type Score, type Side } from "../cor
 import { confirm, judge, submit, type Event } from "./results.ts";
 import { keyOf } from "./setup.ts";
 import { ask, DAY, HOUR, isCount, isText, statusOf } from "./stumps-api.ts";
+import { letters } from "./stumps-links.ts";
 import { load, type Actor, type Match, type State } from "./store.ts";
 
 /** Games dealt with in one run, so it stays inside the free plan's 50 database queries. The rest wait for the next. */
@@ -47,7 +48,6 @@ async function noteOutage(env: Env, guild: string, now: number): Promise<void> {
 }
 /** Tells apart the messages about a game when it changes again. */
 const nonceOf = (g: Game) => `st-${g.matchId}`.slice(0, 14) + ([...summaryOf(g)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7) >>> 0);
-const letters = (t: string) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const firstWord = (t: string) => letters(t.trim().split(/\s+/)[0] ?? "");
 
 /** The seed a team in Stumps has here: by its name or a former one, or by a first word no other team here has, like Karachi. */
@@ -95,8 +95,8 @@ const between = (s: State, one: number | null, two: number | null) => s.matches.
 export async function collectScores(env: Env, rng: Rng, now: number): Promise<void> {
   const db = env.DB, guild = env.STUMPS_GUILD;
   if (!env.STUMPS_KEY || !env.STUMPS_CLUB || !guild) return;
-  const { results: running } = await db.prepare("SELECT id, name FROM tournaments t WHERE guild = ? AND status = 'active' AND EXISTS (SELECT 1 FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL AND m.result IS NULL)").bind(guild).all<{ id: number; name: string }>();
-  const of = (g: Game) => running.filter(t => letters(t.name) === letters(g.tournamentName ?? ""));
+  const { results: running } = await db.prepare("SELECT id, name, (SELECT json_group_array(l.name) FROM stumps_links l WHERE l.tournament = t.id) AS links FROM tournaments t WHERE guild = ? AND status = 'active' AND EXISTS (SELECT 1 FROM matches m WHERE m.tournament_id = t.id AND m.away IS NOT NULL AND m.result IS NULL)").bind(guild).all<{ id: number; name: string; links: string }>();
+  const of = (g: Game) => running.filter(t => letters(t.name) === letters(g.tournamentName ?? "") || (JSON.parse(t.links) as string[]).includes(g.tournamentName ?? ""));
   let list: Game[];
   try { list = await latest(env); } catch (e) { if (running.length) await noteOutage(env, guild, now); throw e; }
   await remember(db, list);

@@ -29,7 +29,7 @@ export const COMMANDS: Command[] = [
   group("tournament", "Set up and look at tournaments", {
     create: ["Start a tournament", text("name", "Its name", required), text("format", "Match format", { ...required, choices: names(FORMAT_NAMES) }), text("structure", "How it is played", { ...required, choices: names(STRUCTURE_NAMES) }),
       whole("teams", "Number of teams, if you want fixtures before adding them", 2, 16),
-      text("trophy", "What the champions win. Leave out for the format's own", { choices: names(TROPHY_CHOICES) }), whole("season", "The number on the trophy", 1, 99), file("image", "A banner, up to 1 MB")],
+      text("trophy", "What the champions win. Leave out for the format's own", { choices: names(TROPHY_CHOICES) }), whole("season", "The number on the trophy", 1, 99), file("image", "A banner, up to 1 MB"), yes("ranked", "False keeps it out of trophies, rankings and ranked stats")],
     show: ["Show a tournament", which],
     settings: ["Change a tournament's rules", which],
     image: ["Set the banner, or leave it out to remove it", file("image", "PNG, JPG, GIF or WebP, up to 1 MB"), which],
@@ -81,6 +81,6 @@ export const COMMANDS: Command[] = [
     remove: ["Remove an option. Existing fixtures keep it", kind, pick("value", "Pick from the list")],
   }),
   group("cabinet", "Trophies", { team: ["A team's trophies and record", team], player: ["Someone's trophies and record", { type: 6, name: "player", description: "Leave out for your own" }], all: ["Every team by trophies"] }),
-  command("stats", "Scores, averages, and how teams do chasing and defending", [text("type", "Which one to post", { ...required, choices: names(STATS) }), pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) })]),
+  command("stats", "Scores, averages, and how teams do chasing and defending", [text("type", "Which one to post", { ...required, choices: names(STATS) }), pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) }), text("games", "Ranked tournaments only, unless you choose Overall", { choices: names({ ranked: "Ranked", overall: "Overall, with series and friendlies" }) })]),
   command("ranking", "Teams ranked across all tournaments, or in one format", [text("format", "Leave out for every format together", { choices: names(FORMAT_NAMES) })]),
 ];

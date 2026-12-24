@@ -4,6 +4,8 @@ import type { Playoffs } from "./bracket.ts";
 import { suggestGroups } from "./schedule.ts";
 
 export type Settings = {
+  /** Whether it counts for trophies, rankings and ranked statistics. */
+  ranked: boolean;
   double: boolean; /** For one league table: how many matches each team plays, with opponents drawn at random. null means everyone meets, once or twice as double says. */ leagueGames: number | null; playoffTeams: number; groupCount: number | null; qualifiers: number; randomDraw: boolean; thirdPlace: boolean;
   points: Points; opponentConfirms: boolean; unconfirmedHours: number; autoConfirm: boolean; broadcastResults: boolean;
   conditions: boolean; regions: string[]; noSmall: boolean; conditionsLocked: boolean;
@@ -19,7 +21,7 @@ export type Settings = {
 };
 
 export const defaultSettings = (f: Format): Settings => ({
-  double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
+  ranked: true, double: false, leagueGames: null, playoffTeams: 4, groupCount: null, qualifiers: 2, randomDraw: true, thirdPlace: false, points: defaultPoints(f),
   opponentConfirms: true, unconfirmedHours: 24, autoConfirm: false, broadcastResults: false, conditions: true, regions: [], noSmall: false, conditionsLocked: false,
   playoffs: "semis", finalGames: 1, secondTeams: 6, secondDouble: false, secondQualifier: false, carry: "none", leagueSuperOver: false, trophy: "format", season: null,
 });

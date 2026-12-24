@@ -74,13 +74,13 @@ export function ratingStatements(db: D1Database, s: State, id = s.id): D1Prepare
 }
 
 /**
- * Every team's rating across the tournaments it finished, in one format or in all of them, best first.
+ * Every team's rating across the ranked tournaments it finished, in one format or in all of them, best first.
  * Sitting out never changes a rating. Teams that have been away for a while come after the rest.
  */
 export async function runningRanking(db: D1Database, guild: string, format?: Format): Promise<Ranked[]> {
   const { results } = await db.prepare(`SELECT t.id AS tid, m.id, m.name, m.image, r.rating FROM ratings r JOIN tournaments t ON t.id = r.tournament_id
     JOIN seeds s ON s.tournament_id = r.tournament_id AND s.seed = r.seed JOIN teams m ON m.id = s.team_id
-    WHERE t.guild = ?1 AND t.status = 'finished' AND (?2 IS NULL OR t.format = ?2) ORDER BY t.finished_at DESC, t.id DESC`).bind(guild, format ?? null).all<{ tid: number; id: number; name: string; image: number | null; rating: number }>();
+    WHERE t.guild = ?1 AND t.status = 'finished' AND coalesce(t.settings->>'ranked', 1) AND (?2 IS NULL OR t.format = ?2) ORDER BY t.finished_at DESC, t.id DESC`).bind(guild, format ?? null).all<{ tid: number; id: number; name: string; image: number | null; rating: number }>();
   const teams = new Map<number, { name: string; image: number | null; ratings: number[]; missed: number; of: number }>(), held = new Set<number>();
   for (const r of results) {
     held.add(r.tid);

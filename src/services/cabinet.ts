@@ -32,12 +32,12 @@ export function trophyStatements(db: D1Database, old: State, s: State, actor: Ac
 async function cabinets(db: D1Database, guild: string, team: number | null): Promise<Cabinet[]> {
   const [teams, trophies, record] = await db.batch<any>([
     db.prepare(`SELECT t.id, t.name, t.image, count(CASE WHEN x.status != 'cancelled' THEN 1 END) AS n FROM teams t JOIN seeds s ON s.team_id = t.id JOIN tournaments x ON x.id = s.tournament_id
-      WHERE t.guild = ?1 AND (?2 IS NULL OR t.id = ?2) GROUP BY t.id`).bind(guild, team),
+      WHERE t.guild = ?1 AND (?2 IS NULL OR t.id = ?2) AND coalesce(x.settings->>'ranked', 1) GROUP BY t.id`).bind(guild, team),
     db.prepare(`SELECT r.*, t.name, t.image, t.format, coalesce(nullif(t.settings->>'trophy', 'format'), t.format) AS kind, t.settings->>'season' AS season, t.past->>'when' AS "when" FROM trophies r JOIN tournaments t ON t.id = r.tournament_id
-      WHERE r.guild = ?1 AND (?2 IS NULL OR ?2 IN (r.team_id, r.runner_up_id)) ORDER BY r.won_at DESC, r.tournament_id DESC`).bind(guild, team),
+      WHERE r.guild = ?1 AND coalesce(t.settings->>'ranked', 1) AND (?2 IS NULL OR ?2 IN (r.team_id, r.runner_up_id)) ORDER BY r.won_at DESC, r.tournament_id DESC`).bind(guild, team),
     db.prepare(`SELECT s.team_id AS id, CASE WHEN m.stage IN ('knockout', 'third') THEN m.result->>'outcome' ELSE coalesce(m.result->>'superOver', m.result->>'outcome') END AS outcome, m.home = s.seed AS home, count(*) AS n
       FROM tournaments t JOIN matches m ON m.tournament_id = t.id JOIN seeds s ON s.tournament_id = t.id AND s.seed IN (m.home, m.away)
-      WHERE t.guild = ?1 AND t.status != 'cancelled' AND m.result IS NOT NULL AND (?2 IS NULL OR s.team_id = ?2)
+      WHERE t.guild = ?1 AND t.status != 'cancelled' AND coalesce(t.settings->>'ranked', 1) AND m.result IS NOT NULL AND (?2 IS NULL OR s.team_id = ?2)
         AND (m.stage IN ('knockout', 'third') OR NOT EXISTS (SELECT 1 FROM seeds v WHERE v.tournament_id = t.id AND v.withdrawn = 'void' AND v.seed IN (m.home, m.away)))
       GROUP BY 1, 2, 3`).bind(guild, team),
   ]);
@@ -54,7 +54,7 @@ export async function cabinet(db: D1Database, guild: string, team: number): Prom
   const known = await db.prepare("SELECT name FROM teams WHERE id = ? AND guild = ?").bind(team, guild).first<{ name: string }>();
   if (!known) throw new RuleError("I couldn't find that team in this server.");
   const [found] = await cabinets(db, guild, team);
-  if (!found) throw new RuleError(`${known.name} hasn't played in a tournament yet.`);
+  if (!found) throw new RuleError(`${known.name} hasn't played in a ranked tournament yet.`);
   return found;
 }
 
@@ -76,6 +76,6 @@ export async function teamOf(db: D1Database, guild: string, id: string, names: s
   return fits[0]?.id ?? null;
 }
 
-/** Every team that has ever played, by titles and then runner-up finishes. */
+/** Every team that has played a ranked tournament, by titles and then runner-up finishes. */
 export const ranking = async (db: D1Database, guild: string): Promise<Cabinet[]> =>
   (await cabinets(db, guild, null)).sort((a, b) => b.trophies.length - a.trophies.length || b.runnerUps.length - a.runnerUps.length || a.name.localeCompare(b.name));

@@ -16,6 +16,7 @@ import { runningRanking } from "../services/ranking.ts";
 import { confirm, decide, rejectSubmission, settleOrder, voidResult, withdrawTeam } from "../services/results.ts";
 import { MAX_IMAGE_BYTES, addTeams, archiveTournament, cancelTournament, copyTournament, createTournament, mergeTeams, removeTeam, renameTeam, setImage, setOwner, updateSettings } from "../services/setup.ts";
 import { statistics } from "../services/stats.ts";
+import { linkStumps, stumpsTournaments } from "../services/stumps-links.ts";
 import { load } from "../services/store.ts";
 import { importTournament, type Members } from "../services/transfer.ts";
 import { DiscordDown, admit, callback, login, logout, look, memberOf, ownerLogin, serverOf, signedIn, type Member, type User } from "./auth.ts";
@@ -55,7 +56,7 @@ type Done = string | { message: string; [k: string]: unknown };
 /** Everything the panel can change. Each uses the same code as the matching Discord command. */
 export const ACTIONS: Record<string, (c: PanelAct, i: Input) => Promise<Done>> = {
   "tournament.create": async (c, i) => ({ message: "Tournament created.", id: await createTournament(c.db, { name: i.need("name"), format: i.oneOf<Format>("format", FORMAT_NAMES), structure: i.oneOf<Structure>("structure", STRUCTURE_NAMES),
-    settings: { trophy: i.text("trophy") ? i.oneOf<Settings["trophy"]>("trophy", TROPHY_CHOICES) : "format", ...readSeason(i.text("season")) } }, c.actor) }),
+    settings: { trophy: i.text("trophy") ? i.oneOf<Settings["trophy"]>("trophy", TROPHY_CHOICES) : "format", ...readSeason(i.text("season")), ranked: i.text("ranked") !== "false" } }, c.actor) }),
   "tournament.copy": async (c, i) => ({ message: "Created with the same settings.", id: await copyTournament(c.db, i.id("tournament"), i.need("name"), c.actor) }),
   "tournament.import": async (c, i) => {
     const text = i.need("text"), members: Members = {};
@@ -134,6 +135,11 @@ export const ACTIONS: Record<string, (c: PanelAct, i: Input) => Promise<Done>> =
     await postAnnouncement(c, to, text, i.yes("everyone"));
     return `Posted in #${to.name}.`;
   },
+  "stumps.link": async (c, i) => {
+    if (!c.owner) throw new RuleError("Only the bot's owner can choose what is ranked.");
+    await linkStumps(c.db, i.need("name"), i.yes("ranked") ? i.id("tournament") : null, c.actor);
+    return "Saved.";
+  },
   "problem.dismiss": async c => { await noteProblem(c.db, c.guild.id, null); return "Dismissed."; },
 };
 async function submissionIn(c: Act, id: number): Promise<number> {
@@ -171,7 +177,9 @@ async function read(c: PanelAct, path: string, q: URLSearchParams): Promise<Resp
     const t = q.get("tournament"), f = q.get("format");
     if ((t && !/^\d{1,15}$/.test(t)) || (f && !Object.hasOwn(FORMAT_NAMES, f))) throw new RuleError("Choose a tournament or a match format.");
     const name = t ? (await c.db.prepare("SELECT name FROM tournaments WHERE id = ? AND guild = ?").bind(Number(t), c.guild.id).first<string>("name")) ?? (() => { throw new RuleError("I couldn't find that tournament in this server."); })() : null;
-    return json(statsView(await statistics(c.db, c.guild.id, t ? { tournament: Number(t) } : f ? { format: f as Format } : {}), name));
+    const stumps = c.env.STUMPS_GUILD === c.guild.id;
+    return json({ ...statsView(await statistics(c.db, c.guild.id, t ? { tournament: Number(t) } : { ...(f ? { format: f as Format } : {}), ...(q.get("games") === "overall" ? { overall: true, stumps } : {}) }), name),
+      ...(c.owner && stumps && !t ? { stumps: await stumpsTournaments(c.db, c.guild.id) } : {}) });
   }
   if (path === "/members") {
     const query = (q.get("q") ?? "").trim().slice(0, 80);

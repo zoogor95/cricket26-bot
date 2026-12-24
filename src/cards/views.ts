@@ -177,12 +177,12 @@ export const rankingView = (all: Ranked[], format?: Format): RankingView => ({ k
 const LOWEST = "Lowest scores are innings that were all out or used every over, leaving out shortened matches.";
 /** tournament is its name, when the numbers are for one tournament. */
 export function statsView({ scope, ...s }: Stats, tournament: string | null): StatsView {
-  const one = (t: { id: number; name: string; image: number | null }): TeamView => ({ id: t.id, name: t.name, player: null, image: t.image }), mean = (a: Average) => (a.average === null ? "–" : `${a.average.toFixed(1)} (${a.innings})`);
+  const one = (t: { id: number | null; name: string; image: number | null }): TeamView => ({ id: t.id, name: t.name, player: null, image: t.image }), mean = (a: Average) => (a.average === null ? "–" : `${a.average.toFixed(1)} (${a.innings})`);
   const rows = (all: HighLow[]) => all.map(x => ({ team: one(x.team), score: x.score, detail: `v ${x.against}${tournament ? "" : `, ${x.tournament}`}` }));
   const share = (w: Won) => (w.of ? `${Math.round((w.won / w.of) * 100)}% (${w.won}/${w.of})` : "–");
   const mixed = tournament || scope.format ? [] : ["This mixes every match format. Choose one for a fair comparison."];
   const tests = scope.format ? scope.format === "TEST" : [...s.highest, ...s.lowest].some(x => x.format === "TEST");
-  return { kind: "stats", head: { tournament, logo: null, title: tournament ? "Statistics" : `${scope.format ? FORMAT_NAMES[scope.format] : "Overall"} statistics` },
+  return { kind: "stats", head: { tournament, logo: null, title: tournament ? "Statistics" : `${scope.overall ? "Overall" : "Ranked"}${scope.format ? ` ${FORMAT_NAMES[scope.format]}` : ""} statistics` },
     records: s.highest.length ? [{ title: STATS.highest, rows: rows(s.highest) }, { title: STATS.lowest, rows: rows(s.lowest) }] : [],
     averages: s.averages.map(r => ({ team: one(r.team), first: mean(r.first), second: mean(r.second) })),
     chases: s.chases.map(r => ({ team: one(r.team), first: share(r.chasing), second: share(r.defending) })),
