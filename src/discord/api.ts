@@ -1,13 +1,13 @@
 const API = "https://discord.com/api/v10";
 /** users and roles are the only ones a message can notify, whatever its text says. */
-export type Message = { content?: string; embeds?: object[]; components?: object[]; users?: string[]; roles?: string[] };
+export type Message = { content?: string; embeds?: object[]; components?: object[]; users?: string[]; roles?: string[]; everyone?: boolean };
 export type Attachment = { name: string; type: string; bytes: ArrayBuffer; description: string };
 /** status is 0 when Discord couldn't be reached at all. */
 export type Sent = { ok: true; id: string } | { ok: false; status: number };
 type Token = { DISCORD_TOKEN: string };
 
 /** Turns a message into what Discord expects, with nobody notified unless listed. */
-export const wire = ({ users = [], roles = [], ...rest }: Message, extra: object = {}) => ({ ...rest, ...extra, allowed_mentions: { parse: [], users, ...(roles.length ? { roles } : {}) } });
+export const wire = ({ users = [], roles = [], everyone, ...rest }: Message, extra: object = {}) => ({ ...rest, ...extra, allowed_mentions: { parse: everyone ? ["everyone"] : [], users, ...(roles.length ? { roles } : {}) } });
 
 export async function call(method: string, path: string, body: unknown, token?: string): Promise<Response | null> {
   try {

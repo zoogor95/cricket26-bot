@@ -66,6 +66,9 @@ The control panel is at the bot's address.
 - **Trophies:** each match format has its own, and you can pick the IPLxPSL or World Cup edition instead. The season goes on its plate. Choose both when creating a tournament, or change them at any time, even after it has finished, on its Settings page or with `/tournament settings`. Without a season, the plate shows only the format or edition.
 - **Mistakes:** correct or remove any result. The history keeps every version.
 
+- **Channels:** `/channels` gives fixtures, results, tables and the hall of fame their own channels. Anything not set uses the channel from `/setup`. The control panel's Discord page does the same.
+- **Announcements:** the owner can post a message as the bot from the control panel's Discord page. To notify @everyone, the bot needs the Mention Everyone permission.
+- **Players:** `/team list` shows every team, its player and whether their Discord is linked.
 - **Cabinets:** `/cabinet player` shows someone's trophies, or your own if you name nobody. `/cabinet team` does the same for a team, and `/cabinet all` lists everyone. A player is found by the team they are linked to, or by name if nobody is linked yet.
 - **Looking things up:** fixtures, tables, brackets, cabinets, rankings, statistics and history are open to everyone in the server.
 - **Statistics:** `/stats`, or the Statistics page: highest and lowest scores, and each team's average batting first and second. Choose a tournament, a match format or everything.

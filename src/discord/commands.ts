@@ -23,6 +23,8 @@ const group = (name: string, description: string, subs: Record<string, [string, 
 export const COMMANDS: Command[] = [
   command("setup", "Choose the tournament channel and the organizer role", [
     { type: 7, name: "channel", description: "Where cards are posted", required: true, channel_types: [0, 5] }, { type: 8, name: "organizer_role", description: "Who can run tournaments", required: true }], { default_member_permissions: "32" }),
+  command("channels", "Give fixtures, results, tables and the hall of fame their own channels", [["fixtures", "New tournaments, the draw, fixtures and conditions"], ["results", "Scores and scores to confirm"], ["tables", "Standings and brackets"], ["hall_of_fame", "Champions and rankings"]]
+    .map(([name, description]) => ({ type: 7, name: name!, description: description!, channel_types: [0, 5] }))),
   command("help", "What you can do with this bot"),
   group("tournament", "Set up and look at tournaments", {
     create: ["Start a tournament", text("name", "Its name", required), text("format", "Match format", { ...required, choices: names(FORMAT_NAMES) }), text("structure", "How it is played", { ...required, choices: names(STRUCTURE_NAMES) }),
@@ -41,6 +43,7 @@ export const COMMANDS: Command[] = [
     add: ["Add teams to a tournament", text("names", "Team names, separated by commas", required), which],
     assign: ["Set a team's owner for every tournament, or leave the player out to clear it", team, { type: 6, name: "player", description: "Who plays this team" }, which],
     image: ["Set a team's logo, or leave it out to remove it", team, file("image", "PNG, JPG, GIF or WebP, up to 1 MB")],
+    list: ["Every team, its player and whether their Discord is linked"],
     rename: ["Rename a team everywhere", team, text("name", "The new name", required)],
     merge: ["Join two entries that are really one team", pick("from", "This one disappears"), pick("into", "This one keeps its name")],
     remove: ["Take a team out before it is drawn", team, which],

@@ -2,6 +2,7 @@ import type { Clock } from "../cards/jobs.ts";
 import { RuleError, type Rng } from "../core/model.ts";
 import type { Actor } from "../services/store.ts";
 import type { Message } from "./api.ts";
+import type { Topic } from "./channels.ts";
 
 export type File = { url: string; size: number; filename?: string };
 type Member = { user: { id: string; username: string; global_name?: string | null }; nick?: string | null; roles: string[]; permissions?: string };
@@ -10,7 +11,7 @@ export type Interaction = {
   type: number; id: string; token: string; application_id: string; guild_id?: string; channel_id?: string; member?: Member; message?: { content?: string };
   data?: { name?: string; options?: RawOption[]; custom_id?: string; values?: string[]; components?: any[]; resolved?: { users?: Record<string, Member["user"]>; members?: Record<string, { nick?: string | null }>; attachments?: Record<string, File> } };
 };
-export type Guild = { id: string; organizer_role: string | null; channel: string | null; post_problem: string | null };
+export type Guild = { id: string; organizer_role: string | null; channel: string | null; post_problem: string | null; /** Channels of their own, by topic. */ channels: Partial<Record<Topic, string>> };
 export type Deps = { rng: Rng; clock?: Clock };
 /** Everything a handler needs. here is the channel the person is in. */
 export type Call = { env: Env; db: D1Database; actor: Actor; guild: Guild; here: string; rng: Rng; now: number; opts: Opts };

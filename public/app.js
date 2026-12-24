@@ -6,7 +6,7 @@ import { trophy } from "./trophy.js";
 const S = { me: null, server: null, over: null, t: null };
 const api = path => ask(`/api/guilds/${S.server.id}${path}`);
 const main = () => $("main");
-const PAGES = [["", "Tournaments"], ["teams", "Teams"], ["rankings", "Rankings and trophies"], ["stats", "Statistics"], ["grounds", "Grounds"], ["oneoff", "One-off game"]];
+const PAGES = [["", "Tournaments"], ["teams", "Teams"], ["rankings", "Rankings and trophies"], ["stats", "Statistics"], ["grounds", "Grounds"], ["oneoff", "One-off game"], ["discord", "Discord"]];
 const STATUS = { setup: "Being set up", active: "Running", finished: "Finished", cancelled: "Cancelled" };
 
 async function send(action, data = {}) {
@@ -29,11 +29,11 @@ let turn = 0;
 async function refresh() {
   const mine = ++turn, { page, id } = place();
   try {
-    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : page === "stats" ? api(`/stats${scope()}`) : null]);
+    const [over, extra] = await Promise.all([api(""), page === "t" ? api(`/t/${id}`) : page === "rankings" ? api("/cabinets") : page === "stats" ? api(`/stats${scope()}`) : page === "discord" ? api("/channels") : null]);
     if (mine !== turn) return;
     S.over = over; S.t = page === "t" ? extra : null;
     top();
-    put(main(), problem(), page === "t" ? tournament(extra) : page === "teams" ? teams() : page === "rankings" ? rankings(extra) : page === "stats" ? stats(extra) : page === "grounds" ? grounds() : page === "oneoff" ? oneOff() : home());
+    put(main(), problem(), page === "t" ? tournament(extra) : page === "teams" ? teams() : page === "rankings" ? rankings(extra) : page === "stats" ? stats(extra) : page === "grounds" ? grounds() : page === "oneoff" ? oneOff() : page === "discord" ? discord(extra) : home());
     for (const a of document.querySelectorAll("nav [aria-current]")) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.offsetLeft - 40;
   } catch (e) {
     if (mine !== turn) return;
@@ -42,7 +42,7 @@ async function refresh() {
     if (!(e instanceof Refused)) console.error(e);
   }
 }
-const problem = () => S.over.problem && h("div", { class: "band" }, h("div", { class: "panel next row apart" }, h("p", { class: "grow" }, "The bot couldn't post a card in the tournament channel. In Discord, let it view the channel, send messages, embed links and attach files there, or choose another channel with /setup. Everything entered here is saved."), button("Dismiss", () => act("problem.dismiss"))));
+const problem = () => S.over.problem && h("div", { class: "band" }, h("div", { class: "panel next row apart" }, h("p", { class: "grow" }, "The bot couldn't post a card in one of its channels. In Discord, let it view the channel, send messages, embed links and attach files there, or choose another channel on the Discord page here. Everything entered here is saved."), button("Dismiss", () => act("problem.dismiss"))));
 
 function top() {
   const { page } = place();
@@ -398,6 +398,27 @@ function oneOff() {
     c && h("div", { class: "panel stack", role: "status" }, h("p", { class: "big hot" }, c.venue), h("div", { class: "g2" }, [["Pitch type", c.pitch], ["Pitch age", c.age], ["Cracks", c.cracks], ["Hardness", c.hardness]].map(([k, v]) => h("div", {}, h("p", { class: "dim small" }, k), h("p", { class: "big" }, v)))), h("div", { class: "row" }, button("Copy", () => copy(text)))),
     h("div", { class: "row end" }, h("label", { class: "grow" }, "Region", select({ onchange: e => { game.region = e.target.value; } }, [{ label: "All regions", value: "" }, ...[...new Set(S.over.options.venues.map(v => v.c))].sort().map(x => ({ label: x, value: x }))], game.region)), check("Leave out smaller grounds", { checked: game.noSmall, onchange: e => { game.noSmall = e.target.checked; } }), check("Also post it in Discord", { checked: game.post, onchange: e => { game.post = e.target.checked; } }),
       button(c ? "Draw again" : "Draw conditions", async () => { game.last = (await send("conditions.oneOff", { region: game.region, noSmall: game.noSmall, post: game.post })).conditions; put(main(), problem(), oneOff()); }, { class: "go" })));
+}
+/** An announcement being written, kept while the page redraws. */
+const draft = { text: "", channel: "", everyone: false };
+function discord({ channels, main: first, topics }) {
+  const options = now => [...(channels.some(c => c.id === now) ? [] : [{ label: "Choose a channel", value: now ?? "" }]), ...channels.map(c => ({ label: `#${c.name}${c.id === first ? " (main)" : ""}`, value: c.id }))];
+  if (!channels.some(c => c.id === draft.channel)) draft.channel = first;
+  const left = h("p", { class: "dim small" }), count = () => put(left, `${draft.text.length} of 2,000 characters`);
+  count();
+  const write = h("section", { class: "stack" }, h("h2", {}, "Post an announcement"), h("div", { class: "panel stack" },
+    h("p", { class: "dim" }, "Night Watchman posts this in its own name. Discord's formatting works, like **bold**."),
+    field("Message", h("textarea", { rows: 8, maxlength: 2000, value: draft.text, oninput: e => { draft.text = e.target.value; count(); } })), left,
+    field("Channel", select({ onchange: e => { draft.channel = e.target.value; } }, options(draft.channel), draft.channel)),
+    check("Notify @everyone", { checked: draft.everyone, onchange: e => { draft.everyone = e.target.checked; } }),
+    h("p", { class: "dim small" }, "This only notifies people if the bot has the Mention Everyone permission in that channel."),
+    h("div", { class: "row" }, button("Post it", async () => { await send("announce", draft); Object.assign(draft, { text: "", everyone: false }); await refresh(); }, { class: "go" }))));
+  const chosen = Object.fromEntries(topics.map(t => [t.key, t.channel]));
+  const where = h("section", { class: "stack" }, h("h2", {}, "Where cards go"), h("div", { class: "panel stack" },
+    h("p", { class: "dim" }, "Give each kind of card its own channel. The bot says hello in a new one, to check it can post there. Calls for an organizer stay in the main channel."),
+    topics.map(t => field(t.name, select({ onchange: e => { chosen[t.key] = e.target.value; } }, options(t.channel), t.channel), t.about)),
+    h("div", { class: "row" }, button("Save channels", () => act("channels", chosen), { class: "go" }))));
+  return h("div", { class: "band stack wide" }, h("h1", {}, "Discord"), h("div", { class: "two" }, S.over.owner && write, where));
 }
 
 async function start() {

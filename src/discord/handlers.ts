@@ -21,6 +21,7 @@ import { addStarterTeams } from "../starter/teams.ts";
 import { after, announceDraw, findMatch, makeFixtures, newConditions, oneOffConditions, readScore, record, redrawAll } from "./actions.ts";
 import { announce, guildOf, noteProblem } from "./announce.ts";
 import { call, download, postMessage, wire, type Message } from "./api.ts";
+import { TOPICS, TOPIC_KEYS, cannotPost, channelOf, setChannels } from "./channels.ts";
 import { Opts, actorOf, ask, field, form, formFields, isManager, menu, say, button, row, type Call, type Deps, type File, type Interaction, type Reply } from "./interaction.ts";
 import { choices, running } from "./pickers.ts";
 import { FORMS, panel, readChoice, readPoints, readSeason } from "./settings.ts";
@@ -90,7 +91,7 @@ async function scoreSent(c: Call, i: Interaction, id: number, how: string, overr
   if (file && c.guild.channel) {
     const bytes = await download(file, 8_000_000), type = (file.filename?.split(".").at(-1) ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "png", name = `${sideName(s, m, "home")} v ${sideName(s, m, "away")}`;
     if (!bytes) reply += " I couldn't copy the screenshot, so post it in the channel yourself.";
-    else await postMessage(c.env, c.guild.channel, { content: `Screenshot for ${say(name)}, from ${say(c.actor.name)}` }, { file: { name: `screenshot.${type}`, type: "application/octet-stream", bytes, description: `Screenshot of ${name}` } });
+    else await postMessage(c.env, channelOf(c.guild, "results")!, { content: `Screenshot for ${say(name)}, from ${say(c.actor.name)}` }, { file: { name: `screenshot.${type}`, type: "application/octet-stream", bytes, description: `Screenshot of ${name}` } });
   }
   return reply;
 }
@@ -105,13 +106,17 @@ export const HANDLERS: Record<string, Handler> = {
     await c.db.prepare("INSERT INTO guilds (id, organizer_role, channel) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET organizer_role = ?2, channel = ?3, post_problem = NULL").bind(c.guild.id, role, channel).run();
     const added = fresh ? await addStarterTeams(c.db, { ...c.actor, organizer: true }) : 0;
     const r = await postMessage(c.env, channel, { content: "Tournament cards will be posted here." });
-    if (!r.ok) return `Saved, but ${cannotPost(channel)}`;
+    if (!r.ok) return `Saved, but ${cannotPost(`<#${channel}>`)}`;
     return `Ready. Cards go to <#${channel}>, and <@&${role}> can run tournaments.${added ? ` ${added} teams are ready with their logos.` : ""} Next: \`/tournament create\`.\nSo I can call the organizers when something needs them, open Server Settings, Roles, <@&${role}>, and turn on **Allow anyone to @mention this role**.`;
   } },
+  channels: { who: "organizer", run: async c => {
+    await setChannels(c, Object.fromEntries(TOPIC_KEYS.flatMap(t => { const to = c.opts.text(t === "hall" ? "hall_of_fame" : t); return to ? [[t, to]] : []; })), id => `<#${id}>`);
+    return ["**Where cards go**", ...TOPIC_KEYS.map(t => `${TOPICS[t].name}: <#${channelOf(c.guild, t)}>`), `Everything else, and calls for an organizer, go to <#${c.guild.channel}>.`].join("\n");
+  } },
   help: { who: "all", run: async c => [
-    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/ranking`, `/stats`, `/cabinet player`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
+    "**Anyone**", "`/fixtures view`, `/table show`, `/bracket`, `/tournament show`, `/team list`, `/ranking`, `/stats`, `/cabinet player`, `/cabinet team`, `/cabinet all`, `/result history`", "`/conditions generate` draws a ground and pitch for any game.",
     "**If you have a team**", "`/matches mine` shows your matches. `/result submit` enters a score and `/result edit` corrects one. Your opponent confirms.",
-    ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "Old tournaments: `/tournament past` adds one with its real dates", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
+    ...(c.actor.organizer ? ["**Organizers**", "1. `/tournament create`, then `/tournament settings`", "2. `/team add`, `/team assign`, `/team image`", "3. `/fixtures generate`, then `/draw next` for each seed", "`/channels` sends fixtures, results, tables and the hall of fame to channels of their own", "Old tournaments: `/tournament past` adds one with its real dates", "Also: `/result walkover`, `noresult`, `shortened`, `decide`, `void`; `/table settle`; `/team withdraw`; `/conditions reroll`, `reroll-all`, `lock`, `set`"] : [])].join("\n") },
 
   "tournament create": { who: "organizer", run: async c => {
     const file = await image(c.opts.file("image")), id = await createTournament(c.db, { name: c.opts.need("name"), format: c.opts.need("format") as Format, structure: c.opts.need("structure") as Structure,
@@ -145,6 +150,11 @@ export const HANDLERS: Record<string, Handler> = {
   "team add": { who: "organizer", run: async c => { const s = await tournament(c), added = await addTeams(c.db, s.id, c.opts.need("names"), c.actor); return `Added ${added.map(t => say(t.name)).join(", ")}. ${s.entries.length + added.length} teams so far.`; } },
   "team assign": { who: "organizer", run: async c => { const s = await tournament(c), e = teamIn(s, c.opts.id("team")), who = c.opts.user("player"); await assign(c.db, s.id, e.team, who, c.actor); return who ? `${say(who.name)} now has ${say(e.name)}, in this tournament and later ones.` : `Nobody has ${say(e.name)} now.`; } },
   "team image": { who: "organizer", run: async c => { const id = c.opts.id("team"), file = await image(c.opts.file("image")); await setImage(c.db, { team: id }, file, c.actor); return file ? "Logo saved. New cards will use it." : "Logo removed."; } },
+  "team list": { who: "all", run: async c => {
+    const { results } = await c.db.prepare("SELECT name, owner_id, owner_name FROM teams WHERE guild = ? ORDER BY name").bind(c.guild.id).all<{ name: string; owner_id: string | null; owner_name: string | null }>();
+    if (!results.length) return "There are no teams yet.";
+    return clip(["**Teams and their players**", ...results.map(t => `${say(t.name)}: ${t.owner_id ? `<@${t.owner_id}>` : t.owner_name ? `${say(t.owner_name)} (Discord not linked)` : "no player"}`)]);
+  } },
   "team rename": { who: "organizer", run: async c => { await renameTeam(c.db, c.opts.id("team"), c.opts.need("name"), c.actor); return `Renamed to ${say(tidy(c.opts.need("name")))}.`; } },
   "team merge": { who: "organizer", run: async c => { const a = c.opts.id("from"), b = c.opts.id("into"); return ask(`Merge ${say(await teamName(c, a))} into ${say(await teamName(c, b))}? This can't be undone.`, "Merge them", `merge:${a}:${b}`); } },
   "team remove": { who: "organizer", run: async c => { const s = await tournament(c), e = teamIn(s, c.opts.id("team")); await removeTeam(c.db, s.id, e.team, c.actor); return `${say(e.name)} is out of ${say(s.name)}.`; } },
@@ -256,7 +266,6 @@ const DO: Record<string, (c: Call, id: number, extra: number) => Promise<string>
 };
 
 const mustRun = (c: Call) => { if (!c.actor.organizer) throw new RuleError("Only a tournament organizer can do that."); };
-const cannotPost = (channel: string) => `I can't post in <#${channel}>. Give me View Channel, Send Messages, Embed Links and Attach Files there, or choose another channel with \`/setup\`. Everything entered is saved.`;
 
 /** Answers anything Discord sends. Slow work carries on after the reply, through ctx. */
 export async function handle(i: Interaction, env: Env, ctx: Pick<ExecutionContext, "waitUntil">, deps: Deps = { rng: cryptoRng }): Promise<Response> {
@@ -274,8 +283,8 @@ export async function handle(i: Interaction, env: Env, ctx: Pick<ExecutionContex
     const refused: Refused[] = await runCardJobs(env, deps.clock, undefined, 2);
     for (const r of refused) if (r.guild !== guild.id || !c.actor.organizer) await noteProblem(db, r.guild, r.channel);
     const mine = refused.find(r => r.guild === guild.id);
-    if (mine) await whisper(cannotPost(mine.channel));
-    else if (c.actor.organizer) { const g = await guildOf(db, guild.id); if (g.post_problem) { await noteProblem(db, guild.id, null); await whisper(cannotPost(g.post_problem)); } }
+    if (mine) await whisper(cannotPost(`<#${mine.channel}>`));
+    else if (c.actor.organizer) { const g = await guildOf(db, guild.id); if (g.post_problem) { await noteProblem(db, guild.id, null); await whisper(cannotPost(`<#${g.post_problem}>`)); } }
   };
   /** Shows "thinking", then the answer. */
   const later = (work: () => Promise<Reply | string>, type: 5 | 6 = 5): Response => {

@@ -4,6 +4,7 @@ import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Rng, type Structure } from "../core/model.ts";
 import { validate, type Settings } from "../core/settings.ts";
 import { after, announceDraw, findMatch, makeFixtures, newConditions, oneOffConditions, post, readScore, record, redrawAll, sideOf, type Act } from "../discord/actions.ts";
+import { TOPICS, TOPIC_KEYS, channelOf, postAnnouncement, setChannels } from "../discord/channels.ts";
 import { noteProblem } from "../discord/announce.ts";
 import { readChoice, readPoints, readSeason } from "../discord/settings.ts";
 import { cryptoRng } from "../rng.ts";
@@ -40,9 +41,19 @@ const nameOf = (m: Member) => (m.nick ?? m.user.global_name ?? m.user.username).
 async function person(c: Act, id: string) { const m = await memberOf(c.env, c.guild.id, id); if (!m) throw new RuleError("That person isn't a member of this server."); return { id: m.user.id, name: nameOf(m) }; }
 const mine = async (c: Act, tid: number) => load(c.db, c.guild.id, tid);
 
+/** owner is true for the bot's owner, who can do a little more than an organizer. */
+type PanelAct = Act & { owner: boolean };
+type Channel = { id: string; name: string };
+/** The channels of this server that can be posted in, in Discord's order. Only these are ever posted to from the panel. */
+async function channelsOf(c: Act): Promise<Channel[]> {
+  const all = (await look<(Channel & { type: number; position: number })[]>(c.env, `/guilds/${encodeURIComponent(c.guild.id)}/channels`)) ?? [];
+  return all.filter(x => x.type === 0 || x.type === 5).sort((a, b) => a.position - b.position).map(({ id, name }) => ({ id, name }));
+}
+const channelIn = (all: Channel[], id: string): Channel => { const x = all.find(q => q.id === id); if (!x) throw new RuleError("Choose a text channel in this server."); return x; };
+
 type Done = string | { message: string; [k: string]: unknown };
 /** Everything the panel can change. Each uses the same code as the matching Discord command. */
-export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
+export const ACTIONS: Record<string, (c: PanelAct, i: Input) => Promise<Done>> = {
   "tournament.create": async (c, i) => ({ message: "Tournament created.", id: await createTournament(c.db, { name: i.need("name"), format: i.oneOf<Format>("format", FORMAT_NAMES), structure: i.oneOf<Structure>("structure", STRUCTURE_NAMES),
     settings: { trophy: i.text("trophy") ? i.oneOf<Settings["trophy"]>("trophy", TROPHY_CHOICES) : "format", ...readSeason(i.text("season")) } }, c.actor) }),
   "tournament.copy": async (c, i) => ({ message: "Created with the same settings.", id: await copyTournament(c.db, i.id("tournament"), i.need("name"), c.actor) }),
@@ -109,6 +120,20 @@ export const ACTIONS: Record<string, (c: Act, i: Input) => Promise<Done>> = {
   },
   "option.add": async (c, i) => { await addOption(c.db, i.need("kind"), i.need("value"), { region: i.text("region"), small: i.yes("small") }, c.actor); return "Saved. New draws can use it."; },
   "option.remove": async (c, i) => { await removeOption(c.db, i.need("kind"), i.need("value"), c.actor); return "Removed. Existing fixtures keep it."; },
+  channels: async (c, i) => {
+    const all = await channelsOf(c), want = Object.fromEntries(TOPIC_KEYS.flatMap(t => (i.text(t) ? [[t, i.text(t)]] : [])));
+    if (!Object.keys(want).length) throw new RuleError("Choose the channels.");
+    // One already in use may have been deleted since, so only a new choice is checked.
+    for (const t of TOPIC_KEYS) if (want[t] && want[t] !== channelOf(c.guild, t)) channelIn(all, want[t]);
+    await setChannels(c, want, id => `#${channelIn(all, id).name}`);
+    return "Channels saved.";
+  },
+  announce: async (c, i) => {
+    if (!c.owner) throw new RuleError("Only the bot's owner can post announcements.");
+    const text = i.need("text"), to = channelIn(await channelsOf(c), i.need("channel"));
+    await postAnnouncement(c, to, text, i.yes("everyone"));
+    return `Posted in #${to.name}.`;
+  },
   "problem.dismiss": async c => { await noteProblem(c.db, c.guild.id, null); return "Dismissed."; },
 };
 async function submissionIn(c: Act, id: number): Promise<number> {
@@ -117,7 +142,7 @@ async function submissionIn(c: Act, id: number): Promise<number> {
   return tid;
 }
 
-async function read(c: Act, path: string, q: URLSearchParams): Promise<Response> {
+async function read(c: PanelAct, path: string, q: URLSearchParams): Promise<Response> {
   const one = path.match(/^\/t\/(\d{1,15})$/);
   if (one) return json(tournamentView(await mine(c, Number(one[1])), c.actor.id));
   if (path === "") {
@@ -128,8 +153,9 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
         FROM tournaments t LEFT JOIN trophies r ON r.tournament_id = t.id LEFT JOIN teams w ON w.id = r.team_id WHERE t.guild = ? ORDER BY t.status IN ('setup', 'active') DESC, coalesce(t.finished_at, t.created_at) DESC, t.id DESC LIMIT 100`).bind(c.guild.id),
       c.db.prepare("SELECT id, name, image, owner_name AS owner FROM teams WHERE guild = ? ORDER BY name LIMIT 500").bind(c.guild.id)]);
     return json({ tournaments: list!.results.map(t => ({ ...t, past: t.past && JSON.parse(t.past) })).map(({ past, ...t }) => ({ ...t, archived: !!t.archived, finished: finishedText(t.finished_at, past), formatName: FORMAT_NAMES[t.format as Format], scoreless: !!past?.champion, structureName: structureText({ structure: t.structure, past }) })),
-      teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, trophies: TROPHY_CHOICES, channel: !!c.guild.channel, problem: !!c.guild.post_problem });
+      teams: teams!.results, options: await optionsOf(c.db, c.guild.id), formats: FORMAT_NAMES, structures: STRUCTURE_NAMES, trophies: TROPHY_CHOICES, channel: !!c.guild.channel, problem: !!c.guild.post_problem, owner: c.owner });
   }
+  if (path === "/channels") return json({ channels: await channelsOf(c), main: c.guild.channel, topics: TOPIC_KEYS.map(key => ({ key, ...TOPICS[key], channel: channelOf(c.guild, key) })) });
   if (path === "/history") {
     const t = Number(q.get("tournament")), m = Number(q.get("match")), before = Number(q.get("before")) || Number.MAX_SAFE_INTEGER;
     const by = m ? "match_id = ?2" : t ? "tournament_id = ?2" : "?2 = 0";
@@ -155,7 +181,7 @@ async function read(c: Act, path: string, q: URLSearchParams): Promise<Response>
   return problem("Not found", 404);
 }
 
-async function change(c: Act, path: string, q: URLSearchParams, request: Request): Promise<Response> {
+async function change(c: PanelAct, path: string, q: URLSearchParams, request: Request): Promise<Response> {
   if (Number(request.headers.get("content-length")) > 2_000_000) return problem("That is too big to send.", 413);
   if (path === "/image") {
     const bytes = new Uint8Array(await request.arrayBuffer()), team = Number(q.get("team")), tournament = Number(q.get("tournament"));
@@ -203,7 +229,7 @@ export async function panel(request: Request, env: Env, ctx: Pick<ExecutionConte
     if (!reading && path === "/do" && !request.headers.get("content-type")?.startsWith("application/json")) return problem("That request didn't come from the control panel.", 403);
     const allowed = await admit(env, user, at[1]!);
     if (!allowed) return problem("You need the tournament organizer role in that server.", 403);
-    const c: Act = { env, db: env.DB, rng: deps.rng, ...allowed };
+    const c: PanelAct = { env, db: env.DB, rng: deps.rng, ...allowed };
     if (reading) return await read(c, path, url.searchParams);
     const answer = await change(c, path, url.searchParams, request);
     // Cards are drawn after the answer. A refused one is remembered and shown on the next visit.

@@ -6,10 +6,13 @@ import { isFinal, sideName } from "../services/progress.ts";
 import { runningRanking } from "../services/ranking.ts";
 import { entryOf, load, seedName, type Match, type State } from "../services/store.ts";
 import { postMessage, type Message } from "./api.ts";
+import { channelFor, channelOf } from "./channels.ts";
 import { button, row, say, type Guild } from "./interaction.ts";
 
-export const guildOf = async (db: D1Database, id: string): Promise<Guild> =>
-  (await db.prepare("SELECT id, organizer_role, channel, post_problem FROM guilds WHERE id = ?").bind(id).first<Guild>()) ?? { id, organizer_role: null, channel: null, post_problem: null };
+export async function guildOf(db: D1Database, id: string): Promise<Guild> {
+  const g = await db.prepare("SELECT id, organizer_role, channel, post_problem, channels FROM guilds WHERE id = ?").bind(id).first<Omit<Guild, "channels"> & { channels: string }>();
+  return g ? { ...g, channels: JSON.parse(g.channels) } : { id, organizer_role: null, channel: null, post_problem: null, channels: {} };
+}
 export const noteProblem = (db: D1Database, guild: string, channel: string | null) => db.prepare("UPDATE guilds SET post_problem = ? WHERE id = ?").bind(channel, guild).run();
 
 const styleOf = (s: State, m: Match): Style => (s.settings.broadcastResults || isFinal(s, m) ? "broadcast" : "night");
@@ -28,19 +31,19 @@ export async function askToConfirm(env: Env, guild: Guild, tid: number, submissi
   const s = await load(env.DB, guild.id, tid), x = s.submissions.find(q => q.id === submission), m = s.matches.find(q => q.id === x?.matchId);
   if (!x || !m || !guild.channel) return;
   const opponent = x.side && entryOf(s, x.side === "home" ? m.away! : m.home), id = opponent?.playerId;
-  await queueCard(env.DB, { guild: guild.id, channel: guild.channel, view: resultView(s, m, x.result, true), style: styleOf(s, m), message: {
+  await queueCard(env.DB, { guild: guild.id, channel: channelOf(guild, "results")!, view: resultView(s, m, x.result, true), style: styleOf(s, m), message: {
     content: id ? `<@${id}>, is this right? Entered by ${say(x.byName)}.` : `Entered by ${say(x.byName)}. Nobody holds the other team, so an organizer needs to confirm it.`,
     users: id ? [id] : [], components: [row(button("Confirm", `ok:${submission}`, 3), button("Dispute", `no:${submission}`, 4))] } });
 }
 
-/** Tells the tournament channel what a change led to. */
+/** Tells the server's channels what a change led to. */
 export async function announce(env: Env, guild: Guild, tid: number, events: Event[]): Promise<void> {
   if (!guild.channel || !events.length) return;
   const s = await load(env.DB, guild.id, tid), find = (id: number) => s.matches.find(m => m.id === id);
-  const post = (view: View | null, style: Style = "night", message?: Pick<Message, "content" | "users">) => (view ? queueCard(env.DB, { guild: guild.id, channel: guild.channel!, view, style, message }) : undefined);
+  const post = (view: View | null, style: Style = "night", message?: Pick<Message, "content" | "users">, channel = view && channelFor(guild, view)) => (view ? queueCard(env.DB, { guild: guild.id, channel: channel!, view, style, message }) : undefined);
   const results = events.filter(e => e.type === "result");
   // A withdrawal can settle many matches at once. One fixtures card covers them.
-  if (results.length > 2) { const ids = new Set(results.map(e => e.matchId)); await post(fixturesView(s, m => ids.has(m.id), "Results")); }
+  if (results.length > 2) { const ids = new Set(results.map(e => e.matchId)); await post(fixturesView(s, m => ids.has(m.id), "Results"), "night", undefined, channelOf(guild, "results")); }
   else for (const e of results) { const m = find(e.matchId); if (m?.result) await post(resultView(s, m), styleOf(s, m)); }
   if (events.some(e => e.type === "table")) await post(tableView(s));
   for (const e of events) {

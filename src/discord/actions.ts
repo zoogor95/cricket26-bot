@@ -11,13 +11,15 @@ import { reroll, rerollAll, setConditions, submit, type Event, type Input } from
 import { entryOf, load, type Match, type State } from "../services/store.ts";
 import type { Message } from "./api.ts";
 import { announce, askToConfirm } from "./announce.ts";
+import { channelFor } from "./channels.ts";
 import { say, type Call } from "./interaction.ts";
 
 /** What an organizer does, whether from Discord or the panel: make the change, then post what follows from it. Each returns a line for whoever did it. */
 export type Act = Pick<Call, "env" | "db" | "actor" | "guild" | "rng">;
 
 export async function post(c: Act, view: View, message?: Pick<Message, "content" | "users" | "components">): Promise<void> {
-  if (c.guild.channel) await queueCard(c.db, { guild: c.guild.id, channel: c.guild.channel, view, style: "night", message });
+  const channel = channelFor(c.guild, view);
+  if (channel) await queueCard(c.db, { guild: c.guild.id, channel, view, style: "night", message });
 }
 
 export async function findMatch(c: Pick<Act, "db" | "guild">, id: number): Promise<{ s: State; m: Match }> {

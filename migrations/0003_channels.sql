@@ -1,0 +1,1 @@
+ALTER TABLE guilds ADD COLUMN channels TEXT NOT NULL DEFAULT '{}';

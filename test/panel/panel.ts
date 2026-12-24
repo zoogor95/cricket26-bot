@@ -8,14 +8,18 @@ export const SITE = "https://bot.test";
 export const people: Record<string, Record<string, string[]>> = {};
 export const roles = [{ id: "R", permissions: "0" }, { id: "MANAGER", permissions: "32" }, { id: "FAN", permissions: "1024" }];
 export const down = { status: 0 };
+/** Every server's channels, and the ones the bot can't post in. */
+export const channels = [{ id: "cup", name: "tournament", type: 0, position: 1 }, { id: "news", name: "news", type: 5, position: 0 }, { id: "scores", name: "scores", type: 0, position: 2 }, { id: "voice", name: "Voice", type: 2, position: 3 }];
+export const closed = new Set<string>();
 /** Discord, for the panel: sign-in, server and member lookups, and channels that accept posts. */
 export function discordSite() {
-  sent.length = 0; down.status = 0;
+  sent.length = 0; down.status = 0; closed.clear();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const { pathname, searchParams } = new URL(url), path = pathname.replace("/api/v10", ""), auth = new Headers(init.headers).get("authorization");
     if (path === "/oauth2/token") return new URLSearchParams(init.body as string).get("code") === "good" ? Response.json({ access_token: "user-token" }) : Response.json({}, { status: 400 });
     if (path === "/users/@me") return auth === "Bearer user-token" ? Response.json({ id: "boss", username: "boss", global_name: "The Boss" }) : Response.json({}, { status: 401 });
     if (path.startsWith("/guilds/") && down.status) return Response.json({}, { status: down.status });
+    if (/^\/guilds\/[^/]+\/channels$/.test(path)) return Response.json(channels);
     const m = path.match(/^\/guilds\/([^/]+)(?:\/members(?:\/([^/]+))?)?$/);
     if (m) {
       if (auth !== "Bot secret") return Response.json({}, { status: 401 });
@@ -28,7 +32,7 @@ export function discordSite() {
     }
     const f = init.body instanceof FormData ? init.body : null;
     sent.push({ method: init.method ?? "GET", path, body: init.body ? JSON.parse((f ? f.get("payload_json") : init.body) as string) : null, file: (f?.get("files[0]") as Blob | null) ?? null });
-    return Response.json({ id: String(sent.length) });
+    return closed.has(path.split("/")[2]!) ? Response.json({}, { status: 403 }) : Response.json({ id: String(sent.length) });
   });
 }
 export const env = Object.assign(testEnv, { DISCORD_CLIENT_SECRET: "client-secret" });

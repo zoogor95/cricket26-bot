@@ -48,12 +48,13 @@ async function send(guild: string | undefined, who: Who, type: number, data: any
   return { response, edits, followups, posts, cards: posts.filter(p => p.file), text: [response.data?.content, ...edits.map(e => e.body.content), ...followups.map(f => f.body.content)].filter(Boolean).join("\n") };
 }
 const TYPES: Record<string, number> = { string: 3, number: 4, boolean: 5 };
-type Options = Record<string, string | number | boolean | { user: string } | { file: { url: string; size: number } }>;
+type Options = Record<string, string | number | boolean | { user: string } | { channel: string } | { file: { url: string; size: number } }>;
 export function client(guild: string | undefined) {
   const build = (name: string, options: Options, focused?: string) => {
     const [command, sub] = name.split(" "), resolved: any = { users: {}, members: {}, attachments: {} };
     const list = Object.entries(options).map(([k, v], n) => {
       if (typeof v === "object" && "user" in v) { resolved.users[v.user] = { id: v.user, username: v.user, global_name: `Name ${v.user}` }; resolved.members[v.user] = { nick: null }; return { name: k, type: 6, value: v.user }; }
+      if (typeof v === "object" && "channel" in v) return { name: k, type: 7, value: v.channel };
       if (typeof v === "object") { resolved.attachments[`f${n}`] = { id: `f${n}`, filename: "x", ...v.file }; return { name: k, type: 11, value: `f${n}` }; }
       return { name: k, type: TYPES[typeof v], value: v, ...(k === focused ? { focused: true } : {}) };
     });

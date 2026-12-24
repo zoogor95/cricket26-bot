@@ -98,9 +98,9 @@ export const memberOf = (env: Env, guild: string, user: string) => look<Member>(
 export const serverOf = (env: Env, guild: string) => look<Server>(env, `/guilds/${at(guild)}`);
 
 /** Checks with Discord, every time, that someone may run tournaments in a server. null if they may not. */
-export async function admit(env: Env, user: User, id: string): Promise<{ guild: Guild; actor: Actor } | null> {
+export async function admit(env: Env, user: User, id: string): Promise<{ guild: Guild; actor: Actor; owner: boolean } | null> {
   if (!(await env.DB.prepare("SELECT 1 FROM guilds WHERE id = ?").bind(id).first())) return null;
-  if (await isOwner(env, user)) return { guild: await guildOf(env.DB, id), actor: { id: user.id, name: user.name, organizer: true, guild: id } };
+  if (await isOwner(env, user)) return { guild: await guildOf(env.DB, id), actor: { id: user.id, name: user.name, organizer: true, guild: id }, owner: true };
   const [guild, member] = await Promise.all([guildOf(env.DB, id), memberOf(env, id, user.id)]);
   if (!member) return null;
   let permissions = "0";
@@ -112,5 +112,5 @@ export async function admit(env: Env, user: User, id: string): Promise<{ guild: 
     permissions = String(s.owner_id === user.id ? all | 0x8n : all);
   }
   const actor = actorOf({ ...member, permissions }, guild);
-  return actor.organizer ? { guild, actor } : null;
+  return actor.organizer ? { guild, actor, owner: false } : null;
 }
