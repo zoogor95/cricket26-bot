@@ -11,10 +11,12 @@ import { cryptoRng } from "./rng.ts";
 import { collectScores } from "./services/stumps.ts";
 import { panel } from "./panel/routes.ts";
 
+/** Runs a job whose failure mustn't stop anything else. */
+const safely = async <T>(job: () => Promise<T>) => { try { return await job(); } catch (e) { console.error(e); return null; } };
+
 /** Every minute: new commands, news of updates, scores nobody has confirmed, and cards still waiting. One failing doesn't stop the others. */
 export async function scheduled(env: Env, clock?: Clock): Promise<void> {
   // Each part is kept small enough that a run stays under 50 database queries.
-  const safely = async <T>(job: () => Promise<T>) => { try { return await job(); } catch (e) { console.error(e); return null; } };
   await safely(() => syncCommands(env));
   await safely(() => postRelease(env));
   const busy = await safely(() => dueResults(env, Date.now()));
@@ -32,5 +34,5 @@ export default {
     return (await panel(request, env, ctx)) ?? new Response("Not found", { status: 404 });
   },
   // Collecting scores has a run of its own, so its database work doesn't count towards the every-minute one's.
-  scheduled: async (event, env) => { if (event.cron === "0-59 * * * *") await collectScores(env, cryptoRng, Date.now()); else await scheduled(env); },
+  scheduled: async (event, env) => { if (event.cron === "0-59 * * * *") await safely(() => collectScores(env, cryptoRng, Date.now())); else await scheduled(env); },
 } satisfies ExportedHandler<Env>;

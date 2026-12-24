@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import worker from "../../src/index.ts";
 import wrangler from "../../wrangler.jsonc?raw";
 import type { State } from "../../src/services/store.ts";
@@ -11,14 +11,18 @@ import { runCardJobs } from "../../src/cards/jobs.ts";
 const config = JSON.parse(wrangler.replace(/^\s*\/\/.*$/gm, "")) as { triggers: { crons: string[] } };
 const NOW = Date.UTC(2026, 11, 24, 12);
 type Game = { id: string; a: string; b: string; one: [number, number, number]; two: [number, number, number]; result?: string | null; status?: string; tournament?: string; at?: string; innings?: object[]; lost?: boolean };
-let games: Game[] = [], asked: string[] = [], broken = 0;
+let games: Game[] = [], asked: string[] = [], broken = 0, garbled: unknown, discordDown = 0, signals: unknown[] = [];
 const inn = (name: string, [teamScore, wickets, totalBalls]: number[]) => ({ battingTeamName: name, teamScore, wickets, totalBalls });
 beforeEach(async () => {
-  games = []; asked = []; broken = 0; sent.length = 0;
+  games = []; asked = []; broken = 0; garbled = undefined; discordDown = 0; signals = []; sent.length = 0;
   await db.prepare("DELETE FROM meta WHERE key LIKE 'stumps%' OR key LIKE 'started%'").run();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
+    if (!url.startsWith("https://api.stumpsapp.com/") && discordDown) return Response.json({}, { status: discordDown });
     if (!url.startsWith("https://api.stumpsapp.com/")) { const f = init.body instanceof FormData ? init.body : null; sent.push({ method: init.method ?? "GET", path: url.replace("https://discord.com/api/v10", ""), body: JSON.parse((f ? f.get("payload_json") : init.body) as string), file: null }); return Response.json({ id: "1" }); }
     asked.push(url.replace("https://api.stumpsapp.com/v2", ""));
+    signals.push(init.signal);
+    if (broken < 0) throw new TypeError("network");
+    if (garbled !== undefined) return new Response(garbled as string);
     if (broken) return Response.json({ success: false }, { status: broken });
     expect(new Headers(init.headers).get("apiKey")).toBe("stumps-key");
     const id = /matches\/(\w+)\/scorecard/.exec(url)?.[1], g = games.find(x => x.id === id);
@@ -28,7 +32,7 @@ beforeEach(async () => {
   });
 });
 afterEach(() => { vi.unstubAllGlobals(); });
-const run = async (guild: string) => { const n = await collectScores({ ...testEnv, DB: testEnv.DB, STUMPS_KEY: "stumps-key", STUMPS_CLUB: "club1", STUMPS_GUILD: guild } as unknown as Env, () => 0.5, NOW); while (await db.prepare("SELECT 1 FROM card_jobs").first()) await runCardJobs(testEnv, clock); return n; };
+const run = async (guild: string, at = NOW) => { const n = await collectScores({ ...testEnv, DB: testEnv.DB, STUMPS_KEY: "stumps-key", STUMPS_CLUB: "club1", STUMPS_GUILD: guild } as unknown as Env, () => 0.5, at); while (await db.prepare("SELECT 1 FROM card_jobs").first()) await runCardJobs(testEnv, clock); return n; };
 const names = (s: State, i: number): [string, string] => [entryOf(s, s.matches[i]!.home)!.name, entryOf(s, s.matches[i]!.away!)!.name];
 const calls = () => sent.filter(s => s.path === "/channels/cup/messages" && /Stumps/.test(s.body.content ?? "")).map(s => s.body.content as string);
 const results = async (x: { state: () => Promise<State> }) => (await x.state()).matches.flatMap((m, i) => (m.result ? [[i, m.result.outcome]] : []));
@@ -167,4 +171,61 @@ test("Stumps is checked every minute, in a run of its own", async () => {
   expect(own).toEqual(["0-59 * * * *"]);
   await worker.scheduled({ cron: own[0]!, scheduledTime: NOW, noRetry() {} } as ScheduledController, settings);
   expect(asked).toEqual(["/clubs/club1/matches"]);
+});
+
+describe("when Stumps or Discord has trouble", () => {
+  const game = (s: State, i = 0): Game => { const [a, b] = names(s, i); return { id: `g${i}`, a, b, one: [120, 10, 108], two: [100, 10, 102] }; };
+  test("rate limits, outages and garbled answers change nothing, and the score arrives once it's back", async () => {
+    const x = await server({ teams: 4 });
+    games = [game(await x.state())];
+    const before = await rows("SELECT * FROM matches WHERE tournament_id = ?", x.tid);
+    for (const status of [429, 500, 503, 401, -1]) { broken = status; await run(x.guild).catch(() => {}); }
+    broken = 0;
+    for (const text of ["<html>", "", "null", "{}", '{"data":null}', '{"data":{}}', '{"data":[null,5,{},{"matchId":"g0","matchStatus":"completed"},{"matchId":"g0","matchStatus":"completed","tournamentName":"Cup","teams":[null,null]}]}']) { garbled = text; await run(x.guild).catch(() => {}); }
+    expect([await rows("SELECT * FROM matches WHERE tournament_id = ?", x.tid), sent]).toEqual([before, []]);
+    garbled = undefined; await run(x.guild);
+    expect(await results(x)).toEqual([[0, "home"]]);
+  });
+  test("every request to Stumps gives up by itself", async () => {
+    const x = await server({ teams: 4 }); games = [game(await x.state())]; await run(x.guild);
+    expect(signals).toHaveLength(2);
+    expect(signals.every(s => s instanceof AbortSignal)).toBe(true);
+  });
+  test("the check never fails its run, and the bot and panel carry on", async () => {
+    const x = await server({ teams: 4 }), settings = { ...testEnv, DB: testEnv.DB, STUMPS_KEY: "stumps-key", STUMPS_CLUB: "club1", STUMPS_GUILD: x.guild } as unknown as Env, s = await x.state();
+    broken = 429;
+    await worker.scheduled({ cron: "0-59 * * * *", scheduledTime: NOW, noRetry() {} } as ScheduledController, settings);
+    asked = [];
+    await x.fill(boss, `res:${s.matches[0]!.id}:played:o`, { first: "home", s1: "120/10 (18)", s2: "100/10 (17)" });
+    expect(await results(x)).toEqual([[0, "home"]]);
+    expect((await worker.fetch(new Request("https://bot.test/api/me") as any, settings, {} as any)).status).toBeLessThan(500);
+    expect(asked).toEqual([]);
+  });
+  test("a scorecard that can't be read waits without holding up others, and after a day goes to the organizers", async () => {
+    const x = await server({ teams: 4 }), s = await x.state();
+    games = [{ ...game(s), at: new Date(NOW - 7_200_000).toISOString(), innings: [{ battingTeamName: "x", teamScore: "lots" }, {}] }, game(s, 1)];
+    await run(x.guild);
+    expect([await results(x), calls()]).toEqual([[[1, "home"]], []]);
+    await run(x.guild, NOW + 86_400_000); await run(x.guild, NOW + 86_400_000);
+    expect(calls()).toHaveLength(1);
+  });
+  test("a message for the organizers is sent again if Discord was down, but not if the channel refuses it", async () => {
+    const x = await server({ teams: 4 }), s = await x.state();
+    games = [{ ...game(s), one: [89, 9, 66], two: [93, 5, 67] }];
+    discordDown = 503; await run(x.guild); await run(x.guild);
+    discordDown = 0; await run(x.guild); await run(x.guild);
+    expect(calls()).toHaveLength(1);
+    games = [{ ...game(s, 1), one: [89, 9, 66], two: [93, 5, 67] }];
+    discordDown = 403; await run(x.guild); asked = []; await run(x.guild);
+    expect(asked).toEqual(["/clubs/club1/matches"]);
+  });
+  test("the organizers hear once about an hour without Stumps, and about the next one", async () => {
+    const x = await server({ teams: 4 }), at = (minutes: number) => run(x.guild, NOW + minutes * 60_000).catch(() => {});
+    broken = 401;
+    await at(0); await at(30); expect(calls()).toEqual([]);
+    await at(61); await at(62); await at(600); expect(calls()).toHaveLength(1);
+    expect(calls()[0]).toMatch(/result submit/);
+    broken = 0; await at(601); broken = 500; await at(602); await at(610); expect(calls()).toHaveLength(1);
+    await at(663); expect(calls()).toHaveLength(2);
+  });
 });

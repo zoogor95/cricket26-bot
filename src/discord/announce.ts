@@ -19,11 +19,13 @@ const styleOf = (s: State, m: Match): Style => (s.settings.broadcastResults || i
 const versus = (s: State, m: Match) => `${say(sideName(s, m, "home"))} v ${say(sideName(s, m, "away"))}`;
 const players = (s: State, m: Match) => [m.home, m.away].flatMap(x => (x === null ? [] : entryOf(s, x)?.playerId ?? []));
 
-/** Posts plain text to the tournament channel, calling the organizers. Remembers a failure for the next organizer to see. */
-export async function callOrganizers(env: Env, guild: Guild, m: Message): Promise<void> {
-  if (!guild.channel) return;
-  const role = guild.organizer_role, r = await postMessage(env, guild.channel, { ...m, content: `${role ? `<@&${role}> ` : ""}${m.content}`, roles: role ? [role] : [] });
-  if (!r.ok) await noteProblem(env.DB, guild.id, guild.channel);
+/** Posts plain text to the tournament channel, calling the organizers. Remembers a failure for the next organizer to see. Returns false if trying again later could work. */
+export async function callOrganizers(env: Env, guild: Guild, m: Message, nonce?: string): Promise<boolean> {
+  if (!guild.channel) return true;
+  const role = guild.organizer_role, r = await postMessage(env, guild.channel, { ...m, content: `${role ? `<@&${role}> ` : ""}${m.content}`, roles: role ? [role] : [] }, { nonce });
+  if (r.ok) return true;
+  await noteProblem(env.DB, guild.id, guild.channel);
+  return r.status !== 0 && r.status !== 429 && r.status < 500;
 }
 
 /** Queues the card for a score that needs confirming. */
