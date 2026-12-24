@@ -47,9 +47,9 @@ test("if Discord refuses the post, the owner is told why", async () => {
 test("an organizer sees and sets the channels", async () => {
   const x = await owner(), web = browser(await signIn(), x.guild);
   expect((await web.get("/channels")).body).toEqual({ channels: [{ id: "news", name: "news" }, { id: "cup", name: "tournament" }, { id: "scores", name: "scores" }], main: "cup",
-    topics: [{ key: "fixtures", name: "Fixtures", about: expect.any(String), channel: "cup" }, { key: "results", name: "Results", about: expect.any(String), channel: "cup" }, { key: "tables", name: "Tables", about: expect.any(String), channel: "cup" }, { key: "hall", name: "Hall of fame", about: expect.any(String), channel: "cup" }] });
+    topics: [{ key: "fixtures", name: "Fixtures", about: expect.any(String), channel: "cup" }, { key: "results", name: "Results", about: expect.any(String), channel: "cup" }, { key: "tables", name: "Tables", about: expect.any(String), channel: "cup" }, { key: "hall", name: "Hall of fame", about: expect.any(String), channel: "cup" }, { key: "updates", name: "Bot updates", about: expect.any(String), channel: "cup" }] });
   expect((await web.act("channels", { fixtures: "cup", results: "scores", tables: "scores", hall: "cup" })).status).toBe(200);
-  expect((await web.get("/channels")).body.topics.map((t: any) => t.channel)).toEqual(["cup", "scores", "scores", "cup"]);
+  expect((await web.get("/channels")).body.topics.map((t: any) => t.channel)).toEqual(["cup", "scores", "scores", "cup", "cup"]);
   // One hello, though two topics moved there.
   expect(sent.filter(s => s.path === "/channels/scores/messages")).toHaveLength(1);
   expect((await web.act("channels", { results: "elsewhere" })).status).toBe(400);

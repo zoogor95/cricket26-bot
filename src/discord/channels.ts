@@ -11,6 +11,7 @@ export const TOPICS = {
   results: { name: "Results", about: "Scores, scores to confirm and screenshots" },
   tables: { name: "Tables", about: "Standings and knockout brackets" },
   hall: { name: "Hall of fame", about: "Champions and the rankings after a tournament ends" },
+  updates: { name: "Bot updates", about: "What's new in Night Watchman, when an update goes live" },
 } as const;
 export type Topic = keyof typeof TOPICS;
 export const TOPIC_KEYS = Object.keys(TOPICS) as Topic[];

@@ -23,7 +23,7 @@ const group = (name: string, description: string, subs: Record<string, [string, 
 export const COMMANDS: Command[] = [
   command("setup", "Choose the tournament channel and the organizer role", [
     { type: 7, name: "channel", description: "Where cards are posted", required: true, channel_types: [0, 5] }, { type: 8, name: "organizer_role", description: "Who can run tournaments", required: true }], { default_member_permissions: "32" }),
-  command("channels", "Give fixtures, results, tables and the hall of fame their own channels", [["fixtures", "New tournaments, the draw, fixtures and conditions"], ["results", "Scores and scores to confirm"], ["tables", "Standings and brackets"], ["hall_of_fame", "Champions and rankings"]]
+  command("channels", "Give fixtures, results, tables and the hall of fame their own channels", [["fixtures", "New tournaments, the draw, fixtures and conditions"], ["results", "Scores and scores to confirm"], ["tables", "Standings and brackets"], ["hall_of_fame", "Champions and rankings"], ["updates", "What's new in the bot"]]
     .map(([name, description]) => ({ type: 7, name: name!, description: description!, channel_types: [0, 5] }))),
   command("help", "What you can do with this bot"),
   group("tournament", "Set up and look at tournaments", {

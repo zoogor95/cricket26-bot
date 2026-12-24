@@ -4,15 +4,17 @@ import { dueResults } from "./discord/due.ts";
 import { handle } from "./discord/handlers.ts";
 import type { Interaction } from "./discord/interaction.ts";
 import { syncCommands } from "./discord/register.ts";
+import { postRelease } from "./discord/releases.ts";
 import { verify } from "./discord/verify.ts";
 import { serveImage } from "./images.ts";
 import { panel } from "./panel/routes.ts";
 
-/** Every minute: new commands, scores nobody has confirmed, and cards still waiting. One failing doesn't stop the others. */
+/** Every minute: new commands, news of updates, scores nobody has confirmed, and cards still waiting. One failing doesn't stop the others. */
 export async function scheduled(env: Env, clock?: Clock): Promise<void> {
   // Each part is kept small enough that a run stays under 50 database queries.
   const safely = async <T>(job: () => Promise<T>) => { try { return await job(); } catch (e) { console.error(e); return null; } };
   await safely(() => syncCommands(env));
+  await safely(() => postRelease(env));
   const busy = await safely(() => dueResults(env, Date.now()));
   await safely(async () => { for (const r of await runCardJobs(env, clock, 50_000, busy === false ? 4 : 1)) await noteProblem(env.DB, r.guild, r.channel); });
 }
