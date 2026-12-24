@@ -27,6 +27,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Played from 2023-12-05 to 2023-12-28
 - Champion: Beast Bashers. Runner-up: Seattle Strikers. All 39 results are in season-3.txt (league) and season-3-playoffs.txt
 - Told that Seattle went straight to the final, but the results put Beast Bashers 1st on net run rate (both 7 wins). The organizer confirms Seattle went straight to the final and does not remember why. Record it as it happened
+- MD PS's post on 2023-12-29 and the scoring app call this one "The T20 League Season 2". It has the same champion, runner-up and final date, so it is this tournament. Kept as Season 3: the organizer counts an unrecorded Season 1 first, and only that count makes Surrey's win in September 2024 the sixth T20 title in the tallies
 
 ## 3. Test 2 (Test 1 is unrecorded)
 - Tests. 8 teams in two groups. A: Seattle Strikers, Beast Bashers, Rajasthan Raptors, Calgary Titans. B: Surrey Knight Riders, Bay Area Battalions, Punjab Stars, Coventry Crusaders
@@ -34,6 +35,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Champion: Seattle Strikers. Runner-up: Surrey Knight Riders. All 13 results are in test-2.txt
 - Played from 2023-12-31 to 2024-01-21
 - Complete: ready to add to the bot
+- Player of the tournament: Wanindu Hasaranga. Most runs: Cheteshwar Pujara, 228 (Rajasthan, shown as "Rajasthan Loyals"). Most wickets: Shivil Kaushik, 38 (Surrey). 303 sixes and 1008 fours. From MD PS's post on 2024-01-23, which confirms the champion and runner-up
 
 ## 4. T10 Smash, Season 1
 - T10. 8 teams, one list (not two groups): Beast Bashers, Coventry Crusaders, Surrey Knight Riders, Calgary Titans, Punjab Stars, Karachi Karazies, Bay Area Battalions, Rajasthan Raptors
@@ -47,6 +49,7 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Bay Area's abandoned matches were forfeits: they gave away the points, so the opponent gets the win (organizer, 2026-12-24). With that, round two is Beast Bashers 8 points, Surrey 8, Coventry 6, Karachi 4, Calgary 2, Bay Area 2, and the semi-finals (Beast Bashers v Karachi, Surrey v Coventry) are exactly 1st v 4th and 2nd v 3rd
 - The same is taken for round one, Bay Area v Punjab: a win for Punjab. It changes nobody's place
 - Complete: ready to add to the bot
+- Player of the tournament: Lockie Ferguson. Most runs: Harry Brook, 246 (Coventry). Most wickets: Lockie Ferguson, 26 (Beast Bashers). From MD PS's post on 2024-02-18, which confirms the champion, runner-up and the date of the final
 
 ## 5. Super 40, Season 1
 - 40 overs. 7 teams in one group: Seattle Strikers, Bay Area Battalions, Rajasthan Raptors, Surrey Knight Riders, Coventry Crusaders, Punjab Stars, Calgary Titans. Single round robin (21 matches), then semi-finals and final
@@ -176,18 +179,20 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - From the organizer's scoring app: "T20 S9", The League, Vancouver, tour ID wslr4482. No dates shown there. The first match was on 2026-01-12 and the final on 2026-03-11
 - Champion: Mumbai Mahayoddhas. Runner-up: Calgary Titans
 - Player of the tournament: Matt Henry
-- 8 teams in season-9-table.txt. San Remo Facebook Party (SRF) are new, owner not known yet. Surrey are listed but played no matches: they probably dropped out before the start
+- 8 teams in season-9-table.txt. San Remo Facebook Party (SRF, also SRFP) are new. Owner: 47twentyseven (organizer, 2026-12-24, spelling confirmed). Surrey are listed but played no matches: they probably dropped out before the start
 - The table fits a single round robin of the other 7 teams (21 matches) with 20 played. The missing one must be Coventry v Bay Area, which is why neither has a Q or E mark
 - All 20 results are in season-9.txt. Order, wins, losses, points and net run rates match the table for all 7 teams that played
 - Match 20 (Punjab v Bay Area): the app shows Punjab 89/9 after 11 overs, but counts them as all out in the table, so one batter probably didn't bat. Recorded as 89/10
 - Playoffs were IPL style (season-9-playoffs.txt). Punjab took fourth place on net run rate, though the app marks them E
-- Still needed: San Remo's owner
+- Complete: ready to add to the bot
 
-## 18. T20, second IPLxPSL edition
+## 18. T20 Season 10, second IPLxPSL edition
+- "The IPL XPSL is T20" (organizer, 2026-12-24), so it takes the next T20 number after Season 9, as Season 4 did: Season 10. Told the organizer; change it if they object
 - "When I say IPL its actually IPLxPSL" (organizer, 2026-12-24). The trophy and the edition name should say IPLxPSL
 - "And then we just recently had IPL version of t20 again" (organizer, 2026-12-24). It came after T20 Season 9. The first IPL edition was T20 Season 4
-- Gets the IPL trophy
-- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above: ask which number this one gets
+- Played from 2026-11-26 to 2026-12-11 (organizer)
+- Gets the IPLxPSL trophy
+- From two fixture posters (organizer, 2026-12-24). Both are headed "T20 S9", the same number as the T20 Season 9 above
 - Knockout, no league table: 8 players, first round, semi-finals ("the semi final draw will be done after all first round games are complete"), final
 - Who played which side: AK = Delhi Capitals, "Siut" = Mumbai Indians (Siuuuu-ball of Houston), Sammy = Rajasthan Royals, Zoogor = Karachi Kings (a PSL side), MD = Punjab Kings ("Punjabi Kings" on the first poster), Karthik = Kolkata Knight Riders, Madblazer = Gujarat Titans, Loki = Chennai Super Kings
 - First round:
@@ -201,7 +206,11 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - Results are in ipl-2.txt, from a progress poster (6 of 7 done, "Final Remaining"). It confirms the four who went through. Karthik dropped out, so MD had a walkover
 - Final: Zoogor (Karachi Kings) v MD (Punjab Kings), The Oval. Dry, light cracks, soft. Zoogor won by 75 runs (122 v 47). Player of the match: Adam Zampa
 - Champion: Zoogor (Zoogoker, Karachi Kings). Runner-up: MD (MD PS, Punjab Kings)
-- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2, dates, season number, whether an IPL title goes in the player's usual cabinet
+- Still needed: both semi-final scores, overs for the three all-out innings in matches 1 and 2. All optional (the title goes in the player's usual cabinet, as the organizer's tally counts it)
+
+## Special editions
+- "For the IPL/PSL or World Cup editions, they are all T20 season. They just are also special edition, so we play with different teams rather than our same teams, like franchise teams or international teams for World Cup" (organizer, 2026-12-24)
+- So Season 4 (IPLxPSL), Season 5 (World Cup) and Season 10 (IPLxPSL) are ordinary T20 seasons in the numbering, titles, rankings and statistics. Only the sides and the trophy are special: each player's results belong to their usual team
 
 ## Titles tally from the organizer (picture, 2026-12-24)
 - Test / T20 / ODI (40 Over) / T10. AJ 1/3/0/0, AK 1/1/1/0, Sammy 1/0/2/0, Brar 0/1/0/1, Beast 0/1/0/0, OG 0/1/0/0, MB (Madblazer) 0/2/0/1, Loki 0/0/0/1, Zoogor 0/1/0/0. MD, Siut and Prish have none
@@ -219,7 +228,12 @@ To be added to the bot once complete and checked with the organizer. Nothing her
 - A tenth tally, posted by MD PS on 2024-06-11 ("here is Trophy Cabinet of each player", probably the first one), has 8 titles: the ninth's without one T20 trophy for AJ. So AJ won the World Cup edition (T20 Season 5), and Season 4 had finished by 2024-06-11
 - Test 1 was AK's by elimination: Tests 2 and 3 were AJ's and Sammy's, and AK has one Test title
 - MD PS on 2024-03-17, the day of the Super 40 final: "@AK (BAB) is the winner of 40 Over Cup. 3rd tittle for battalions". AK's three titles by then were Test 1, Super 40 and one T20, before Season 4 was played. So AK won T20 Season 1 and AJ won Season 4 (IPLxPSL)
+- MD PS on 2023-10-02, the day of Seattle's final, lists every winner so far: States Super League, AKSHKRABBS (AK); The Test Triumph, AKSHKRABBS (AK); The League S1, PROVOKEDAJ. So the first T20 was called "States Super League" and Test 1 "The Test Triumph", both won by AK and both over by 2023-10-02, probably in that order. This confirms what the later tallies pointed to
+- The League S1, S2 there = T20 Seasons 2 and 3 here. The organizer counts the States Super League as T20 Season 1
 - All 19 champions are now known. For Test 1 and T20 Seasons 1, 4 and 5 there is only the champion
+
+## List checked
+- "List is right." (organizer, 2026-12-24), about all 19 tournaments with their names, dates, champions and runners-up, and Test Championship 4 left out. They can go into the live bot once it is updated and /setup has been run. The update itself still needs the organizer's yes
 
 ## Rule for gaps
 - Organizer, 2026-12-24: "There were a few dropouts, so just assume where there's missing, it's probably someone dropped out." This covers Karachi in League Cup 2, the four unplayed T10 Season 2 matches and Season 6's missing matches. Write it as "probably", don't name a reason nobody gave, and don't ask again

@@ -59,10 +59,19 @@ function art() {
   for (const [d, fill] of [["M150 60 20 420h420zM1050 60 760 420h420z", "#16304D"], ["M0 250Q600 170 1200 250V420H0z", "#152B40"], ["M0 300Q600 225 1200 300V420H0z", "#1D4A3A"], ["M560 262h80l50 158H510z", "#8C7A52"]]) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", fill); svg.append(p); }
   return svg;
 }
+function ownerForm() {
+  const box = h("input", { type: "password", autocomplete: "current-password", required: true }), said = h("p", { class: "err small", role: "alert" });
+  return h("form", { class: "stack", onsubmit: async e => {
+    e.preventDefault(); put(said);
+    try { await ask("/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ passcode: box.value }) }); location.assign("/"); }
+    catch (x) { put(said, x.message); box.select(); }
+  } }, h("label", {}, "Passcode", box), said, h("div", { class: "row" }, h("button", { class: "go" }, "Sign in as owner")));
+}
 function signIn(note) {
   put($("top"));
   put(main(), h("div", { class: "hero full" }, art(), h("div", { class: "band stack" }, h("h1", {}, "Night Watchman"), h("p", {}, "Run your server's tournaments: draws, scores, tables and trophies."), note && h("p", { class: "gold" }, note),
-    h("div", { class: "row" }, h("a", { class: "button go", href: "/login" }, "Sign in with Discord")), h("p", { class: "dim small" }, "For tournament organizers. Discord only tells the panel who you are."))));
+    h("div", { class: "row" }, h("a", { class: "button go", href: "/login" }, "Sign in with Discord")), h("p", { class: "dim small" }, "For tournament organizers. Discord only tells the panel who you are."),
+    h("details", {}, h("summary", { class: "dim small" }, "Owner"), ownerForm()))));
 }
 
 // Tournaments

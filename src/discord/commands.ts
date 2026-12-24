@@ -77,7 +77,7 @@ export const COMMANDS: Command[] = [
     add: ["Add an option, or change a ground's country or size", kind, text("value", "Its name", required), text("region", "Grounds only: country"), yes("small", "Grounds only: a smaller ground")],
     remove: ["Remove an option. Existing fixtures keep it", kind, pick("value", "Pick from the list")],
   }),
-  group("cabinet", "Trophies", { team: ["A team's trophies and record", team], all: ["Every team by trophies"] }),
+  group("cabinet", "Trophies", { team: ["A team's trophies and record", team], player: ["Someone's trophies and record", { type: 6, name: "player", description: "Leave out for your own" }], all: ["Every team by trophies"] }),
   command("stats", "Highest and lowest scores, and each team's averages", [pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) })]),
   command("ranking", "Teams ranked across all tournaments, or in one format", [text("format", "Leave out for every format together", { choices: names(FORMAT_NAMES) })]),
 ];

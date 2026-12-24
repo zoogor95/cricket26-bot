@@ -17,7 +17,7 @@ import { MAX_IMAGE_BYTES, addTeams, archiveTournament, cancelTournament, copyTou
 import { statistics } from "../services/stats.ts";
 import { load } from "../services/store.ts";
 import { importTournament, type Members } from "../services/transfer.ts";
-import { DiscordDown, admit, callback, login, logout, look, memberOf, serverOf, signedIn, type Member, type User } from "./auth.ts";
+import { DiscordDown, admit, callback, login, logout, look, memberOf, ownerLogin, serverOf, signedIn, type Member, type User } from "./auth.ts";
 import { tournamentView } from "./view.ts";
 
 const headers = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
@@ -179,17 +179,23 @@ export async function panel(request: Request, env: Env, ctx: Pick<ExecutionConte
   const url = new URL(request.url), { pathname } = url, reading = request.method === "GET";
   if (reading && pathname === "/login") return login(request, env);
   if (reading && pathname === "/callback") return callback(request, env);
-  if (pathname !== "/logout" && !pathname.startsWith("/api/")) return null;
+  if (pathname !== "/logout" && pathname !== "/owner" && !pathname.startsWith("/api/")) return null;
   // A change must come from the panel itself. Browsers always say which site a request came from.
   if (!reading && (request.method !== "POST" || request.headers.get("origin") !== url.origin)) return problem("That request didn't come from the control panel.", 403);
   if (pathname === "/logout") return reading ? problem("Not found", 404) : logout();
+  if (pathname === "/owner") {
+    if (reading) return problem("Not found", 404);
+    if (Number(request.headers.get("content-length")) > 2_000) return problem("That is too long.", 413);
+    const body = await request.json<{ passcode?: unknown } | null>().catch(() => null);
+    return ownerLogin(env, body?.passcode);
+  }
   const user: User | null = await signedIn(request, env);
   if (!user) return problem("Sign in to continue.", 401);
   try {
     if (pathname === "/api/me" && reading) {
       const { results } = await env.DB.prepare("SELECT id FROM guilds WHERE channel IS NOT NULL LIMIT 15").all<{ id: string }>();
       const servers = await Promise.all(results.map(async g => { if (!(await admit(env, user, g.id))) return []; const s = await serverOf(env, g.id); return s ? [{ id: g.id, name: s.name, icon: s.icon }] : []; }));
-      return json({ user, servers: servers.flat() });
+      return json({ user: { id: user.id, name: user.name }, servers: servers.flat() });
     }
     const at = pathname.match(/^\/api\/guilds\/([\w-]{1,80})(\/.*)?$/);
     if (!at) return problem("Not found", 404);

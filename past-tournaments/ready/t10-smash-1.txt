@@ -1,0 +1,82 @@
+Tournament: T10 Smash, Season 1
+Format: T10
+Season: 1
+Trophy: T10
+Structure: Two round robins, then playoffs
+Second stage teams: 6
+Last place in the second stage: A match between 6th and 7th
+Final: Best of 3
+Points: win 2, tie 1, no result 1
+Started: 2024-01-29
+Finished: 2024-02-18
+Note: Punjab Stars were left out after round one, and everyone below moved up.
+Note: Bay Area Battalions gave away the points in their four abandoned matches.
+Teams
+BB | Beast Bashers | Lord Beast
+CC | Coventry Crusaders | Bewda Sammy
+SKR | Surrey Knight Riders | Brar
+CT | Calgary Titans | the OG Maniac
+PS | Punjab Stars | MD PS
+KK | Karachi Karazies | Zoogoker
+BAB | Bay Area Battalions | AK
+RR | Rajasthan Raptors | Loki
+
+League
+# T10 Smash, Season 1, round one (T10). Listed in the order told. The first side is the one that batted first.
+1 | PS 52/10 (8.5) | SKR 57/9 (10)
+2 | CC 69/7 (10) | BB 70/5 (9)
+3 | RR 77/8 (10) | SKR 80/6 (7)
+4 | PS 89/6 (10) | CT 39/10 (6.4)
+5 | SKR 75/10 (10) | BB 77/6 (8.3)
+6 | BB 76/9 (10) | PS 55/10 (9.4)
+7 | RR 63/6 (10) | BB 68/4 (5.5)
+8 | CC 120/9 (10) | BAB 122/6 (9.4)
+9 | BB 87/10 (9.4) | CT 36/10 (6.1)
+10 | RR 78/7 (10) | CT 79/4 (7.3)
+11 | SKR 66/10 (9.5) | CT 67/9 (8.2)
+12 | KK 58/10 (6.3) | CT 59/6 (8.2)
+13 | BB 88/10 (10) | KK 17/10 (6.2)
+14 | CC 108/8 (10) | CT 62/10 (9.5)
+15 | PS 84/8 (10) | RR 90/6 (7.5)
+16 | CC 109/7 (10) | KK 64/10 (8.2)
+17 | CC 98/7 (10) | SKR 84/10 (9.2)
+18 | BAB 138/5 (10) | SKR 139/8 (9)
+19 | PS 43/10 (8.1) | KK 46/8 (4.1)
+20 | KK 87/7 (10) | SKR 91/9 (9.2)
+21 | PS 119/6 (10) | CC 32/10 (5.4)
+22 | RR 75/6 (10) | KK 76/6 (6)
+23 | BB 106/8 (10) | BAB 56/10 (8.2)
+24 | BAB 97/10 (10) | CT 103/9 (10)
+25 | KK 94/8 (10) | BAB 96/7 (9.5)
+26 | RR 102/10 (9.5) | BAB 63/10 (8.4)
+27 | CC 104/9 (10) | RR 70/10 (8.3)
+# 28: BAB v PS was forfeited by BAB, win to PS. No score.
+28 | BAB | PS | WALKOVER PS
+Qualifier
+# T10 Smash, Season 1: 6th v 7th of round one, for the last place in round two. The first side batted first.
+29 | RR 52/10 (7.3) | KK 58/3 (4.1)
+
+Second stage
+# T10 Smash, Season 1, round two (T10). Listed in the order told; 45 was told last, so its place in the order is not known. The first side is the one that batted first.
+30 | BB 81/9 (10) | KK 83/5 (7)
+31 | CT 101/10 (9.1) | SKR 102/7 (9.4)
+32 | BB 126/7 (10) | CT 42/10 (7.2)
+33 | BB 169/6 (10) | CC 82/9 (10)
+34 | BB 109/10 (9.3) | SKR 23/10 (5.4)
+35 | CT 100/10 (9.3) | CC 101/5 (8.5)
+36 | KK 84/9 (10) | CT 47/10 (6.5)
+37 | BB 127/10 (10) | BAB 64/10 (7.1)
+38 | KK 67/10 (6.5) | BAB 69/2 (6.1)
+39 | CC 115/5 (10) | KK 92/10 (7.3)
+40 | CC 137/9 (10) | SKR 138/6 (9.1)
+# Forfeited by BAB, no scores, win to the other side: BAB v CC, BAB v CT, BAB v SKR.
+45 | KK 87/10 (10) | SKR 93/3 (5.5)
+46 | BAB | CC | WALKOVER CC
+47 | BAB | CT | WALKOVER CT
+48 | BAB | SKR | WALKOVER SKR
+Playoffs
+# T10 Smash, Season 1: semi-finals, then the best-of-three final (two games were enough). The first side batted first.
+41 | CC 69/10 (9.4) | SKR 71/3 (8.4)
+42 | KK 28/10 (6) | BB 32/1 (3.2)
+43 | BB 61/10 (8.1) | SKR 65/6 (7.5)
+44 | BB 67/10 (9.1) | SKR 67/8 (10) | SO SKR

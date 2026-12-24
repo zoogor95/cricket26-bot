@@ -58,6 +58,24 @@ export async function cabinet(db: D1Database, guild: string, team: number): Prom
   return found;
 }
 
+const letters = (t: string) => t.normalize("NFKC").toLocaleLowerCase("en").replace(/[^\p{L}\p{N}]/gu, "");
+/** Whether a name is the owner's, alone or with more after it, like "Bewda Sammy(CC)FC". */
+function isCalled(name: string, owner: string): boolean {
+  const want = letters(owner);
+  if (!want) return false;
+  let seen = "";
+  for (const [i, ch] of [...name].entries()) { seen += letters(ch); if (seen === want) return !/^[\p{L}\p{N}]/u.test([...name].slice(i + 1).join("")); }
+  return false;
+}
+/** The team someone has. Owners from past tournaments may be known only by name, so those are matched on the longest name that fits. */
+export async function teamOf(db: D1Database, guild: string, id: string, names: string[]): Promise<number | null> {
+  const { results } = await db.prepare("SELECT id, owner_id, owner_name FROM teams WHERE guild = ? AND owner_name IS NOT NULL ORDER BY id").bind(guild).all<{ id: number; owner_id: string | null; owner_name: string }>();
+  const linked = results.find(t => t.owner_id === id);
+  if (linked) return linked.id;
+  const fits = results.filter(t => !t.owner_id && names.some(n => isCalled(n, t.owner_name))).sort((a, b) => letters(b.owner_name).length - letters(a.owner_name).length);
+  return fits[0]?.id ?? null;
+}
+
 /** Every team that has ever played, by titles and then runner-up finishes. */
 export const ranking = async (db: D1Database, guild: string): Promise<Cabinet[]> =>
   (await cabinets(db, guild, null)).sort((a, b) => b.trophies.length - a.trophies.length || b.runnerUps.length - a.runnerUps.length || a.name.localeCompare(b.name));

@@ -4,7 +4,8 @@ import { guildOf } from "../discord/announce.ts";
 import type { Actor } from "../services/store.ts";
 
 const API = "https://discord.com/api/v10", DAYS = 7, SESSION = "__Host-session", STATE = "__Host-state";
-export type User = { id: string; name: string };
+/** owner marks a session opened with the owner's passcode. It holds a trace of that passcode, so changing it ends the session. */
+export type User = { id: string; name: string; owner?: string };
 export class DiscordDown extends Error {}
 
 const text = new TextEncoder();
@@ -14,6 +15,35 @@ const key = (env: Env) => crypto.subtle.importKey("raw", text.encode(`panel sess
 const cookie = (name: string, value: string, seconds: number) => `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}`;
 const readCookie = (r: Request, name: string) => (r.headers.get("cookie") ?? "").split(/;\s*/).find(c => c.startsWith(`${name}=`))?.slice(name.length + 1) || null;
 const go = (to: string, ...set: string[]) => { const h = new Headers({ location: to, "cache-control": "no-store" }); for (const c of set) h.append("set-cookie", c); return new Response(null, { status: 302, headers: h }); };
+
+async function session(env: Env, user: User): Promise<string> {
+  const body = encode(text.encode(JSON.stringify({ ...user, until: Date.now() + DAYS * 86_400_000 })));
+  return cookie(SESSION, `${body}.${await sign(env, body)}`, DAYS * 86_400);
+}
+const sign = async (env: Env, what: string) => encode(new Uint8Array(await crypto.subtle.sign("HMAC", await key(env), text.encode(what))));
+
+const TRIES = 10, WAIT = 15 * 60_000, SHORTEST = 8;
+const passcode = (env: Env) => { const p = env.OWNER_PASSCODE?.trim() ?? ""; return p.length >= SHORTEST && env.DISCORD_CLIENT_SECRET ? p : null; };
+/** Signs the owner in with their passcode, for every server. Guesses are counted before they are checked. */
+export async function ownerLogin(env: Env, given: unknown): Promise<Response> {
+  const answer = (error: string, status: number) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
+  const real = passcode(env), now = Date.now();
+  if (!real) return answer("No owner passcode has been set up.", 403);
+  const tries = await env.DB.prepare(`INSERT INTO meta (key, value) VALUES ('owner tries', json_array(?1, 1)) ON CONFLICT (key) DO UPDATE
+    SET value = CASE WHEN value->>0 < ?1 - ?2 THEN json_array(?1, 1) ELSE json_array(value->>0, (value->>1) + 1) END RETURNING value->>1 AS n`).bind(now, WAIT).first<number>("n");
+  if (tries! > TRIES) return answer("Too many tries. Wait 15 minutes, or sign in with Discord.", 429);
+  // Comparing signatures takes the same time however close a guess is.
+  const mark = decode(await sign(env, `owner:${real}`))!;
+  if (typeof given !== "string" || !(await crypto.subtle.verify("HMAC", await key(env), mark, text.encode(`owner:${given.trim()}`)))) return answer("That isn't the passcode.", 403);
+  await env.DB.prepare("DELETE FROM meta WHERE key = 'owner tries'").run();
+  return Response.json({ message: "Signed in." }, { headers: { "cache-control": "no-store", "set-cookie": await session(env, { id: "passcode", name: "Owner", owner: await sign(env, `session:${real}`) }) } });
+}
+/** The first account to sign in with the owner's username is the owner from then on, because usernames can change hands. */
+async function noteOwner(env: Env, u: { id: string; username: string }): Promise<void> {
+  const name = (env.OWNER_USERNAME as string | undefined)?.trim().replace(/^@/, "").toLowerCase();
+  if (name && u.username.toLowerCase() === name) await env.DB.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('owner', ?)").bind(u.id).run();
+}
+const isOwner = async (env: Env, user: User) => !!user.owner || (await env.DB.prepare("SELECT value FROM meta WHERE key = 'owner'").first<string>("value")) === user.id;
 
 /** Sends the person to Discord, which will only tell us who they are. */
 export function login(request: Request, env: Env): Response {
@@ -35,9 +65,8 @@ export async function callback(request: Request, env: Env): Promise<Response> {
     const me = await fetch(`${API}/users/@me`, { headers: { authorization: `Bearer ${access_token}` } });
     if (!me.ok) return failed();
     const u = await me.json<{ id: string; username: string; global_name?: string | null }>();
-    const body = encode(text.encode(JSON.stringify({ id: u.id, name: (u.global_name ?? u.username).slice(0, 80), until: Date.now() + DAYS * 86_400_000 })));
-    const mark = encode(new Uint8Array(await crypto.subtle.sign("HMAC", await key(env), text.encode(body))));
-    return go("/", clear, cookie(SESSION, `${body}.${mark}`, DAYS * 86_400));
+    await noteOwner(env, u);
+    return go("/", clear, await session(env, { id: u.id, name: (u.global_name ?? u.username).slice(0, 80) }));
   } catch { return failed(); }
 }
 export const logout = () => go("/", cookie(SESSION, "", 0));
@@ -48,7 +77,10 @@ export async function signedIn(request: Request, env: Env): Promise<User | null>
   if (!body || !signature || more !== undefined || !env.DISCORD_CLIENT_SECRET) return null;
   if (!(await crypto.subtle.verify("HMAC", await key(env), signature, text.encode(body)))) return null;
   const s = JSON.parse(new TextDecoder().decode(decode(body)!)) as User & { until: number };
-  return s.until > Date.now() ? { id: s.id, name: s.name } : null;
+  if (s.until <= Date.now()) return null;
+  if (!s.owner) return { id: s.id, name: s.name };
+  const real = passcode(env);
+  return real && s.owner === (await sign(env, `session:${real}`)) ? { id: s.id, name: s.name, owner: s.owner } : null;
 }
 
 /** Asks Discord something with the bot's token. null means there is no such thing, or the bot can't see it. */
@@ -68,6 +100,7 @@ export const serverOf = (env: Env, guild: string) => look<Server>(env, `/guilds/
 /** Checks with Discord, every time, that someone may run tournaments in a server. null if they may not. */
 export async function admit(env: Env, user: User, id: string): Promise<{ guild: Guild; actor: Actor } | null> {
   if (!(await env.DB.prepare("SELECT 1 FROM guilds WHERE id = ?").bind(id).first())) return null;
+  if (await isOwner(env, user)) return { guild: await guildOf(env.DB, id), actor: { id: user.id, name: user.name, organizer: true, guild: id } };
   const [guild, member] = await Promise.all([guildOf(env.DB, id), memberOf(env, id, user.id)]);
   if (!member) return null;
   let permissions = "0";

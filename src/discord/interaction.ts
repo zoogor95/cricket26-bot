@@ -40,6 +40,11 @@ export class Opts {
   /** An id chosen from a picker. */
   id(n: string): number { const v = this.need(n); if (!/^\d{1,15}$/.test(v)) throw new RuleError(`Pick the ${n} from the list that appears as you type.`); return Number(v); }
   file(n: string): File | undefined { const v = this.text(n); return v ? this.i.data?.resolved?.attachments?.[v] : undefined; }
+  /** Every name someone goes by here: in this server, on their profile, and their username. */
+  names(n: string): string[] {
+    const v = this.text(n), u = v ? this.i.data?.resolved?.users?.[v] : this.i.member?.user, nick = v ? this.i.data?.resolved?.members?.[v]?.nick : this.i.member?.nick;
+    return [nick, u?.global_name, u?.username].filter((x): x is string => !!x);
+  }
   user(n: string): { id: string; name: string } | null {
     const v = this.text(n), u = v && this.i.data?.resolved?.users?.[v];
     return u ? { id: u.id, name: nameOf(u, this.i.data!.resolved!.members?.[u.id]?.nick) } : null;
