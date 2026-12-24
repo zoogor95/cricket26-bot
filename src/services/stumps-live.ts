@@ -40,9 +40,11 @@ export function liveEmbed(l: Live, stale = false): { title: string; description:
 
 /** Keeps the over being bowled. Everything after it goes, because the scorer went back. */
 async function keepBalls(db: D1Database, id: string, l: Live): Promise<void> {
-  const no = l.current?.inningsNo ?? 0, over = l.current?.currentOver, bowler = l.current?.bowler?.playerName ?? null;
+  const no = l.current?.inningsNo ?? 0, over = l.current?.currentOver, ended = (over?.balls.filter(b => LEGAL.has(b.ballType)).length ?? 0) >= 6;
+  // Once an over ends, Stumps may already name the next one's bowler.
+  const bowler = ended ? null : l.current?.bowler?.playerName ?? null;
   await db.batch([db.prepare("DELETE FROM stumps_overs WHERE game = ?1 AND (innings > ?2 OR (innings = ?2 AND over > ?3))").bind(id, no, over?.overNo ?? 0),
-    ...(over ? [db.prepare("INSERT INTO stumps_overs (game, innings, over, bowler, balls) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET balls = ?5, bowler = iif(balls = ?5, bowler, ?4)").bind(id, no, over.overNo, bowler, JSON.stringify(over.balls))] : [])]);
+    ...(over ? [db.prepare("INSERT INTO stumps_overs (game, innings, over, bowler, balls) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET balls = ?5, bowler = coalesce(?4, bowler)").bind(id, no, over.overNo, bowler, JSON.stringify(over.balls))] : [])]);
 }
 const ballsIn = (overs: string) => { const [o, b = "0"] = overs.split("."); return Number(o) * 6 + Number(b); };
 /** Marks each innings that has every ball. A correction to an over already left, or one missed between looks, shows here. */
@@ -53,15 +55,17 @@ async function checkBalls(db: D1Database, row: Row, l: Live): Promise<void> {
   await db.prepare("UPDATE stumps_games SET settled = ?2, balls = ?3 WHERE id = ?1").bind(row.id, row.summary, results.length ? JSON.stringify(all) : null).run();
 }
 
+/** Looks in one run, shared between the games. A scorer may enter a whole over at once, so few games get looked at often. */
+const LOOKS = 12;
 /** Follows live games for a minute: keeps each ball and edits the post in Discord. More games get fewer looks each, to stay inside the free plan's 50 database queries. */
 export async function followGames(env: Env, clock: Clock = realClock, now = clock.now()): Promise<void> {
   if (!env.STUMPS_KEY) return;
   const db = env.DB, { results: games } = await db.prepare(`SELECT id, summary, status, played_at, channel, message, shown FROM stumps_games g WHERE settled IS NOT summary
     AND ((status = 'in_progress' AND played_at > ?1) OR (status != 'scheduled' AND message IS NOT NULL) OR (status = 'completed' AND EXISTS (SELECT 1 FROM stumps_overs o WHERE o.game = g.id)))
     ORDER BY status = 'in_progress' DESC, played_at DESC LIMIT 8`).bind(now - DAY).all<Row>();
-  const looks = Math.min(4, Math.floor(12 / games.length)), left = new Set(games), last = new Map<string, string>(), start = clock.now();
+  const looks = Math.floor(LOOKS / Math.max(1, games.length)), left = new Set(games), last = new Map<string, string>(), start = clock.now();
   for (let n = 0; n < looks && left.size; n++) {
-    if (n) await clock.sleep(Math.max(0, start + n * 14_000 - clock.now()));
+    if (n) await clock.sleep(Math.max(0, start + (n * 56_000) / looks - clock.now()));
     for (const g of [...left]) {
       try {
         const l = await ask(env, `/matches/${encodeURIComponent(g.id)}/live`);

@@ -7,12 +7,12 @@ import { clock, queries, server, testEnv } from "../discord/bot.ts";
 
 const NOW = Date.UTC(2026, 11, 24, 12), HOUR = 3_600_000;
 type Ball = [runs: number, type?: string | null, out?: string];
-type Live = { status?: string; result?: string | null; innings: [string, number, number, string][]; no: number; over: number; balls: Ball[]; target?: number | null };
+type Live = { status?: string; result?: string | null; innings: [string, number, number, string][]; no: number; over: number; bowler?: string; balls: Ball[]; target?: number | null };
 let lives: Record<string, (Live | string | number)[]> = {}, cards: Record<string, unknown> = {}, asked: string[] = [], edits: any[] = [], refuse = 0;
 const wire = (l: Live) => ({ matchStatus: l.status ?? "in_progress", matchResult: l.result ?? null, matchFormat: "t20", totalOvers: 40,
   innings: l.innings.map(([battingTeamName, runs, wickets, overs], i) => ({ inningsNo: i + 1, battingTeamName, runs, wickets, overs })),
   current: { inningsNo: l.no, superOver: null, target: l.target ?? null, batters: [{ playerName: "Head", isOnStrike: true, runs: 12, balls: 9 }, { playerName: "Klaasen", isOnStrike: false, runs: 3, balls: 4 }],
-    bowler: { profileId: "b1", playerName: "Yadav", overs: "2.3", runsConceded: 14, wickets: 1 }, currentOver: { overNo: l.over, balls: l.balls.map(([runs, ballType = null, out], i) => ({ ballNo: i + 1, runs, ballType, wicket: out ? { playerName: out, dismissal: "bowled" } : null })) } } });
+    bowler: { profileId: "b1", playerName: l.bowler ?? "Yadav", overs: "2.3", runsConceded: 14, wickets: 1 }, currentOver: { overNo: l.over, balls: l.balls.map(([runs, ballType = null, out], i) => ({ ballNo: i + 1, runs, ballType, wicket: out ? { playerName: out, dismissal: "bowled" } : null })) } } });
 beforeEach(async () => {
   lives = {}; cards = {}; asked = []; edits = []; refuse = 0;
   await db.batch(["stumps_games", "stumps_overs", "card_jobs"].map(t => db.prepare(`DELETE FROM ${t}`)));
@@ -33,11 +33,19 @@ const overs = () => rows("SELECT innings, over, bowler, balls FROM stumps_overs 
 const game = (id: string) => rows("SELECT * FROM stumps_games WHERE id = ?", id).then(r => r[0]);
 const at = (over: number, balls: Ball[], runs: number, more: Partial<Live> = {}): Live => ({ innings: [["Bay_Area", runs, 1, `${over}.0`]], no: 1, over, balls, ...more });
 
-test("balls are kept over by over, looking a few times a minute", async () => {
+test("balls are kept over by over, looking every few seconds", async () => {
   await add("g"); lives.g = [at(1, [[1], [4]], 5), at(1, [[1], [4], [0], [0], [0], [6]], 11), at(2, [[2]], 13)];
   await follow();
   expect(await overs()).toEqual([[1, 1, [1, 4, 0, 0, 0, 6]], [1, 2, [2]]]);
-  expect(asked).toHaveLength(4);
+  expect(asked).toHaveLength(12);
+  await add("g2"); await add("g3"); lives.g2 = lives.g3 = lives.g!; asked = []; await follow();
+  expect(asked).toHaveLength(12);
+});
+test("an over isn't put down to the next bowler, whom Stumps names as soon as it ends", async () => {
+  await add("g"); const six: Ball[] = [[1], [1], [1], [1], [1], [1]], who = () => rows("SELECT over, bowler FROM stumps_overs ORDER BY over");
+  lives.g = [at(1, six.slice(0, 4), 4, { bowler: "Shaheen" }), at(1, six, 6, { bowler: "Archer" }), at(2, [[1]], 7, { bowler: "Archer" }), at(3, six, 13, { bowler: "Archer" })];
+  await follow();
+  expect(await who()).toEqual([{ over: 1, bowler: "Shaheen" }, { over: 2, bowler: "Archer" }, { over: 3, bowler: null }]);
 });
 test("a scorer going back and fixing things replaces what was kept, even back into the last innings", async () => {
   await add("g"); lives.g = [at(1, [[1]], 1), at(2, [[2]], 3), at(3, [[6]], 9), at(2, [[4]], 5)];
