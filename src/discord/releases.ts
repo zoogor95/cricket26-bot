@@ -8,7 +8,7 @@ export type Release = { id: string; title: string; lines: string[] };
 /** Newest first. Add one for every update people will notice. An update without one posts nothing. */
 export const RELEASES: Release[] = [
   { id: "2026-12-24-first", title: "Scores from Stumps, and pick your stats", lines: [
-    "Finished games in the Stumps app are now added here automatically. I check every 15 minutes. The tournament needs the same name in Stumps.",
+    "Finished games in the Stumps app are now added here automatically. I check every minute. The tournament needs the same name in Stumps.",
     "When a game starts in Stumps, its fixture is posted and both players are pinged.",
     "`/stats` now asks which stat you want and posts only that one: highest scores, lowest scores, average totals, or chasing and defending.",
     "Chasing and defending is new. It shows how often each team wins batting second and batting first.",

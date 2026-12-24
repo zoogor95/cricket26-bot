@@ -30,7 +30,7 @@ describe("signing in", () => {
   test("a changed or expired session is refused", async () => {
     const { cookie, guild, web } = await setup(), [name, value] = [cookie.slice(0, cookie.indexOf("=")), cookie.slice(cookie.indexOf("=") + 1)], [body, mark] = value.split(".");
     const forged = btoa(JSON.stringify({ id: "owner", name: "x", until: Date.now() + 1e9 })).replace(/=+$/, "");
-    for (const v of [`${forged}.${mark}`, `${body}.${mark!.slice(0, -2)}AA`, body!, "", "a.b.c"]) expect((await browser(`${name}=${v}`, guild).get()).status).toBe(401);
+    for (const v of [`${forged}.${mark}`, `${body}.${mark![0] === "A" ? "B" : "A"}${mark!.slice(1)}`, body!, "", "a.b.c"]) expect((await browser(`${name}=${v}`, guild).get()).status).toBe(401);
     expect((await web.get()).status).toBe(200);
     vi.useFakeTimers({ now: Date.now() + 8 * 86_400_000, toFake: ["Date"] });
     expect((await web.get()).status).toBe(401);

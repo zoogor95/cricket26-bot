@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import worker from "../../src/index.ts";
+import wrangler from "../../wrangler.jsonc?raw";
 import type { State } from "../../src/services/store.ts";
 import { entryOf } from "../../src/services/store.ts";
 import { collectScores } from "../../src/services/stumps.ts";
@@ -6,6 +8,7 @@ import { db, rows } from "../helpers.ts";
 import { boss, clock, queries, sent, server, testEnv } from "../discord/bot.ts";
 import { runCardJobs } from "../../src/cards/jobs.ts";
 
+const config = JSON.parse(wrangler.replace(/^\s*\/\/.*$/gm, "")) as { triggers: { crons: string[] } };
 const NOW = Date.UTC(2026, 11, 24, 12);
 type Game = { id: string; a: string; b: string; one: [number, number, number]; two: [number, number, number]; result?: string | null; status?: string; tournament?: string; at?: string; innings?: object[]; lost?: boolean };
 let games: Game[] = [], asked: string[] = [], broken = 0;
@@ -157,4 +160,11 @@ test("a started game that fits no open fixture is passed over quietly", async ()
   games = [{ id: "odd", a: h, b: "Nobody", one: [1, 0, 1], two: [0, 0, 0], result: null, status: "in_progress" }];
   await run(x.guild);
   expect(sent).toEqual([]);
+});
+test("Stumps is checked every minute, in a run of its own", async () => {
+  const x = await server({ teams: 4 }), settings = { ...testEnv, DB: testEnv.DB, STUMPS_KEY: "stumps-key", STUMPS_CLUB: "club1", STUMPS_GUILD: x.guild } as unknown as Env;
+  const { crons } = config.triggers, own = crons.filter(c => c !== "* * * * *");
+  expect(own).toEqual(["0-59 * * * *"]);
+  await worker.scheduled({ cron: own[0]!, scheduledTime: NOW, noRetry() {} } as ScheduledController, settings);
+  expect(asked).toEqual(["/clubs/club1/matches"]);
 });

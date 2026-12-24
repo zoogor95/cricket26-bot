@@ -32,5 +32,5 @@ export default {
     return (await panel(request, env, ctx)) ?? new Response("Not found", { status: 404 });
   },
   // Collecting scores has a run of its own, so its database work doesn't count towards the every-minute one's.
-  scheduled: async (event, env) => { if (event.cron === "*/15 * * * *") await collectScores(env, cryptoRng, Date.now()); else await scheduled(env); },
+  scheduled: async (event, env) => { if (event.cron === "0-59 * * * *") await collectScores(env, cryptoRng, Date.now()); else await scheduled(env); },
 } satisfies ExportedHandler<Env>;
