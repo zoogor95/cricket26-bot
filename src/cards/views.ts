@@ -60,7 +60,8 @@ export function announcement(s: State): Announcement {
     facts: [...played, ["Match format", FORMAT_NAMES[s.format]], [only ? "Results" : "Structure", structureText(s)], ...(only ? [] : [["Teams", String(s.seeds.length || s.entries.length)] as [string, string]]),
       ...(only ? [] : s.past ? [["Matches", String(s.matches.filter(m => counts(s, m) && !m.result?.uncounted).length)] as [string, string]] : s.matches.length ? [["Matches to start", String(s.matches.filter(m => m.away !== null).length)] as [string, string]] : []),
       ...(gamesEach(s) === null ? [] : [["Matches per team", String(gamesEach(s))] as [string, string]]), ...(each ? [["Qualify", each] as [string, string]] : []), ...(style !== "semis" ? [["Playoffs", PLAYOFF_STYLES[style]] as [string, string]] : []), ...(s.structure !== "RR" && s.settings.finalGames > 1 ? [["Final", `Best of ${s.settings.finalGames}`] as [string, string]] : [])],
-    groups: groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
+    groups: s.past?.champion ? [{ title: "Champions", teams: [team(s, s.past.champion.first)] }, ...(s.past.champion.second === null ? [] : [{ title: "Runner-up", teams: [team(s, s.past.champion.second)] }])]
+      : groups.length ? groups.map(g => ({ title: g === null ? null : groupName(g), teams: s.seeds.filter(x => x.group === g).map(x => team(s, x.seed)) }))
       : [{ title: null, teams: s.entries.map(e => ({ id: e.team, name: e.name, player: e.playerName, image: e.image })) }] };
 }
 

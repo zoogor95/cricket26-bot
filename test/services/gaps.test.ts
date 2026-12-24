@@ -41,6 +41,7 @@ describe("only the champion is known", () => {
     expect(c).toMatchObject({ structure: "No scores recorded", dates: "Finished between 17 Mar 2024 and 11 Jun 2024", results: 0, champion: "Seattle Strikers", runnerUp: null, how: "The scores aren't known", trophy: "T20, IPLxPSL edition, Season 4", table: null, bracket: null });
     expect([s.status, winnerView(s)!.champion.name, winnerView(s)!.runnerUp, winnerView(s)!.how, bracketView(s)]).toEqual(["finished", "Seattle Strikers", null, "The scores aren't known", null]);
     expect(announcement(s).facts).toEqual([["When", "Finished between 17 Mar 2024 and 11 Jun 2024"], ["Match format", "T20"], ["Results", "No scores recorded"]]);
+    expect(announcement(s).groups.map(g => [g.title, g.teams.map(t => t.name)])).toEqual([["Champions", ["Seattle Strikers"]]]);
   });
   test("a date can be left out, or exact, and a runner-up can be added", async () => {
     const x = start(), none = test1.replace(/^Finished: .*\n/m, "");
