@@ -5,8 +5,9 @@
   "compatibility_date": "2026-08-01",
   // The bot's own web address, so cards can show logos. Filled in after the first deploy.
   // OWNER_USERNAME is the owner's Discord username. That account can always use the control panel.
-  "vars": { "OWNER_USERNAME": ".zoogor", "SITE_URL": "https://night-watchman.muhammademadk.workers.dev", "DISCORD_APP_ID": "1585277526136201216", "DISCORD_PUBLIC_KEY": "e91ea64f96252408d0f1b6797de1ae0487e08e08e51a937927ebb940b4741150" },
-  "triggers": { "crons": ["* * * * *"] },
+  // STUMPS_CLUB is the club in the Stumps app whose finished games fill in scores, in the server STUMPS_GUILD. It needs the secret STUMPS_KEY.
+  "vars": { "OWNER_USERNAME": ".zoogor", "STUMPS_CLUB": "gdr133", "STUMPS_GUILD": "1127083891866480731", "SITE_URL": "https://night-watchman.muhammademadk.workers.dev", "DISCORD_APP_ID": "1585277526136201216", "DISCORD_PUBLIC_KEY": "e91ea64f96252408d0f1b6797de1ae0487e08e08e51a937927ebb940b4741150" },
+  "triggers": { "crons": ["* * * * *", "*/15 * * * *"] },
   // The control panel page. Anything else goes to the Worker.
   "assets": { "directory": "public" },
   "browser": { "binding": "BROWSER" },

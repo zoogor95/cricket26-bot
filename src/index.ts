@@ -7,6 +7,8 @@ import { syncCommands } from "./discord/register.ts";
 import { postRelease } from "./discord/releases.ts";
 import { verify } from "./discord/verify.ts";
 import { serveImage } from "./images.ts";
+import { cryptoRng } from "./rng.ts";
+import { collectScores } from "./services/stumps.ts";
 import { panel } from "./panel/routes.ts";
 
 /** Every minute: new commands, news of updates, scores nobody has confirmed, and cards still waiting. One failing doesn't stop the others. */
@@ -29,5 +31,6 @@ export default {
     }
     return (await panel(request, env, ctx)) ?? new Response("Not found", { status: 404 });
   },
-  scheduled: (_event, env) => scheduled(env),
+  // Collecting scores has a run of its own, so its database work doesn't count towards the every-minute one's.
+  scheduled: async (event, env) => { if (event.cron === "*/15 * * * *") await collectScores(env, cryptoRng, Date.now()); else await scheduled(env); },
 } satisfies ExportedHandler<Env>;
