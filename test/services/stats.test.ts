@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { toEmbeds } from "../../src/cards/embed.ts";
 import { toHtml } from "../../src/cards/html.ts";
-import { pages, statsView } from "../../src/cards/views.ts";
+import { onlyStat, pages, statsView } from "../../src/cards/views.ts";
 import { addPast } from "../../src/services/past.ts";
 import { submit, withdrawTeam } from "../../src/services/results.ts";
 import { statistics } from "../../src/services/stats.ts";
@@ -71,10 +71,30 @@ test("a shortened innings isn't a low score, even all out", async () => {
   expect(await statistics(db, x.guild, {})).toMatchObject({ highest: [{ runs: 40 }, { runs: 9 }], lowest: [], averages: [] });
 });
 
-test("the card says the same as a picture and as text, on two pages", async () => {
+test("the card says the same as a picture and as text, on three pages", async () => {
   const { guild, ids } = await seasons(), v = pages(statsView(await statistics(db, guild, { tournament: ids[1] }), "The League, Season 3")), html = v.map(p => toHtml(p, "night").html), plain = v.map(p => JSON.stringify(toEmbeds(p)));
-  expect(v).toHaveLength(2);
+  expect(v).toHaveLength(3);
   for (const all of [html, plain]) { for (const f of ["354/8", "Highest", "Lowest", "Season 3"]) expect(all[0]).toContain(f); expect(all[1]).toMatch(/Batting first/i); expect(all[1]).toContain("Indori Super Kings"); }
   const everything = pages(statsView(await statistics(db, guild, {}), null)).map(p => JSON.stringify(toEmbeds(p))).join();
   expect(everything).toMatch(/every match format/i);
+});
+
+test("chasing and defending count only matches with a target and a winner", async () => {
+  const x = await ready({ teams: 6 }), open = openMatches(await load(db, x.guild, x.tid)), score = (a: number, b: number) => ({ battedFirst: "home" as const, home: [{ runs: a, wickets: 5, balls: 120 }], away: [{ runs: b, wickets: 5, balls: 120 }] });
+  const name = async (seed: number) => entryOf(await load(db, x.guild, x.tid), seed)!.name;
+  await submit(db, open[0]!.id, { kind: "played", score: score(150, 120) }, x.org, x.rng);
+  await submit(db, open[1]!.id, { kind: "played", score: score(150, 150) }, x.org, x.rng);
+  await submit(db, open[2]!.id, { kind: "shortened", winner: "away", score: score(150, 90) }, x.org, x.rng);
+  const next = openMatches(await load(db, x.guild, x.tid));
+  if (next[0]) await submit(db, next[0].id, { kind: "walkover", winner: "home" }, x.org, x.rng);
+  const { chases } = await statistics(db, x.guild, {});
+  expect(chases.map(r => [r.team.name, r.chasing, r.defending])).toEqual([[await name(open[0]!.away!), { won: 0, of: 1 }, { won: 0, of: 0 }], [await name(open[0]!.home), { won: 0, of: 0 }, { won: 1, of: 1 }]]);
+});
+test("Tests have no chases", async () => { const { guild, ids } = await seasons(); expect((await statistics(db, guild, { tournament: ids[2] })).chases).toEqual([]); });
+test("one kind of statistic is one card, with only its own notes", async () => {
+  const { guild } = await seasons(), v = statsView(await statistics(db, guild, { format: "T20" }), null), text = (t: Parameters<typeof onlyStat>[1]) => { const p = pages(onlyStat(v, t)!); expect([t, p.length]).toEqual([t, 1]); return [toHtml(p[0]!, "night").html, JSON.stringify(toEmbeds(p[0]!))]; };
+  const headings = { highest: "Highest scores", lowest: "Lowest scores", averages: "Average total", chasing: "Chasing and defending" } as const;
+  for (const t of Object.keys(headings) as (keyof typeof headings)[]) for (const all of text(t)) for (const [k, words] of Object.entries(headings)) expect([t, k, all.includes(words)]).toEqual([t, k, k === t]);
+  for (const all of text("highest")) expect(all).not.toMatch(/Lowest/);
+  for (const all of text("chasing")) expect(all).toMatch(/\d+% \(\d+\/\d+\)/);
 });

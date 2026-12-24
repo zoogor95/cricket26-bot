@@ -1,4 +1,4 @@
-import { FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES } from "../cards/views.ts";
+import { STATS, FORMAT_NAMES, STRUCTURE_NAMES, TROPHY_CHOICES } from "../cards/views.ts";
 
 type Option = { type: number; name: string; description: string; required?: boolean; choices?: { name: string; value: string }[]; autocomplete?: boolean; options?: Option[]; min_value?: number; max_value?: number; channel_types?: number[] };
 export type Command = { name: string; description: string; options?: Option[]; contexts: number[]; integration_types: number[]; default_member_permissions?: string };
@@ -81,6 +81,6 @@ export const COMMANDS: Command[] = [
     remove: ["Remove an option. Existing fixtures keep it", kind, pick("value", "Pick from the list")],
   }),
   group("cabinet", "Trophies", { team: ["A team's trophies and record", team], player: ["Someone's trophies and record", { type: 6, name: "player", description: "Leave out for your own" }], all: ["Every team by trophies"] }),
-  command("stats", "Highest and lowest scores, and each team's averages", [pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) })]),
+  command("stats", "Scores, averages, and how teams do chasing and defending", [text("type", "Which one to post", { ...required, choices: names(STATS) }), pick("tournament", "Only this tournament", false), text("format", "Only this match format", { choices: names(FORMAT_NAMES) })]),
   command("ranking", "Teams ranked across all tournaments, or in one format", [text("format", "Leave out for every format together", { choices: names(FORMAT_NAMES) })]),
 ];

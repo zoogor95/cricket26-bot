@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { ranking } from "../../src/services/cabinet.ts";
 import { addPast, checkPast } from "../../src/services/past.ts";
+import { statistics } from "../../src/services/stats.ts";
 import { db, newGuild, organizer } from "../helpers.ts";
 
 const files = Object.values((import.meta as any).glob("../../past-tournaments/ready/*.txt", { query: "?raw", import: "default", eager: true })) as string[];
@@ -26,4 +27,11 @@ test("the server's 19 past tournaments load, and give every team its known title
     "Karachi Karazies": [["T2010"], []],
     "Punjab Stars": [[], ["T2010"]],
   });
+  // Worked out separately from the files, not by the bot.
+  const { chases } = await statistics(db, boss.guild, {}), of = (name: string) => { const r = chases.find(x => x.team.name === name)!; return [r.chasing.won, r.chasing.of, r.defending.won, r.defending.of]; };
+  expect(["Mumbai Mahayoddhas", "Seattle Strikers", "Surrey Knight Riders", "Karachi Karazies"].map(of)).toEqual([[7, 10, 20, 24], [17, 27, 33, 39], [23, 40, 35, 51], [6, 29, 7, 25]]);
+  for (const [format, won, played] of [["FORTY", 42, 67], ["T20", 156, 262], ["T10", 64, 130]] as const) {
+    const all = (await statistics(db, boss.guild, { format })).chases, sum = (f: (r: (typeof all)[number]) => number) => all.reduce((n, r) => n + f(r), 0);
+    expect([format, sum(r => r.defending.won), sum(r => r.defending.of), sum(r => r.chasing.won), sum(r => r.chasing.of)]).toEqual([format, won, played, played - won, played]);
+  }
 }, 120000);

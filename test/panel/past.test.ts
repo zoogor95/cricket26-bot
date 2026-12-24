@@ -71,6 +71,7 @@ test("statistics for a tournament, a format or everything", async () => {
   expect((await get(`?tournament=${a.body.id}`))).toMatchObject({ head: { tournament: "The League, Season 3" }, records: [{ title: "Highest scores", rows: [{ score: "354/8 (20)" }, {}, {}, {}, {}] }, {}] });
   expect((await get("?format=TEST")).records[0].rows[0].score).toBe("353 all out");
   expect((await get("")).recordNotes[0]).toMatch(/mixes/);
+  expect((await get("?format=T20")).chases[0]).toMatchObject({ team: { name: expect.any(String) }, first: expect.stringMatching(/^\d+% \(/) });
   expect((await x.web.get("/stats?format=nope")).status).toBe(400);
   expect((await x.web.get("/stats?tournament=999999")).status).toBe(400);
   await db.prepare("SELECT 1").first();

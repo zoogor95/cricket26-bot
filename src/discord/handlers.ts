@@ -1,5 +1,5 @@
 import { queueCard, runCardJobs, type Refused } from "../cards/jobs.ts";
-import { FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, fixturesView, rankingView, statsView, tableView, type View } from "../cards/views.ts";
+import { STATS, onlyStat, FORMAT_NAMES, announcement, bracketView, cabinetView, conditionsView, fixturesView, rankingView, statsView, tableView, type View } from "../cards/views.ts";
 import type { Conditions } from "../core/conditions.ts";
 import { RuleError, type Format, type Side, type Structure } from "../core/model.ts";
 import { formatInnings } from "../core/score.ts";
@@ -239,7 +239,11 @@ export const HANDLERS: Record<string, Handler> = {
     if (f && t) throw new RuleError("Choose a tournament or a match format, one or the other.");
     const s = await statistics(c.db, c.guild.id, t ? { tournament: t.id } : f ? { format: f } : {});
     if (!s.highest.length) return "There are no scores there yet.";
-    await show(c, statsView(s, t?.name ?? null)); return ON_ITS_WAY;
+    const type = c.opts.need("type");
+    if (!Object.hasOwn(STATS, type)) throw new RuleError("Pick the type from the list.");
+    const v = onlyStat(statsView(s, t?.name ?? null), type as keyof typeof STATS);
+    if (!v) return "There's nothing for that one yet. Chasing and defending needs a finished match that isn't a Test, and lowest scores need an innings that ran its course.";
+    await show(c, v); return ON_ITS_WAY;
   } },
   ranking: { who: "all", run: async c => { const f = c.opts.text("format") as Format | undefined, all = await runningRanking(c.db, c.guild.id, f); if (!all.length) return `The ranking starts when the first ${f ? `${FORMAT_NAMES[f]} ` : ""}tournament finishes.`; await show(c, rankingView(all, f)); return ON_ITS_WAY; } },
 };

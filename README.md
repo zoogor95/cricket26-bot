@@ -71,7 +71,7 @@ The control panel is at the bot's address.
 - **Players:** `/team list` shows every team, its player and whether their Discord is linked.
 - **Cabinets:** `/cabinet player` shows someone's trophies, or your own if you name nobody. `/cabinet team` does the same for a team, and `/cabinet all` lists everyone. A player is found by the team they are linked to, or by name if nobody is linked yet.
 - **Looking things up:** fixtures, tables, brackets, cabinets, rankings, statistics and history are open to everyone in the server.
-- **Statistics:** `/stats`, or the Statistics page: highest and lowest scores, and each team's average batting first and second. Choose a tournament, a match format or everything.
+- **Statistics:** `/stats` posts the one you pick: highest scores, lowest scores, average totals batting first and second, or how often each team wins chasing and defending. The Statistics page shows them all. Choose a tournament, a match format or everything.
 
 ## Add a past tournament
 

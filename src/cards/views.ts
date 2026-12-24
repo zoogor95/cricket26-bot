@@ -5,7 +5,7 @@ import { formatInnings } from "../core/score.ts";
 import { gamesEach, type Settings } from "../core/settings.ts";
 import type { Cabinet } from "../services/cabinet.ts";
 import { SITTING_OUT, type Ranked } from "../services/ranking.ts";
-import type { Average, HighLow, Stats } from "../services/stats.ts";
+import type { Average, HighLow, Stats, Won } from "../services/stats.ts";
 import { counts, finalRound, finalSeries, listed, matchLabel, needsWinner, playoffNames, playoffStyle, roundName, sectionName, standing, tables, wonBy } from "../services/progress.ts";
 import { headline } from "../services/results.ts";
 import { conditionsText, entryOf, seedName, started, type Match, type Past, type State } from "../services/store.ts";
@@ -27,8 +27,9 @@ export type Winner = { kind: "winner"; head: Head; banner: number | null; champi
 export type CabinetView = { kind: "cabinet"; head: Head; team: TeamView; record: [string, number][]; items: { place: 1 | 2; tournament: string; format: string; kind: TrophyKind; season: number | null; player: string | null; date: string; month: string }[] };
 export type ConditionsView = { kind: "conditions"; head: Head; conditions: Conditions };
 export type RankingView = { kind: "ranking"; head: Head; note: string | null; rows: { team: TeamView; place: number | null; rating: string; played: string; latest: string }[] };
-/** averages are written with the number of innings, like "143.5 (14)". */
-export type StatsView = { kind: "stats"; head: Head; recordNotes: string[]; averageNotes: string[]; records: { title: string; rows: { team: TeamView; score: string; detail: string }[] }[]; averages: { team: TeamView; first: string; second: string }[] };
+/** averages are written with the number of innings, like "143.5 (14)". chases have chasing first, then defending, like "70% (7/10)". */
+export type StatsView = { kind: "stats"; head: Head; recordNotes: string[]; averageNotes: string[]; records: { title: string; rows: { team: TeamView; score: string; detail: string }[] }[]; averages: { team: TeamView; first: string; second: string }[]; chaseNotes: string[]; chases: { team: TeamView; first: string; second: string }[] };
+export const STATS = { highest: "Highest scores", lowest: "Lowest scores", averages: "Average totals", chasing: "Chasing and defending" } as const;
 export type View = StatsView | RankingView | Announcement | Fixtures | DrawView | ResultView | TableView | BracketView | Winner | CabinetView | ConditionsView;
 
 export const FORMAT_NAMES: Record<Format, string> = { T10: "T10", T20: "T20", FORTY: "40 Over", TEST: "Test" };
@@ -173,17 +174,30 @@ export const rankingView = (all: Ranked[], format?: Format): RankingView => ({ k
   note: all.some(r => r.out) ? `Sitting out: missed the last ${SITTING_OUT} tournaments. The rating is kept until they play again.` : null,
   rows: all.map((r, i) => ({ place: r.out ? null : i + 1, team: { id: r.id, name: r.name, player: null, image: r.image }, rating: r.rating.toFixed(1), played: `${r.tournaments} of ${r.of}`, latest: r.latest.toFixed(1) })) });
 
+const LOWEST = "Lowest scores are innings that were all out or used every over, leaving out shortened matches.";
 /** tournament is its name, when the numbers are for one tournament. */
 export function statsView({ scope, ...s }: Stats, tournament: string | null): StatsView {
   const one = (t: { id: number; name: string; image: number | null }): TeamView => ({ id: t.id, name: t.name, player: null, image: t.image }), mean = (a: Average) => (a.average === null ? "–" : `${a.average.toFixed(1)} (${a.innings})`);
   const rows = (all: HighLow[]) => all.map(x => ({ team: one(x.team), score: x.score, detail: `v ${x.against}${tournament ? "" : `, ${x.tournament}`}` }));
+  const share = (w: Won) => (w.of ? `${Math.round((w.won / w.of) * 100)}% (${w.won}/${w.of})` : "–");
   const mixed = tournament || scope.format ? [] : ["This mixes every match format. Choose one for a fair comparison."];
   const tests = scope.format ? scope.format === "TEST" : [...s.highest, ...s.lowest].some(x => x.format === "TEST");
   return { kind: "stats", head: { tournament, logo: null, title: tournament ? "Statistics" : `${scope.format ? FORMAT_NAMES[scope.format] : "Overall"} statistics` },
-    records: s.highest.length ? [{ title: "Highest scores", rows: rows(s.highest) }, { title: "Lowest scores", rows: rows(s.lowest) }] : [],
+    records: s.highest.length ? [{ title: STATS.highest, rows: rows(s.highest) }, { title: STATS.lowest, rows: rows(s.lowest) }] : [],
     averages: s.averages.map(r => ({ team: one(r.team), first: mean(r.first), second: mean(r.second) })),
-    recordNotes: s.highest.length ? [...mixed, "Lowest scores are innings that were all out or used every over, leaving out shortened matches."] : [],
+    chases: s.chases.map(r => ({ team: one(r.team), first: share(r.chasing), second: share(r.defending) })),
+    recordNotes: s.highest.length ? [...mixed, LOWEST] : [],
+    chaseNotes: s.chases.length ? [...mixed, "Matches won batting second, and batting first. Tests, ties, walkovers and shortened matches are left out."] : [],
     averageNotes: s.averages.length ? [...mixed, `The number of innings is in brackets. A side batting second stops once it passes the target.${tests ? " In Tests, only each side's first innings counts." : ""} Shortened matches are left out.`] : [] };
+}
+
+/** Just one kind of statistic, or null if there is nothing for it. */
+export function onlyStat(v: StatsView, type: keyof typeof STATS): StatsView | null {
+  const none = { records: [], recordNotes: [], averages: [], averageNotes: [], chases: [], chaseNotes: [] };
+  if (type === "averages") return v.averages.length ? { ...v, ...none, averages: v.averages, averageNotes: v.averageNotes } : null;
+  if (type === "chasing") return v.chases.length ? { ...v, ...none, chases: v.chases, chaseNotes: v.chaseNotes } : null;
+  const records = v.records.filter(r => r.title === STATS[type] && r.rows.length);
+  return records.length ? { ...v, ...none, records, recordNotes: v.recordNotes.filter(n => type === "lowest" || n !== LOWEST) } : null;
 }
 
 /** Packs lists into pages holding at most max items, keeping each list together where it fits. */
@@ -207,8 +221,10 @@ export function pages(v: View): View[] {
   if (v.kind === "bracket" && v.rounds[0]!.matches.length > 4) all = [{ ...v, rounds: v.rounds.slice(0, 1), third: null }, { ...v, rounds: v.rounds.slice(1) }];
   if (v.kind === "cabinet" && v.items.length > 7) all = Array.from({ length: Math.ceil(v.items.length / 7) }, (_, i) => ({ ...v, items: v.items.slice(i * 7, i * 7 + 7) }));
   if (v.kind === "ranking" && v.rows.length > 16) all = Array.from({ length: Math.ceil(v.rows.length / 16) }, (_, i) => ({ ...v, rows: v.rows.slice(i * 16, i * 16 + 16) }));
-  if (v.kind === "stats" && v.averages.length) all = [{ ...v, averages: [], averageNotes: [] },
-    ...Array.from({ length: Math.ceil(v.averages.length / 16) }, (_, i) => ({ ...v, records: [], recordNotes: [], averages: v.averages.slice(i * 16, i * 16 + 16) }))];
+  if (v.kind === "stats") {
+    const none = { records: [], recordNotes: [], averages: [], averageNotes: [], chases: [], chaseNotes: [] }, sixteen = <T>(rows: T[]) => Array.from({ length: Math.ceil(rows.length / 16) }, (_, i) => rows.slice(i * 16, i * 16 + 16));
+    all = [...(v.records.length ? [{ ...v, ...none, records: v.records, recordNotes: v.recordNotes }] : []), ...sixteen(v.averages).map(averages => ({ ...v, ...none, averages, averageNotes: v.averageNotes })), ...sixteen(v.chases).map(chases => ({ ...v, ...none, chases, chaseNotes: v.chaseNotes }))];
+  }
   if (!all.length) all = [v];
   return all.length === 1 ? all : all.map((p, i) => ({ ...p, head: { ...p.head, page: [i + 1, all.length] } }));
 }

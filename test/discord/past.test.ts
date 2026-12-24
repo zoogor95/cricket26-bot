@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { rows } from "../helpers.ts";
 import { season3, test1 } from "../past.ts";
+import { COMMANDS } from "../../src/discord/commands.ts";
 import { boss, discord, queries, server } from "./bot.ts";
 
 const URL = "https://cdn.discordapp.com/season-3.txt", BAD = "https://cdn.discordapp.com/bad.txt", ONLY = "https://cdn.discordapp.com/test-1.txt";
@@ -37,10 +38,12 @@ test("one with only its champion says so, before and after it is added", async (
 });
 test("anyone can see statistics", async () => {
   const x = await server(), fan = { id: "fan" };
-  expect((await x.run(fan, "stats")).text).toMatch(/no scores/i);
+  expect((await x.run(fan, "stats", { type: "highest" })).text).toMatch(/no scores/i);
   await x.run(boss, "tournament past", { ...file(), save: true });
   const [t] = await rows("SELECT id FROM tournaments WHERE guild = ? AND past IS NOT NULL", x.guild);
-  for (const o of [{}, { format: "T20" }, { tournament: String(t.id) }] as Record<string, string>[]) { const r = await x.run(fan, "stats", o); expect(r.cards).toHaveLength(2); expect(JSON.stringify(r.cards[0]!.body)).toContain("354/8"); }
-  expect((await x.run(fan, "stats", { format: "T20", tournament: String(t.id) })).text).toMatch(/one or the other/);
+  for (const o of [{}, { format: "T20" }, { tournament: String(t.id) }] as Record<string, string>[]) { const r = await x.run(fan, "stats", { type: "highest", ...o }); expect(r.cards).toHaveLength(1); expect(JSON.stringify(r.cards[0]!.body)).toContain("354/8"); }
+  for (const type of ["lowest", "averages", "chasing"]) expect((await x.run(fan, "stats", { type })).cards).toHaveLength(1);
+  expect(COMMANDS.find(c => c.name === "stats")!.options![0]).toMatchObject({ name: "type", required: true });
+  expect((await x.run(fan, "stats", { type: "highest", format: "T20", tournament: String(t.id) })).text).toMatch(/one or the other/);
   expect((await x.pick(fan, "stats", "tournament")).map(c => c.name)).toContain("The League, Season 3 (finished)");
 });
